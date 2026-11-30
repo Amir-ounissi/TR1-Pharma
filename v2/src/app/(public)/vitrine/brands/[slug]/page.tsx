@@ -33,15 +33,15 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
  const families=[...new Set(products.map(p=>p.category).filter((c):c is string=>Boolean(c)))].sort((a,b)=>a.localeCompare(b,"fr"));
  const eligible=products.filter(p=>p.requestable!==false);const prices=eligible.map(p=>Number(p.price_ht)).filter(p=>p>0&&Number.isFinite(p));const matched=eligible.filter(p=>Number(p.retail_ttc)>0&&Number(p.price_ht)>0);
  const avg=prices.length?prices.reduce((a,b)=>a+b,0)/prices.length:0;const avgCoef=matched.length?matched.reduce((a,p)=>a+Number(p.retail_ttc)/Number(p.price_ht),0)/matched.length:0;
- return <main className="min-h-screen bg-[#fbfaf7] text-[#142941]">
+ return <main id="contenu" className="min-h-screen bg-[#fbfaf7] text-[#142941]">
  <div className="mx-auto max-w-[1320px] px-4 pb-16 pt-5 sm:px-7 lg:px-10">
  <Link href="/vitrine#marques" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#526a76]"><ArrowLeft size={16}/> Toutes les marques</Link>
- <section className={"relative isolate mt-3 overflow-hidden rounded-[28px] bg-gradient-to-br "+profile.theme}>
- <div className="absolute inset-0 opacity-65"><BrandHero slug={brand.slug} name={brand.name}/></div><div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#10283d]/95 via-[#10283d]/80 to-[#10283d]/25"/>
- <div className="relative max-w-3xl px-5 py-6 sm:px-9 sm:py-9">
+ <section className={"relative isolate mt-3 overflow-hidden rounded-[24px] bg-gradient-to-br "+profile.theme}>
+ <div className="absolute inset-0 opacity-90"><BrandHero slug={brand.slug} name={brand.name}/></div><div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#253e37]/95 via-[#253e37]/75 to-transparent"/>
+ <div className="relative max-w-xl px-5 py-6 sm:px-9 sm:py-8">
  <div className="inline-flex rounded-xl bg-white px-4 py-2"><BrandLogo slug={brand.slug} name={brand.name} compact/></div>
  <p className="mt-5 text-xs font-bold uppercase tracking-widest text-[#efc39b]">{profile.origin} · {profile.segment}</p><h1 className="mt-2 text-4xl font-semibold tracking-tight text-white sm:text-5xl">{brand.name}</h1>
- <p className="mt-4 max-w-xl text-sm leading-7 text-white/90">{profile.story}</p>
+ <p className="mt-3 max-w-xl text-sm leading-6 text-white/90">{profile.story}</p>
  <div className="mt-6 flex flex-wrap gap-3"><a href="#assortiment" className="rounded-full bg-[#edc197] px-5 py-3 text-sm font-bold">Consulter les produits <ArrowRight className="ml-1 inline" size={16}/></a>{profile.site&&<a href={profile.site} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/40 px-5 py-3 text-sm font-bold text-white">Découvrir la marque <ArrowUpRight className="ml-1 inline" size={16}/></a>}</div>
  </div></section>
  <section id="assortiment" className="mt-8 scroll-mt-20"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#a66a43]">Votre assortiment</p><h2 className="mt-1 text-3xl font-semibold tracking-tight">Découvrir la gamme</h2><p className="mt-2 text-sm text-[#64747c]">{products.length} références · Composez votre assortiment librement.</p></div></div>

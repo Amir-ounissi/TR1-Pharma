@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {PublicMarketingHeader} from "./public-marketing-header";
 import { ArrowUpRight } from "lucide-react";
 import { Tr1BrandLogo } from "@/components/brand/tr1-brand-logo";
 import { MarketingTrackedLink } from "@/components/marketing/marketing-events";
@@ -8,7 +9,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   return (
     <div className="min-h-screen bg-white text-[var(--tr1-navy)]">
       <a href="#contenu" className="sr-only z-50 rounded bg-white p-4 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Aller au contenu</a>
-      <header className="sticky top-0 z-40 border-b border-[var(--tr1-line)] bg-white text-[var(--tr1-navy)] backdrop-blur-xl">
+      <PublicMarketingHeader><header className="sticky top-0 z-40 border-b border-[var(--tr1-line)] bg-white text-[var(--tr1-navy)] backdrop-blur-xl">
         <div className="mx-auto flex h-[78px] max-w-[1348px] items-center gap-3 px-[18px] sm:px-8 lg:px-11">
           <Link aria-label="TR1 Pharma — Accueil" className="flex h-16 w-[96px] shrink-0 items-center" href="/">
             <Tr1BrandLogo className="block h-[58px] w-[96px] shrink-0" />
@@ -28,7 +29,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           <MobilePublicNav />
           <Link className="hidden min-h-11 items-center px-1 text-xs text-[#515d6b] transition hover:text-[var(--tr1-navy)] lg:inline-flex" href="/connexion">Connexion</Link>
         </div>
-      </header>
+      </header></PublicMarketingHeader>
       <div>{children}</div>
       <footer className="border-t border-[var(--tr1-line)] bg-white px-[18px] py-12 text-[var(--tr1-navy)] sm:px-8 lg:px-11">
         <div className="mx-auto flex max-w-[1260px] flex-col gap-9 md:flex-row md:items-end md:justify-between">

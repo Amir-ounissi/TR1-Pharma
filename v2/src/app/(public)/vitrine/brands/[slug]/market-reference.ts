@@ -1,21 +1,13 @@
 // Public retail snapshots; matches by product name and size, not retailer-certified EAN. Prices are indicative and may include promotions or older snapshots.
 export const marketReferences: Record<string,{price:number;url:string}[]> = {
-  "8809968133124": [{"price":11.90,"url":"https://www.parfumdreams.fr/Beauty-of-Joseon/Visage/Soins"}],
   "8809968130918": [{"price":22.99,"url":"https://www.maquibeauty.fr/beauty-of-joseon-serum-visage-apaisant-au-the-vert-et-au-panthenol-60-ml-p-89917.html"}],
-  "8809954941498": [{"price":43.9,"url":"https://mapetitecoree.com/collections/beauty-of-joseon"}],
-  "8809864752689": [{"price":19.99,"url":"https://grandepharmaciedesaintdenis.fr/produits?details.producer=Beauty+Of+Joseon&isFilteredDrugs=false&isFilteredPromotions=false"}],
-  "8809968130871": [{"price":19.99,"url":"https://www.pharmacielariboisiere.com/collections/beauty-of-joseon"},{"price":22.1,"url":"https://www.notino.fr/beauty-of-joseon/glow-deep-serum-rice-arbutin-serum-illuminateur-pour-un-teint-unifie/p-16116937/"}],
+  "8809954941498": [{"price":28.9,"url":"https://www.cocooncenter.com/beauty-of-joseon-dynasty-creme-hydratante-et-nourrisante-100-ml/123838.html"},{"price":28.32,"url":"https://www.parapharmacielafayette.com/fr/m/beauty-of-joseon.html"}],
   "8809968130895": [{"price":21.95,"url":"https://www.parapharmacielafayette.com/fr/p/beauty-of-joseon-serum-eclat-60-ml-F123841.html"}],
-  "8809968132172": [{"price":15.75,"url":"https://ledenicheur.fr/product.php?p=15981406"}],
-  "8809968136026": [{"price":24.99,"url":"https://www.nocibe.fr/fr/b/beauty-of-joseon/bd673"},{"price":24.99,"url":"https://www.asos.com/fr/beauty-of-joseon/beauty-of-joseon-hydra-shield-lotion-solaire-pour-le-corps-spf50-150-ml/prd/211631465"}],
-  "8809875906477": [{"price":23.89,"url":"https://www.nocibe.fr/fr/b/beauty-of-joseon/bd673"},{"price":17.95,"url":"https://www.zalando.fr/beaute-femme/beauty-of-joseon/"}],
-  "8809606851663": [{"price":19,"url":"https://www.sephora.fr/marques/de-a-a-z/beauty-of-joseon-bofjo/"},{"price":19,"url":"https://www.nocibe.fr/fr/b/beauty-of-joseon/bd673"}],
-  "8809738316993": [{"price":19.9,"url":"https://www.nocibe.fr/fr/b/beauty-of-joseon/bd673"},{"price":18.95,"url":"https://www.zalando.fr/beaute-femme/beauty-of-joseon/"}],
-  "8809968133193": [{"price":23.99,"url":"https://www.nocibe.fr/fr/b/beauty-of-joseon/bd673"}],
-  "8809968132523": [{"price":19.9,"url":"https://www.sephora.fr/marques/de-a-a-z/beauty-of-joseon-bofjo/"}],
-  "8809968130888": [{"price":21.84,"url":"https://koreancosmetics.fr/accueil/2997-revive-serum-ginseng-snail-mucin-60ml-8809968130888.html"}],
-  "8809968134763": [{"price":13.09,"url":"https://medpak.shop/products/beauty-of-joseon-stay-fresh-color-correcting-sunscreen-spf50-green-50-ml"}],
-  "8809968133933": [{"price":13.09,"url":"https://medpak.shop/products/beauty-of-joseon-stay-fresh-color-correcting-sunscreen-spf50-purple-50-ml"}],
+  "8809606851663": [{"price":19.11,"url":"https://www.parapharmacielafayette.com/fr/m/beauty-of-joseon.html"}],
+  "8809738316993": [{"price":18.57,"url":"https://www.parapharmacielafayette.com/fr/m/beauty-of-joseon.html"}],
+  "8809968130888": [{"price":25.25,"url":"https://www.parapharmacielafayette.com/fr/m/beauty-of-joseon.html"}],
+  "8809864752689": [{"price":21.6,"url":"https://www.yves-rocher.fr/v/beauty-of-joseon"}],
+  "8809875906477": [{"price":21.6,"url":"https://www.yves-rocher.fr/v/beauty-of-joseon"}],
   "8809968130130": [
     {
       "price": 19.96,
