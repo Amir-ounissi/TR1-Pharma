@@ -142,7 +142,7 @@ export default async function Vitrine({
                   <BrandIcon kind={profile.kind}/>{profile.segment.split(" · ")[0]}
                 </span>
                 <div className="absolute bottom-4 left-4 flex min-h-[38px] max-w-[80%] sm:min-h-[52px] sm:min-w-[150px] items-center rounded-xl border border-white/80 bg-white/95 px-3 py-1.5 shadow-[0_8px_24px_rgba(15,35,50,0.12)]">
-                  <BrandLogo slug={brand.slug} name={brand.name}/>
+                  <BrandLogo slug={brand.slug} name={brand.name} compact/>
                 </div>
                 
               </Link>

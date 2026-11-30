@@ -28,10 +28,11 @@ export function ShopHeader({brands,products}:{brands:ShopBrand[];products:ShopPr
  const matches=search.trim().length>=2?products.filter(p=>normalize([p.name,p.format,p.ean,p.category,brandName(p.brand_slug)].filter(Boolean).join(" ")).includes(normalize(search.trim()))).slice(0,10):[];
  const matchedBrands=search.trim().length>=2?brands.filter(b=>normalize(b.name).includes(normalize(search.trim()))).slice(0,5):[];
  const close=()=>{setPanel(null);setSearch("")};
- useEffect(()=>{close()},[path]);
+ useEffect(()=>{setPanel(null);setSearch("")},[path]);
  useEffect(()=>{if(!panel)return;const f=(e:KeyboardEvent)=>{if(e.key==="Escape")setPanel(null)};window.addEventListener("keydown",f);return()=>window.removeEventListener("keydown",f)},[panel]);
  const download=()=>{const cell=(v:unknown)=>{let s=String(v??"").replace(/[\r\n]/g," ");if(/^[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};const rows=[["Marque","Produit","EAN","Format","Quantité","UG","PA HT net","Total HT"],...lines.map(x=>[brandName(x.p.brand_slug),x.p.name,x.p.ean||x.p.sku,x.p.format,x.q,x.v.free,x.v.net.toFixed(2),x.v.total.toFixed(2)])];const url=URL.createObjectURL(new Blob(["\uFEFF"+rows.map(r=>r.map(cell).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="TR1-selection-multimarque.csv";a.click();URL.revokeObjectURL(url)};
  const mini=(p:ShopProduct)=><div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#f5f3ef]">{p.image_url&&<img src={p.image_url} alt="" loading="lazy" className="h-full w-full object-contain p-1"/>}</div>;
+ if(path?.startsWith("/vitrine/prive/"))return <header className="sticky top-0 z-40 flex items-center justify-between border-b bg-white px-5 py-3"><Link href="/vitrine"><Tr1BrandLogo className="h-12 w-24"/></Link><span className="text-xs font-semibold">Catalogue privé · officines</span><Link href="/connexion" className="text-xs">Compte</Link></header>;
  return <header className="sticky top-0 z-40 border-b border-[#e8e4dc] bg-white text-[#253e37]">
  <div className="bg-[#253e37] px-3 py-1.5 text-center text-[11px] font-medium text-white">Catalogue professionnel · Accompagnement officinal</div>
  <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-3 px-4 py-3 sm:px-7 lg:flex-nowrap">
