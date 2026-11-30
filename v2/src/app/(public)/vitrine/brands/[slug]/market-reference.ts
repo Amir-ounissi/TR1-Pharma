@@ -1,5 +1,17 @@
 // Public retail snapshots; matches by product name and size, not retailer-certified EAN. Prices are indicative and may include promotions or older snapshots.
-export const marketReferences: Record<string,{price:number;url:string}[]> = {
+export const marketReferences: Record<string,{price:number;url:string;checkedOn?:string;match?:'ean';note?:string}[]> = {
+  "8809598454781": [{"price":27.95,"url":"https://www.maquibeauty.fr/cosrx-creme-visage-the-retinol-01-p-76093.html","checkedOn":"2026-11-30","match":"ean"},{"price":19.95,"url":"https://luxiface.com/fr-fr/products/cosrx-the-retinol-0-1-cream-20ml","checkedOn":"2026-11-30","match":"ean"}],
+  "8809598455795": [{"price":24.95,"url":"https://luxiface.com/fr-fr/collections/kbeauty-skincare-and-makeup/products/cosrx-the-retinol-0-3-cream-20ml","checkedOn":"2026-11-30","match":"ean"}],
+  "8809598454644": [{"price":19.95,"url":"https://luxiface.com/fr-fr/collections/cosrx/products/cosrx-the-retinol-0-5-oil-20ml","checkedOn":"2026-11-30","match":"ean"}],
+  "8809598451896": [{"price":16.99,"url":"https://grande-pharmacie-des-salines.pharmabest.com/produits/parapharmacie-visage-corps-cheveux-visage-nettoyants-et-demaquillants-cosrx-full-fit-propolis-synergy-toner-150ml/871c6ffe-7e00-4fe0-a405-3fbbc464a445","checkedOn":"2026-11-30","match":"ean"}],
+  "8809598454873": [{"price":18.13,"url":"https://www.parapharmacielafayette.com/fr/p/cosrx-the-aha-bha-pha-lha-35-peel-30-ml-F106446.html","checkedOn":"2026-11-30","match":"ean"}],
+  "8809598450653": [{"price":18.95,"url":"https://luxiface.com/fr-fr/products/cosrx-hydrium-triple-hyaluronic-moisture-ampoule-40ml","checkedOn":"2026-11-30","match":"ean"}],
+  "8809598451032": [{"price":22.95,"url":"https://luxiface.com/fr-fr/products/cosrx-full-fit-propolis-light-cream-65ml","checkedOn":"2026-11-30","match":"ean"}],
+  "8809416470085": [{"price":12.95,"url":"https://luxiface.com/fr-fr/products/cosrx-centella-water-alcohol-free-toner-150ml","checkedOn":"2026-11-30","match":"ean"}],
+  "8809598450646": [{"price":18.95,"url":"https://luxiface.com/fr-fr/products/cosrx-hydrium-moisture-power-enriched-cream-50ml","checkedOn":"2026-11-30","match":"ean"}],
+  "8809598450622": [{"price":21.9,"url":"https://koreancosmetics.fr/accueil/3004-green-tea-aqua-soothing-gel-cream-8809598450622.html","checkedOn":"2026-11-30","match":"ean","note":"Hors stock dans le relevé"}],
+  "8809598451513": [{"price":20,"url":"https://coreeshop.fr/collections/moisturizer/products/cosrx-pure-fit-cica-cream","checkedOn":"2026-11-30","match":"ean","note":"Hors stock dans le relevé"}],
+  "8809891184606": [{"price":6.2,"url":"https://www.pharmaciepolygone.com/fr/products/biodance-masque-rajeunissant-caviar-drn-real-deep-1-masque","checkedOn":"2026-11-30","match":"ean"}],
   "8809598450547": [{"price":18.57,"url":"https://maisonkore.com/products/cosrx-ac-collection-calming-foam-cleanser-150ml-5-07-fl-oz-salicylic-acid-acne-cleanser"}],
   "8809598450141": [{"price":24.65,"url":"https://www.pharmamarket.fr/marques/cosrx.html"}],
   "8809598450158": [{"price":24.65,"url":"https://www.pharmamarket.fr/marques/cosrx.html"}],
@@ -14,8 +26,7 @@ export const marketReferences: Record<string,{price:number;url:string}[]> = {
   "8809416470764": [{"price":21.56,"url":"https://www.pharmamarket.fr/marques/cosrx.html"}],
   "8809598450820": [{"price":26.96,"url":"https://www.pharmamarket.fr/marques/cosrx.html"}],
   "8809598453395": [{"price":19.95,"url":"https://www.pharmamarket.fr/marques/cosrx.html"}],
-  "8809416471112": [{"price":12,"url":"https://www.pharmamarket.fr/marques/cosrx.html"},{"price":11.9,"url":"https://www.soin-et-nature.com/fr/27689-cosrx-advanced-snail-hydrogel-eye-60-patchs.html"}],
-  "8809416470191": [{"price":13.9,"url":"https://www.soin-et-nature.com/fr/27689-cosrx-advanced-snail-hydrogel-eye-60-patchs.html"}],
+  "8809416471112": [{"price":12,"url":"https://www.pharmamarket.fr/marques/cosrx.html"}],
   "8809598452350": [{"price":14.4,"url":"https://www.dealano.fr/p/8809598452350/"}],
   "8809598451070": [{"price":19.29,"url":"https://dupelia.fr/produit/cosrx-advanced-snail-peptide-eye-cream-25ml-451070/"}],
   "8809968133193": [{"price":24,"url":"https://www.sephora.fr/p/revive-firming-moisturizer---creme-hydratante-douce-quotidienne-au-retinol-P1000214933.html"},{"price":24,"url":"https://pharmacietoisondor.apothical.fr/medicament-produit-parapharmacie/494088-beauty-of-joseon-revive-firming-moisturizer-ginseng-ceramide-fermented-retinol-60-ml"}],
