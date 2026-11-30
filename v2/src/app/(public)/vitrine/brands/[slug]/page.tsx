@@ -6,6 +6,7 @@ import {ArrowLeft,ArrowRight,ArrowUpRight} from "lucide-react";
 import {createServerSupabase} from "@/lib/supabase/server";
 import {BrandHero,BrandLogo} from "../../brand-visuals";
 import {BrandProductTable,type CatalogueProduct} from "./brand-product-table";
+import {nutritionRangePvc} from "../../nutrition-range-pvc";
 
 type Brand={id:string;name:string;slug:string;description:string|null};
 type PublicCatalogue={brands?:Brand[];products?:Array<CatalogueProduct&{brand_slug:string}>};
@@ -32,6 +33,7 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
  const profile=profiles[slug]??{origin:"",segment:"Catalogue professionnel",story:brand.description||"Découvrez la marque.",interest:"Étudiez votre assortiment avec TR1 PHARMA.",site:"",theme:"from-[#334c58] to-[#e3e9e7]"};
  const families=[...new Set(products.map(p=>p.category).filter((c):c is string=>Boolean(c)))].sort((a,b)=>a.localeCompare(b,"fr"));
  const eligible=products.filter(p=>p.requestable!==false);const prices=eligible.map(p=>Number(p.price_ht)).filter(p=>p>0&&Number.isFinite(p));const matched=eligible.filter(p=>Number(p.retail_ttc)>0&&Number(p.price_ht)>0);
+ const pvc=nutritionRangePvc(slug,eligible);
  const avg=prices.length?prices.reduce((a,b)=>a+b,0)/prices.length:0;const avgCoef=matched.length?matched.reduce((a,p)=>a+Number(p.retail_ttc)/Number(p.price_ht),0)/matched.length:0;
  return <main id="contenu" className="min-h-screen bg-[#fbfaf7] text-[#142941]">
  <div className="mx-auto max-w-[1320px] px-4 pb-16 pt-5 sm:px-7 lg:px-10">
@@ -45,6 +47,7 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
  <div className="mt-6 flex flex-wrap gap-3"><a href="#assortiment" className="rounded-full bg-[#edc197] px-5 py-3 text-sm font-bold">Consulter les produits <ArrowRight className="ml-1 inline" size={16}/></a>{profile.site&&<a href={profile.site} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/40 px-5 py-3 text-sm font-bold text-white">Découvrir la marque <ArrowUpRight className="ml-1 inline" size={16}/></a>}</div>
  </div></section>
  <section id="assortiment" className="mt-8 scroll-mt-20"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#a66a43]">Votre assortiment</p><h2 className="mt-1 text-3xl font-semibold tracking-tight">Découvrir la gamme</h2><p className="mt-2 text-sm text-[#64747c]">{products.length} références · Composez votre assortiment librement.</p></div></div>
+ {pvc&&<div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dce4db] bg-[#f1f4ef] px-4 py-3"><div><p className="text-xs font-semibold text-[#526a60]">Prix de vente conseillé moyen TTC{slug==="noto"?" · compléments alimentaires":""}</p><p className="mt-1 text-[11px] text-[#64747c]">{pvc.count}/{pvc.total} références · moyenne simple, sans prix simulé. {pvc.source} {pvc.scope}</p></div><strong className="text-xl font-semibold tracking-tight text-[#253e37]">{money(pvc.average)}</strong></div>}
  <BrandProductTable products={products} slug={slug}/></section>
  <details className="mt-8 rounded-2xl border border-[#e0e4df] bg-white p-5"><summary className="cursor-pointer text-base font-semibold">À propos de la marque et repères commerciaux</summary><section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
  {[[String(products.length),"Références au catalogue"],[prices.length?money(Math.min(...prices))+" – "+money(Math.max(...prices)):"Sur devis","Fourchette d'achat HT"],[avg?money(avg):"Sur devis","Prix d'achat moyen HT"],[avgCoef?"× "+avgCoef.toFixed(2):"À simuler",avgCoef?"Coef. moyen sur "+matched.length+" PVC conseillés":"Coefficient personnalisable"]].map(([value,label])=><div key={label} className="rounded-2xl border border-[#e0e4df] bg-white p-4"><p className="text-lg font-bold tracking-tight sm:text-xl">{value}</p><p className="mt-1 text-xs text-[#64747c]">{label}</p></div>)}

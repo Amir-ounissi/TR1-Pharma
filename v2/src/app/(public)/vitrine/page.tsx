@@ -19,6 +19,7 @@ import {SelectionNote} from "./selection-draft";
 import {BrandHero,BrandLogo} from "./brand-visuals";
 import {marketReference} from "./brands/[slug]/market-reference";
 import {ProductImage} from "./product-image";
+import {nutritionRangePvc} from "./nutrition-range-pvc";
 import type {ShopProduct} from "./shop-header";
 
 export const metadata:Metadata={
@@ -139,6 +140,7 @@ export default async function Vitrine({
         <nav className="flex flex-wrap gap-2" aria-label="Filtrer les marques">{[["","Toutes"],["beauty","K-beauty"],["nutrition","Micronutrition"],["wellness","Bien-être"]].map(([value,label])=><Link key={value} href={"/vitrine"+(value?"?univers="+value:"")+"#marques"} className={"rounded-full border px-4 py-2 text-xs font-semibold "+((params.univers||"")===value?"bg-[#253e37] text-white":"bg-white text-[#253e37]")}>{label}</Link>)}</nav><div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
           {filteredBrands.map((brand)=>{
             const assortment=products.filter(p=>p.brand_slug===brand.slug&&p.requestable!==false);const prices=assortment.map(p=>Number(p.price_ht)).filter(p=>p>0&&Number.isFinite(p));const money=(v:number)=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(v);
+            const pvc=nutritionRangePvc(brand.slug,assortment);
             const profile=profiles[brand.slug]??{segment:"Sélection officinale",focus:"Marque présentée par TR1 PHARMA",letter:brand.name.slice(0,2).toUpperCase(),tone:"from-[#dce4e3] via-[#edf1ed] to-[#f7f5ef]",kind:"wellness" as const};
             return <article key={brand.id} className="group overflow-hidden rounded-[22px] border border-[#e3e4df] bg-white transition duration-300 hover:-translate-y-1 hover:border-[#c7d2d0] hover:shadow-[0_18px_42px_rgba(20,41,65,0.1)]">
               <Link href={"/vitrine/brands/"+brand.slug} aria-label={"Découvrir "+brand.name} className={`group relative block aspect-[4/3] overflow-hidden bg-gradient-to-br ${profile.tone}`}>
@@ -156,7 +158,7 @@ export default async function Vitrine({
                 <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#a66a43]">{profile.segment}</p>
                 <h3 className="mt-2 min-h-7 text-base sm:text-[21px] font-extrabold tracking-[-0.035em] text-[#142941]">{brand.name}</h3>
                 <p className="mt-2 line-clamp-2 text-xs leading-5 sm:text-[13px] text-[#748188]">{brand.description||profile.focus}</p>
-                <div className="mt-4 flex flex-wrap gap-2 text-xs"><span className="rounded-lg bg-[#edf1ed] px-3 py-2 font-semibold">{assortment.length} références</span>{prices.length>0&&<span className="rounded-lg bg-[#f5f1ea] px-3 py-2 font-semibold">Dès {money(Math.min(...prices))} HT</span>}</div><div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#eceeea] pt-3">
+                <div className="mt-4 flex flex-wrap gap-2 text-xs"><span className="rounded-lg bg-[#edf1ed] px-3 py-2 font-semibold">{assortment.length} références</span>{prices.length>0&&<span className="rounded-lg bg-[#f5f1ea] px-3 py-2 font-semibold">Dès {money(Math.min(...prices))} HT</span>}</div>{pvc&&<div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-xl bg-[#f1f4ef] px-3 py-3" title={pvc.source+" "+pvc.scope}><span className="text-xs font-medium text-[#526a60]">PVC moyen TTC{brand.slug==="noto"?" · compléments":""}</span><strong className="text-base font-semibold text-[#253e37]">{money(pvc.average)}</strong><span className="w-full text-[10px] text-[#64747c]">{pvc.count}/{pvc.total} réf. · {brand.slug==="vk-swiss"?"référentiel sept. 2026":"prix conseillés indicatifs"}</span></div>}<div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#eceeea] pt-3">
                   <Link
                     href={"/vitrine/brands/"+brand.slug}
                     className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#142941] px-4 py-2 text-xs font-extrabold text-white transition hover:bg-[#31576a]"
