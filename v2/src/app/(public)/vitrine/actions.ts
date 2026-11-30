@@ -22,14 +22,15 @@ export async function submitPublicCatalogueRequestAction(form:FormData){
 }
 export async function submitBrandInterest(form:FormData){
  const submittedSlugs=form.getAll("brand_slugs").filter((value):value is string=>typeof value==="string").slice(0,20);
- const selectionQuery=submittedSlugs.length?"&marques="+encodeURIComponent(submittedSlugs.join(",")):"";
+ const fromSelection=form.get("selection")==="1";
+ const selectionQuery=(submittedSlugs.length?"&marques="+encodeURIComponent(submittedSlugs.join(",")):"")+(fromSelection?"&selection=1":"");
  const p=z.object({
   brand_slugs:z.array(z.string().min(1).max(100)).min(1).max(20).refine(values=>new Set(values).size===values.length),
   pharmacy_name:z.string().trim().min(2).max(180),
   contact_name:z.string().trim().min(2).max(120),
   email:z.email().max(254),
   city:z.string().trim().min(2).max(120),
-  note:z.string().trim().max(1500),
+  note:z.string().trim().max(40000),
   website:z.string().max(200),
  }).safeParse({
   brand_slugs:form.getAll("brand_slugs"),
@@ -40,7 +41,7 @@ export async function submitBrandInterest(form:FormData){
   note:form.get("note")??"",
   website:form.get("website")??"",
  });
- if(!p.success)redirect("/vitrine?erreur=contact"+selectionQuery+"#contact");
+ if(!p.success||(fromSelection&&!p.data.note))redirect("/vitrine?erreur=contact"+selectionQuery+"#contact");
  if(p.data.website)redirect("/vitrine?envoye=1#contact");
  const db=await createServerSupabase();if(!db)redirect("/vitrine?erreur=contact#contact");
  const {error}=await db.rpc("submit_public_brand_interests",{

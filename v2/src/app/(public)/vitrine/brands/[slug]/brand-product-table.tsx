@@ -2,6 +2,7 @@
 import {ProductTikTokEvidence} from "@/components/catalogue/tiktok-visibility";
 import {useMemo,useState} from "react";
 import {useBrandSelection,useFavorites} from "../../shop-storage";
+import {openSelectionDraft} from "../../selection-draft";
 import {Heart} from "lucide-react";
 import Link from "next/link";
 import {marketReference} from "./market-reference";
@@ -67,10 +68,10 @@ export function BrandProductTable({products,slug=""}:{products:CatalogueProduct[
  const gross=economics.ht-totals.cost;
  const recovery=economics.ht>0?totals.cost/economics.ht*100:0;
  const scenarioRevenue=economics.ht*sellThrough/100;
- const note=chosen.map(p=>p.name+" × "+quantities[p.id]+(priceFor(p,quantities[p.id]).free?" (+"+priceFor(p,quantities[p.id]).free+" UG)":"")).join("\n");
+ const note=chosen.map(p=>p.name+" "+(p.format||"")+" · "+(p.ean||p.sku||p.id)+" × "+quantities[p.id]+(priceFor(p,quantities[p.id]).free?" (+"+priceFor(p,quantities[p.id]).free+" UG)":"")).join("\n");
  const downloadSelection=()=>{const cell=(v:unknown)=>{const t=String(v??"");return "\""+(/^[=+@\-]/.test(t)?"\u0027"+t:t).replaceAll("\"","").replaceAll("\r"," ").replaceAll("\n"," ")+"\"";};const lines=[["Produit","EAN","Quantité facturée","UG","PA HT net","Total HT"],...chosen.map(p=>{const q=quantities[p.id],v=priceFor(p,q);return [p.name,p.ean||p.sku,q,v.free,v.net.toFixed(2).replace(".",","),v.total.toFixed(2).replace(".",",")];}),["TOTAL","",totals.units,totals.free,"",totals.cost.toFixed(2).replace(".",",")]];const blob=new Blob(["\uFEFF"+lines.map(l=>l.map(cell).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="TR1-implantation-"+slug+".csv";a.click();URL.revokeObjectURL(url);};
  const fullNote="Objectif : "+goal.title+"\nProjet d’implantation indicatif :\n"+note+"\nBudget HT estimé : "+money(totals.cost);
- const requestHref="/vitrine?marque="+encodeURIComponent(slug)+"&projet="+encodeURIComponent(fullNote.length<=1500?fullNote:"Sélection de "+chosen.length+" références · "+totals.units+" unités · "+money(totals.cost)+" HT. Détail exporté en CSV à transmettre au conseiller.")+"#contact";
+ const compactNote="Objectif : "+goal.title+"\n"+chosen.map(p=>(p.ean||p.sku||p.id)+" × "+quantities[p.id]+(priceFor(p,quantities[p.id]).free?" + "+priceFor(p,quantities[p.id]).free+" UG":"")).join("\n")+"\nBudget HT estimé : "+money(totals.cost);
  return <div className="mt-5 space-y-5">
   {requestable.length>0&&<section aria-label="Objectif d’achat" className="rounded-2xl border border-[#e2e5e1] bg-white p-3 sm:p-4">
    <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">Votre projet</h3><span className="text-xs text-[#64747c]">Quantités indicatives, modifiables</span></div>
@@ -117,6 +118,6 @@ export function BrandProductTable({products,slug=""}:{products:CatalogueProduct[
    {hydroShort&&<p className="mt-3 text-xs font-bold text-[#8b6345]">Minimum commercial Biodance non atteint : simulation indicative.</p>}
   </section>}
   {!items.length&&<div className="rounded-xl border bg-white p-8 text-center text-sm">Aucune référence ne correspond à votre recherche. <button type="button" onClick={()=>{setSearch("");setCategory("");setOnlySelected(false);setOnlyFavorites(false)}} className="font-bold underline">Réinitialiser</button></div>}
-  {chosen.length>0&&<div className="sticky bottom-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#142941] p-4 text-white shadow-xl"><div><p className="text-xs text-white/80">{chosen.length} références · {totals.units} unités {totals.free?"+ "+totals.free+" UG":""}</p><p className="text-xl font-bold">{money(totals.cost)} HT <span className="text-xs font-normal text-white/70">estimé</span></p></div><a href="#etude-commerciale" className="rounded-full border border-white/40 px-4 py-3 text-xs font-bold">Voir la rentabilité</a><button type="button" onClick={downloadSelection} className="rounded-full border border-white/40 px-4 py-3 text-xs font-bold">Exporter CSV</button>{hydroShort?<span className="text-xs text-white">Ajoutez {12-hydroTotal} masques pour atteindre le minimum.</span>:<Link href={requestHref} onClick={()=>{if(fullNote.length>1500)downloadSelection()}} className="rounded-full bg-[#edc197] px-5 py-3 text-sm font-bold text-[#142941]">Demander mon implantation</Link>}</div>}
+  {chosen.length>0&&<div className="sticky bottom-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#142941] p-4 text-white shadow-xl"><div><p className="text-xs text-white/80">{chosen.length} références · {totals.units} unités {totals.free?"+ "+totals.free+" UG":""}</p><p className="text-xl font-bold">{money(totals.cost)} HT <span className="text-xs font-normal text-white/70">estimé</span></p></div><a href="#etude-commerciale" className="rounded-full border border-white/40 px-4 py-3 text-xs font-bold">Voir la rentabilité</a><button type="button" onClick={downloadSelection} className="rounded-full border border-white/40 px-4 py-3 text-xs font-bold">Exporter CSV</button>{hydroShort?<span className="text-xs text-white">Ajoutez {12-hydroTotal} masques pour atteindre le minimum.</span>:<button type="button" onClick={()=>openSelectionDraft([slug],fullNote,compactNote)} className="rounded-full bg-[#edc197] px-5 py-3 text-sm font-bold text-[#142941]">Demander mon implantation</button>}</div>}
  </div>;
 }

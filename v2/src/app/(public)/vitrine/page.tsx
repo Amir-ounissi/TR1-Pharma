@@ -15,6 +15,7 @@ import {
 import {createServerSupabase} from "@/lib/supabase/server";
 import {submitBrandInterest} from "./actions";
 import {BrandMultiSelect} from "./brand-multi-select";
+import {SelectionNote} from "./selection-draft";
 import {BrandHero,BrandLogo} from "./brand-visuals";
 import {marketReference} from "./brands/[slug]/market-reference";
 import type {ShopProduct} from "./shop-header";
@@ -101,7 +102,7 @@ function BrandIcon({kind}:{kind:"beauty"|"nutrition"|"wellness"}){
 export default async function Vitrine({
   searchParams,
 }:{
-  searchParams:Promise<{marque?:string;marques?:string;envoye?:string;erreur?:string;projet?:string;univers?:string}>
+  searchParams:Promise<{marque?:string;marques?:string;envoye?:string;erreur?:string;projet?:string;univers?:string;selection?:string}>
 }){
   const db=await createServerSupabase();
   if(!db)throw new Error("Vitrine indisponible.");
@@ -257,7 +258,7 @@ export default async function Vitrine({
               </label>)}
               <label className="grid gap-2 text-xs font-bold text-[#536b79] sm:col-span-2">
                 Votre projet <span className="font-normal text-[#87949b]">(facultatif)</span>
-                <textarea name="note" rows={5} defaultValue={(params.projet??"").slice(0,1500)} maxLength={1500} placeholder="Ex. : première implantation, extension de gamme, demande de rendez-vous ou de conditions commerciales…" className="rounded-xl border border-[#d9e0df] bg-[#fdfdfb] px-4 py-3 text-sm font-medium text-[#142941] outline-none transition placeholder:text-[#aab2b2] focus:border-[#587c89] focus:bg-white focus:ring-4 focus:ring-[#587c89]/10"/>
+                <SelectionNote initialNote={(params.projet??"").slice(0,40000)} fromSelection={params.selection==="1"}/>
               </label>
             </div>
             <div aria-hidden="true" className="absolute -left-[10000px]"><input name="website" tabIndex={-1} autoComplete="off"/></div>

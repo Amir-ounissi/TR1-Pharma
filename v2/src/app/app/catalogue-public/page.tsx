@@ -125,7 +125,7 @@ export default async function PublicCatalogueRequestsPage() {
             <p><strong>Ville :</strong> {[lead.postal_code,lead.city].filter(Boolean).join(" ")}</p>
             <p><strong>SIRET :</strong> {lead.siret || "Non communiqué"}</p>
             <p><strong>Rattachement :</strong> {lead.catalogue_link_id ? "Officine identifiée par lien privé" : lead.matched_pharmacy_id ? "Pharmacie identifiée" : "Prospect à qualifier"}</p>
-            {lead.note ? <p className="sm:col-span-2"><strong>Précision :</strong> {lead.note}</p> : null}
+            {lead.note ? <details className="sm:col-span-2 rounded-lg border p-3"><summary className="cursor-pointer font-semibold">Détail de la demande</summary><pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-words text-xs font-sans">{lead.note}</pre></details> : null}
           </div> : null}
 
           <div className="mt-4 divide-y border-y">
