@@ -1,3 +1,4 @@
+import {TikTokVisibility} from "@/components/catalogue/tiktok-visibility";
 import type {Metadata} from "next";
 import Link from "next/link";
 import {notFound} from "next/navigation";
@@ -48,6 +49,7 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
  </section>
  <p className="mt-2 text-[11px] text-[#64747c]">Repères indicatifs, calculés sur les références disponibles dans le catalogue, hors remises et unités gratuites. Le coefficient est le PVC TTC divisé par le PA HT.</p>
  <section className="mt-5 rounded-2xl border border-[#e0e4df] bg-white p-5 sm:p-6"><h2 className="text-lg font-extrabold">Pourquoi référencer cette marque ?</h2><p className="mt-2 text-sm leading-6 text-[#64747c]">{profile.interest}</p>{families.length>0&&<div className="mt-4"><p className="text-xs font-bold text-[#536b79]">Familles de produits ({families.length})</p><div className="mt-2 flex flex-wrap gap-2">{families.map(f=><span key={f} className="rounded-lg bg-[#eef2ee] px-3 py-1.5 text-xs text-[#31576a]">{f}</span>)}</div></div>}<p className="mt-3 text-xs leading-5 text-[#64747c]">TR1 PHARMA vous accompagne dans le choix de l'assortiment et les conditions de référencement. La marque confirme les tarifs, la disponibilité, la facturation et la livraison.</p></section>
+ <TikTokVisibility slug={slug} brandName={brand.name}/>
  <section id="assortiment" className="mt-8 scroll-mt-20"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#a66a43]">Votre assortiment</p><h2 className="mt-1 text-3xl font-semibold tracking-tight">Catalogue produits & étude d’implantation</h2><p className="mt-2 text-sm text-[#64747c]">Explorez la gamme sans engagement. Sélectionnez des références pour calculer votre investissement, votre chiffre d’affaires potentiel et votre marge indicative.</p></div></div>
  <BrandProductTable products={products} slug={slug}/></section>
  <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#e9eee9] p-6"><div><h2 className="text-lg font-bold">Besoin d'un assortiment adapté à votre officine ?</h2><p className="mt-2 text-sm text-[#64747c]">Demandez une étude sans engagement, même sans sélection de produits.</p></div><Link href={"/vitrine?marque="+encodeURIComponent(slug)+"#contact"} className="rounded-full bg-[#142941] px-5 py-3 text-sm font-bold text-white">Être accompagné <ArrowRight className="ml-1 inline" size={16}/></Link></section>
