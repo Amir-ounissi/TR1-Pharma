@@ -38,20 +38,22 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
  <Link href="/vitrine#marques" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#526a76]"><ArrowLeft size={16}/> Toutes les marques</Link>
  <section className={"relative isolate mt-3 overflow-hidden rounded-[28px] bg-gradient-to-br "+profile.theme}>
  <div className="absolute inset-0 opacity-65"><BrandHero slug={brand.slug} name={brand.name}/></div><div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#10283d]/95 via-[#10283d]/80 to-[#10283d]/25"/>
- <div className="relative max-w-3xl px-6 py-10 sm:px-10 sm:py-14">
+ <div className="relative max-w-3xl px-5 py-6 sm:px-9 sm:py-9">
  <div className="inline-flex rounded-xl bg-white px-4 py-2"><BrandLogo slug={brand.slug} name={brand.name} compact/></div>
  <p className="mt-5 text-xs font-bold uppercase tracking-widest text-[#efc39b]">{profile.origin} · {profile.segment}</p><h1 className="mt-2 text-4xl font-semibold tracking-tight text-white sm:text-5xl">{brand.name}</h1>
  <p className="mt-4 max-w-xl text-sm leading-7 text-white/90">{profile.story}</p>
  <div className="mt-6 flex flex-wrap gap-3"><a href="#assortiment" className="rounded-full bg-[#edc197] px-5 py-3 text-sm font-bold">Consulter les produits <ArrowRight className="ml-1 inline" size={16}/></a>{profile.site&&<a href={profile.site} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/40 px-5 py-3 text-sm font-bold text-white">Découvrir la marque <ArrowUpRight className="ml-1 inline" size={16}/></a>}</div>
  </div></section>
- <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+ <section id="assortiment" className="mt-8 scroll-mt-20"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#a66a43]">Votre assortiment</p><h2 className="mt-1 text-3xl font-semibold tracking-tight">Découvrir la gamme</h2><p className="mt-2 text-sm text-[#64747c]">{products.length} références · Composez votre assortiment librement.</p></div></div>
+ <BrandProductTable products={products} slug={slug}/></section>
+ <details className="mt-8 rounded-2xl border border-[#e0e4df] bg-white p-5"><summary className="cursor-pointer text-base font-semibold">À propos de la marque et repères commerciaux</summary><section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
  {[[String(products.length),"Références au catalogue"],[prices.length?money(Math.min(...prices))+" – "+money(Math.max(...prices)):"Sur devis","Fourchette d'achat HT"],[avg?money(avg):"Sur devis","Prix d'achat moyen HT"],[avgCoef?"× "+avgCoef.toFixed(2):"À simuler",avgCoef?"Coef. moyen sur "+matched.length+" PVC conseillés":"Coefficient personnalisable"]].map(([value,label])=><div key={label} className="rounded-2xl border border-[#e0e4df] bg-white p-4"><p className="text-lg font-bold tracking-tight sm:text-xl">{value}</p><p className="mt-1 text-xs text-[#64747c]">{label}</p></div>)}
  </section>
  <p className="mt-2 text-[11px] text-[#64747c]">Repères indicatifs, calculés sur les références disponibles dans le catalogue, hors remises et unités gratuites. Le coefficient est le PVC TTC divisé par le PA HT.</p>
  <section className="mt-5 rounded-2xl border border-[#e0e4df] bg-white p-5 sm:p-6"><h2 className="text-lg font-extrabold">Pourquoi référencer cette marque ?</h2><p className="mt-2 text-sm leading-6 text-[#64747c]">{profile.interest}</p>{families.length>0&&<div className="mt-4"><p className="text-xs font-bold text-[#536b79]">Familles de produits ({families.length})</p><div className="mt-2 flex flex-wrap gap-2">{families.map(f=><span key={f} className="rounded-lg bg-[#eef2ee] px-3 py-1.5 text-xs text-[#31576a]">{f}</span>)}</div></div>}<p className="mt-3 text-xs leading-5 text-[#64747c]">TR1 PHARMA vous accompagne dans le choix de l'assortiment et les conditions de référencement. La marque confirme les tarifs, la disponibilité, la facturation et la livraison.</p></section>
+ 
+ </details>
  <TikTokVisibility slug={slug} brandName={brand.name}/>
- <section id="assortiment" className="mt-8 scroll-mt-20"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#a66a43]">Votre assortiment</p><h2 className="mt-1 text-3xl font-semibold tracking-tight">Catalogue produits & étude d’implantation</h2><p className="mt-2 text-sm text-[#64747c]">Explorez la gamme sans engagement. Sélectionnez des références pour calculer votre investissement, votre chiffre d’affaires potentiel et votre marge indicative.</p></div></div>
- <BrandProductTable products={products} slug={slug}/></section>
  <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#e9eee9] p-6"><div><h2 className="text-lg font-bold">Besoin d'un assortiment adapté à votre officine ?</h2><p className="mt-2 text-sm text-[#64747c]">Demandez une étude sans engagement, même sans sélection de produits.</p></div><Link href={"/vitrine?marque="+encodeURIComponent(slug)+"#contact"} className="rounded-full bg-[#142941] px-5 py-3 text-sm font-bold text-white">Être accompagné <ArrowRight className="ml-1 inline" size={16}/></Link></section>
  </div></main>;
 }

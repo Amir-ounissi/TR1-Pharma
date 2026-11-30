@@ -119,7 +119,7 @@ export default async function Vitrine({
 
   return <main id="contenu" className="overflow-hidden bg-[#fbfaf7] text-[#142941]">
     <div className="mx-auto max-w-[1360px] px-4 pb-16 pt-5 sm:px-7 lg:px-10 lg:pt-8">
-      <section className="relative isolate min-h-[420px] overflow-hidden rounded-[30px] bg-[#10283d] shadow-[0_24px_70px_rgba(16,40,61,0.18)] sm:min-h-[460px] lg:min-h-[480px]">
+      <section className="relative isolate min-h-[280px] overflow-hidden rounded-[26px] bg-[#10283d] shadow-[0_24px_70px_rgba(16,40,61,0.18)] sm:min-h-[320px] lg:min-h-[350px]">
         <Image
           src="/marketing/tr1-pharmacy-hero-hd.webp"
           alt="Accompagnement professionnel des pharmacies par TR1 PHARMA"
@@ -132,17 +132,17 @@ export default async function Vitrine({
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#0d2338]/70 via-transparent to-[#0d2338]/10"/>
         <div aria-hidden="true" className="absolute -right-24 -top-36 h-[520px] w-[520px] rounded-full border border-white/10"/>
         <div aria-hidden="true" className="absolute -right-5 -top-16 h-[360px] w-[360px] rounded-full border border-white/10"/>
-        <div className="relative grid min-h-[420px] items-center gap-12 px-6 py-12 sm:min-h-[460px] sm:px-10 sm:py-14 lg:min-h-[480px] lg:grid-cols-[1.1fr_.9fr] lg:px-16">
+        <div className="relative grid min-h-[280px] items-center gap-8 px-6 py-8 sm:min-h-[320px] sm:px-10 sm:py-9 lg:min-h-[350px] lg:grid-cols-[1.1fr_.9fr] lg:px-16">
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#f1c79f] backdrop-blur-md">
               <span className="h-1.5 w-1.5 rounded-full bg-[#f1c79f]"/> Catalogue professionnel · Officines
             </div>
-            <h1 className="mt-7 max-w-3xl text-[38px] font-semibold leading-[1.08] tracking-[-0.04em] text-white sm:text-5xl lg:text-[62px]">
-              Faites grandir votre assortiment.<br/>
-              <span className="font-serif font-normal italic text-[#efc39b]">Révélez votre différence.</span>
+            <h1 className="mt-7 max-w-3xl text-3xl font-semibold leading-[1.08] tracking-[-0.04em] text-white sm:text-4xl lg:text-5xl">
+              Les marques à découvrir<br/>
+              <span className="font-serif font-normal italic text-[#efc39b]">pour votre officine.</span>
             </h1>
             <p className="mt-6 max-w-xl text-[15px] leading-7 text-white/80 sm:text-base">
-              Explorez les marques, comparez leurs assortiments et estimez votre budget d’implantation. Un interlocuteur terrain vous accompagne de la découverte au développement en officine.
+              Découvrez les gammes, sélectionnez vos produits et estimez votre budget professionnel.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <a href="#marques" className="inline-flex min-h-12 items-center gap-3 rounded-full bg-[#edc197] px-6 py-3 text-sm font-extrabold text-[#142941] shadow-[0_8px_25px_rgba(0,0,0,0.16)] transition hover:-translate-y-0.5 hover:bg-[#f5d3b1]">
@@ -152,7 +152,7 @@ export default async function Vitrine({
                 Parler de mon projet <ArrowUpRight size={16}/>
               </a>
             </div>
-            <div className="mt-12 flex flex-wrap gap-x-7 gap-y-3 border-t border-white/20 pt-6 text-xs font-medium text-white/75">
+            <div className="mt-6 flex flex-wrap gap-x-7 gap-y-3 border-t border-white/20 pt-4 text-xs font-medium text-white/75">
               <span className="inline-flex items-center gap-2"><Check size={14} className="text-[#efc39b]"/> Sélection multimarque</span>
               <span className="inline-flex items-center gap-2"><Check size={14} className="text-[#efc39b]"/> Accompagnement terrain</span>
               <span className="inline-flex items-center gap-2"><Check size={14} className="text-[#efc39b]"/> Demande sans engagement</span>
@@ -182,6 +182,56 @@ export default async function Vitrine({
         </div>
       </section>
 
+      <section id="marques" className="scroll-mt-28 space-y-7 py-7 sm:py-10">
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <div className="max-w-2xl">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#a66a43]">La sélection TR1 PHARMA</p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] text-[#142941] sm:text-4xl">Toutes nos marques</h2>
+            <p className="mt-4 text-sm leading-7 text-[#687982]">Découvrez les marques présentées aux officines, de la skincare coréenne à la micronutrition. Sélectionnez celles qui correspondent à votre stratégie de développement.</p>
+          </div>
+          <span className="rounded-full border border-[#dcded8] bg-white px-4 py-2 text-xs font-bold text-[#536b79]">{brands.length} marques à découvrir</span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+          {brands.map((brand)=>{
+            const assortment=products.filter(p=>p.brand_slug===brand.slug&&p.requestable!==false);const prices=assortment.map(p=>Number(p.price_ht)).filter(p=>p>0&&Number.isFinite(p));const money=(v:number)=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(v);
+            const profile=profiles[brand.slug]??{segment:"Sélection officinale",focus:"Marque présentée par TR1 PHARMA",letter:brand.name.slice(0,2).toUpperCase(),tone:"from-[#dce4e3] via-[#edf1ed] to-[#f7f5ef]",kind:"wellness" as const};
+            return <article key={brand.id} className="group overflow-hidden rounded-[22px] border border-[#e3e4df] bg-white transition duration-300 hover:-translate-y-1 hover:border-[#c7d2d0] hover:shadow-[0_18px_42px_rgba(20,41,65,0.1)]">
+              <div className={`group relative aspect-[4/3] overflow-hidden bg-gradient-to-br ${profile.tone}`}>
+                <BrandHero slug={brand.slug} name={brand.name}/>
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#10283d]/35 via-transparent to-transparent"/>
+                <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/85 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.14em] text-[#526a76] shadow-sm backdrop-blur-sm">
+                  <BrandIcon kind={profile.kind}/>{profile.segment.split(" · ")[0]}
+                </span>
+                <div className="absolute bottom-4 left-4 flex min-h-[38px] max-w-[80%] sm:min-h-[52px] sm:min-w-[150px] items-center rounded-xl border border-white/80 bg-white/95 px-3 py-1.5 shadow-[0_8px_24px_rgba(15,35,50,0.12)]">
+                  <BrandLogo slug={brand.slug} name={brand.name}/>
+                </div>
+                
+              </div>
+              <div className="p-3 sm:p-5">
+                <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#a66a43]">{profile.segment}</p>
+                <h3 className="mt-2 min-h-7 text-base sm:text-[21px] font-extrabold tracking-[-0.035em] text-[#142941]">{brand.name}</h3>
+                <p className="mt-2 line-clamp-2 text-xs leading-5 sm:text-[13px] text-[#748188]">{brand.description||profile.focus}</p>
+                <div className="mt-4 flex flex-wrap gap-2 text-xs"><span className="rounded-lg bg-[#edf1ed] px-3 py-2 font-semibold">{assortment.length} références</span>{prices.length>0&&<span className="rounded-lg bg-[#f5f1ea] px-3 py-2 font-semibold">Dès {money(Math.min(...prices))} HT</span>}</div><div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#eceeea] pt-3">
+                  <Link
+                    href={"/vitrine/brands/"+brand.slug}
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#142941] px-4 py-2 text-xs font-extrabold text-white transition hover:bg-[#31576a]"
+                  >
+                    Voir la gamme <ArrowRight size={15}/>
+                  </Link>
+                  <Link
+                    href={"/vitrine?marque="+encodeURIComponent(brand.slug)+"#contact"}
+                    className="text-[10px] font-bold text-[#8b989d] underline decoration-[#cbd2cf] underline-offset-4 transition hover:text-[#31576a]"
+                  >
+                    Demander
+                  </Link>
+                </div>
+              </div>
+            </article>;
+          })}
+        </div>
+      </section>
+
       <section className="grid gap-4 py-9 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-[#e5e1d9]">
         <div className="flex items-center gap-4 px-2 sm:px-7">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#e9efed] text-[#31576a]"><Store size={19}/></span>
@@ -194,56 +244,6 @@ export default async function Vitrine({
         <div className="flex items-center gap-4 px-2 sm:px-7">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#e9e9dc] text-[#69724e]"><Headset size={19}/></span>
           <div><p className="text-sm font-extrabold">Un interlocuteur terrain</p><p className="mt-1 text-xs text-[#77838a]">TR1 coordonne votre demande</p></div>
-        </div>
-      </section>
-
-      <section id="marques" className="scroll-mt-28 space-y-7 py-7 sm:py-10">
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <div className="max-w-2xl">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#a66a43]">La sélection TR1 PHARMA</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] text-[#142941] sm:text-4xl">Des marques. Des univers. <span className="font-serif italic font-normal text-[#a66a43]">De nouvelles opportunités.</span></h2>
-            <p className="mt-4 text-sm leading-7 text-[#687982]">Découvrez les marques présentées aux officines, de la skincare coréenne à la micronutrition. Sélectionnez celles qui correspondent à votre stratégie de développement.</p>
-          </div>
-          <span className="rounded-full border border-[#dcded8] bg-white px-4 py-2 text-xs font-bold text-[#536b79]">{brands.length} marques à découvrir</span>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {brands.map((brand,index)=>{
-            const assortment=products.filter(p=>p.brand_slug===brand.slug&&p.requestable!==false);const prices=assortment.map(p=>Number(p.price_ht)).filter(p=>p>0&&Number.isFinite(p));const money=(v:number)=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(v);
-            const profile=profiles[brand.slug]??{segment:"Sélection officinale",focus:"Marque présentée par TR1 PHARMA",letter:brand.name.slice(0,2).toUpperCase(),tone:"from-[#dce4e3] via-[#edf1ed] to-[#f7f5ef]",kind:"wellness" as const};
-            return <article key={brand.id} className="group overflow-hidden rounded-[22px] border border-[#e3e4df] bg-white transition duration-300 hover:-translate-y-1 hover:border-[#c7d2d0] hover:shadow-[0_18px_42px_rgba(20,41,65,0.1)]">
-              <div className={`group relative h-[188px] overflow-hidden bg-gradient-to-br ${profile.tone}`}>
-                <BrandHero slug={brand.slug} name={brand.name}/>
-                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#10283d]/35 via-transparent to-transparent"/>
-                <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/85 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.14em] text-[#526a76] shadow-sm backdrop-blur-sm">
-                  <BrandIcon kind={profile.kind}/>{profile.segment.split(" · ")[0]}
-                </span>
-                <div className="absolute bottom-4 left-4 flex min-h-[52px] min-w-[150px] items-center rounded-xl border border-white/80 bg-white/95 px-3 py-1.5 shadow-[0_8px_24px_rgba(15,35,50,0.12)]">
-                  <BrandLogo slug={brand.slug} name={brand.name}/>
-                </div>
-                <span className="absolute bottom-5 right-4 text-[10px] font-extrabold tracking-[0.18em] text-white drop-shadow">{String(index+1).padStart(2,"0")} / {String(brands.length).padStart(2,"0")}</span>
-              </div>
-              <div className="p-5">
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#a66a43]">{profile.segment}</p>
-                <h3 className="mt-2 min-h-7 text-[21px] font-extrabold tracking-[-0.035em] text-[#142941]">{brand.name}</h3>
-                <p className="mt-2 min-h-[48px] text-[13px] leading-6 text-[#748188]">{brand.description||profile.focus}</p>
-                <div className="mt-4 flex flex-wrap gap-2 text-xs"><span className="rounded-lg bg-[#edf1ed] px-3 py-2 font-semibold">{assortment.length} références</span>{prices.length>0&&<span className="rounded-lg bg-[#f5f1ea] px-3 py-2 font-semibold">Dès {money(Math.min(...prices))} HT</span>}</div><div className="mt-5 flex items-center justify-between gap-3 border-t border-[#eceeea] pt-4">
-                  <Link
-                    href={"/vitrine/brands/"+brand.slug}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#142941] px-4 py-2 text-xs font-extrabold text-white transition hover:bg-[#31576a]"
-                  >
-                    Consulter les produits <ArrowRight size={15}/>
-                  </Link>
-                  <Link
-                    href={"/vitrine?marque="+encodeURIComponent(brand.slug)+"#contact"}
-                    className="text-[10px] font-bold text-[#8b989d] underline decoration-[#cbd2cf] underline-offset-4 transition hover:text-[#31576a]"
-                  >
-                    Demander
-                  </Link>
-                </div>
-              </div>
-            </article>;
-          })}
         </div>
       </section>
 
