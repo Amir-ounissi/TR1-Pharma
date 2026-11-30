@@ -1,5 +1,6 @@
 // Public retail snapshots; matches by product name and size, not retailer-certified EAN. Prices are indicative and may include promotions or older snapshots.
 export const marketReferences: Record<string,{price:number;url:string}[]> = {
+  "8809968133124": [{"price":11.90,"url":"https://www.parfumdreams.fr/Beauty-of-Joseon/Visage/Soins"}],
   "8809968130918": [{"price":22.99,"url":"https://www.maquibeauty.fr/beauty-of-joseon-serum-visage-apaisant-au-the-vert-et-au-panthenol-60-ml-p-89917.html"}],
   "8809954941498": [{"price":43.9,"url":"https://mapetitecoree.com/collections/beauty-of-joseon"}],
   "8809864752689": [{"price":19.99,"url":"https://grandepharmaciedesaintdenis.fr/produits?details.producer=Beauty+Of+Joseon&isFilteredDrugs=false&isFilteredPromotions=false"}],
