@@ -52,7 +52,7 @@ export function BrandProductTable({products,slug=""}:{products:CatalogueProduct[
  const hydroShort=hydroTotal>0&&hydroTotal<12;
  const priceFor=(p:CatalogueProduct,qty:number)=>quote(p,qty,hydroTotal,slug);
  const totals=chosen.reduce((s,p)=>{const q=quantities[p.id];const v=priceFor(p,q);return {cost:s.cost+v.total,units:s.units+q,free:s.free+v.free};},{cost:0,units:0,free:0});
- const change=(p:CatalogueProduct,delta:number)=>setQuantities(old=>{const q=Number(old[p.id])||0;const step=hydro(p,slug)?4:Math.max(1,p.qty_step||1),min=hydro(p,slug)?4:Math.max(1,p.min_qty||1);return {...old,[p.id]:delta>0?(q?Math.min(10000,roundQty(p,slug,q)+step):suggestedQty(p,slug,goal.multiple)):q<=min?0:Math.max(min,q-step)};});
+ const change=(p:CatalogueProduct,delta:number)=>setQuantities(old=>{const q=Number(old[p.id])||0;const step=hydro(p,slug)?4:Math.max(1,p.qty_step||1),min=hydro(p,slug)?4:Math.max(1,p.min_qty||1);return {...old,[p.id]:delta>0?(q?Math.min(min+Math.floor((10000-min)/step)*step,roundQty(p,slug,q)+step):suggestedQty(p,slug,goal.multiple)):q<=min?0:Math.max(min,q-step)};});
  const applySuggestion=()=>{setQuantities(old=>{const next={...old};for(const p of chosen)next[p.id]=suggestedQty(p,slug,goal.multiple);return next;});setQuantityNotice(`Quantités adaptées à l’objectif « ${goal.title} » pour ${chosen.length} référence${chosen.length>1?"s":""}. Vous pouvez les ajuster avec + et −.`);};
  const [fallbackVat,setFallbackVat]=useState(20),[sellThrough,setSellThrough]=useState(100);
  const economics=chosen.reduce((a,p)=>{

@@ -16,6 +16,8 @@ import {createServerSupabase} from "@/lib/supabase/server";
 import {submitBrandInterest} from "./actions";
 import {BrandMultiSelect} from "./brand-multi-select";
 import {BrandHero,BrandLogo} from "./brand-visuals";
+import {marketReference} from "./brands/[slug]/market-reference";
+import type {ShopProduct} from "./shop-header";
 
 export const metadata:Metadata={
   title:"Catalogue marques & implantations officinales | TR1 PHARMA",
@@ -109,9 +111,10 @@ export default async function Vitrine({
   ]);
   if(error)throw new Error("Impossible de charger les marques.");
   const brands=((data as {brands?:Brand[]}|null)?.brands??[]);
-  const products=((data as {products?:{brand_slug:string;price_ht:number|string|null;requestable?:boolean}[]}|null)?.products??[]);
+  const products=((data as {products?:ShopProduct[]}|null)?.products??[]);
   const requestedSlugs=(params.marques??params.marque??"").split(",").map(slug=>slug.trim()).filter(Boolean);
   const filteredBrands=brands.filter(b=>!params.univers||(profiles[b.slug]?.kind??"wellness")===params.univers);
+  const featured=filteredBrands.map(b=>{const list=products.filter(p=>p.brand_slug===b.slug&&p.requestable!==false&&Number(p.price_ht)>0&&p.image_url);return list.find(p=>b.slug==="beauty-of-joseon"&&p.ean==="8809782555508")??list[0]}).filter((p):p is ShopProduct=>Boolean(p)).slice(0,4);
   const initialSlugs=[...new Set(requestedSlugs)].filter(slug=>brands.some(b=>b.slug===slug));
 
   return <main id="contenu" className="overflow-hidden bg-[#fbfaf7] text-[#142941]">
@@ -120,6 +123,7 @@ export default async function Vitrine({
        <div className="flex flex-col justify-center px-6 py-8 sm:px-10 lg:px-14 lg:py-12"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8a6651]">TR1 PHARMA · Catalogue professionnel</p><h1 className="mt-4 max-w-lg font-serif text-4xl leading-tight text-[#253e37] sm:text-5xl">Des marques qui donnent envie.</h1><p className="mt-4 max-w-md text-sm leading-7 text-[#53645c]">Soins, beauté et micronutrition. Découvrez les gammes qui ont leur place dans votre officine.</p><a href="#marques" className="mt-6 w-fit rounded-full bg-[#253e37] px-6 py-3 text-sm font-semibold text-white">Explorer les marques <ArrowRight size={15} className="ml-1 inline"/></a></div>
        <div className="relative min-h-[200px] overflow-hidden md:min-h-[330px]"><BrandHero slug="beauty-of-joseon" name="Beauty of Joseon"/><Link href="/vitrine/brands/beauty-of-joseon" className="absolute bottom-4 left-4 rounded-full bg-white/95 px-4 py-2 text-xs font-semibold shadow-sm">Découvrir Beauty of Joseon <ArrowRight size={14} className="inline"/></Link></div>
       </section>
+      {!!featured.length&&!params.univers&&<section className="py-8"><div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-widest text-[#8a6651]">Découvrir les gammes</p><h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#253e37] sm:text-3xl">À découvrir dans le catalogue</h2></div><Link href="/vitrine/produits" className="text-xs font-semibold underline underline-offset-4 sm:text-sm">Tous les produits</Link></div><div className="grid grid-cols-2 gap-3 lg:grid-cols-4 sm:gap-5">{featured.map(p=>{const pa=Number(p.price_ht),market=marketReference(p.ean),retail=Number(p.retail_ttc)>0?Number(p.retail_ttc):market?.mean??0;return <Link key={p.id} href={"/vitrine/brands/"+p.brand_slug+"/produits/"+encodeURIComponent(p.id)} className="group flex flex-col rounded-2xl border border-[#e4e3dc] bg-white p-3 transition hover:shadow-md"><div className="aspect-square overflow-hidden rounded-xl bg-[#f5f3ef]"><img loading="lazy" src={p.image_url||""} alt={p.name} className="h-full w-full object-contain p-4 transition group-hover:scale-105"/></div><p className="mt-3 text-[10px] font-semibold uppercase tracking-wide text-[#8a6651]">{brands.find(b=>b.slug===p.brand_slug)?.name}</p><p className="mt-1 text-sm font-semibold">{p.name}</p><p className="mt-1 text-xs text-[#64747c]">{p.format}</p><div className="mt-auto pt-3"><p className="text-lg font-semibold">{new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(pa)} <span className="text-[10px] font-normal">HT indicatif</span></p><p className="mt-1 text-xs text-[#64747c]">{retail?"Coef. indicatif × "+(retail/pa).toFixed(2):"Coef. simulé × 2,00"}</p></div></Link>})}</div></section>}
       <section id="marques" className="scroll-mt-28 space-y-7 py-7 sm:py-10">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div className="max-w-2xl">
