@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import {Heart,Search} from "lucide-react";
-import {useMemo,useState,useEffect} from "react";
+import {useMemo,useState} from "react";
 import {useFavorites} from "../shop-storage";
 import {ProductQuickActions,productHref,type ShopBrand,type ShopProduct} from "../shop-header";
 import {normalize} from "../brands/[slug]/brand-product-table";
@@ -10,7 +10,6 @@ import {formatRecommendedRetailPrice} from "@/lib/public-catalogue";
 export function AllProductsGrid({products,brands,initialQuery}:{products:ShopProduct[];brands:ShopBrand[];initialQuery:string}){
  const [query,setQuery]=useState(initialQuery),[brand,setBrand]=useState(""),[category,setCategory]=useState(""),[sort,setSort]=useState("featured"),[onlyFav,setOnlyFav]=useState(false),[limit,setLimit]=useState(24);
  const {ids,toggle}=useFavorites();
- useEffect(()=>{setQuery(initialQuery);setLimit(24);},[initialQuery]);
  const names=useMemo(()=>Object.fromEntries(brands.map(b=>[b.slug,b.name])),[brands]);
  const families=useMemo(()=>Array.from(new Set(products.filter(p=>!brand||p.brand_slug===brand).map(p=>p.category).filter((s):s is string=>Boolean(s)))).sort((a,b)=>a.localeCompare(b,"fr")),[products,brand]);
  const items=useMemo(()=>products.filter(p=>(!brand||p.brand_slug===brand)&&(!category||p.category===category)&&(!onlyFav||ids.includes(p.id))&&normalize([p.name,p.ean,p.sku,p.format,p.category,names[p.brand_slug],p.benefits,p.actives].filter(Boolean).join(" ")).includes(normalize(query.trim()))).sort((a,b)=>sort==="name"?a.name.localeCompare(b.name,"fr"):Number(!a.image_url)-Number(!b.image_url)||Number(a.requestable===false)-Number(b.requestable===false)),[products,brand,category,onlyFav,ids,names,query,sort]);
