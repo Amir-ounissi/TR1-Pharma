@@ -6,11 +6,9 @@ import {ArrowLeft,ArrowRight,ArrowUpRight} from "lucide-react";
 import {createServerSupabase} from "@/lib/supabase/server";
 import {BrandHero,BrandLogo} from "../../brand-visuals";
 import {BrandProductTable,type CatalogueProduct} from "./brand-product-table";
-import {nutritionRangePvc} from "../../nutrition-range-pvc";
 import {sanitizePublicProduct} from "@/lib/public-catalogue";
 
-type PvcSummary={average:number|string|null;count:number|string;total:number|string};
-type Brand={id:string;name:string;slug:string;description:string|null;pvc_summary?:PvcSummary|null};
+type Brand={id:string;name:string;slug:string;description:string|null};
 type RawProduct=CatalogueProduct&{brand_slug:string;retail_ttc?:number|string|null};
 type PublicCatalogue={brands?:Brand[];products?:RawProduct[]};
 const profiles:Record<string,{origin:string;segment:string;story:string;interest:string;site:string;theme:string}> = {
@@ -36,7 +34,6 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
  const products:CatalogueProduct[]=rawProducts.map(sanitizePublicProduct);
  const profile=profiles[slug]??{origin:"",segment:"Catalogue professionnel",story:brand.description||"Découvrez la marque.",interest:"Étudiez votre assortiment avec TR1 PHARMA.",site:"",theme:"from-[#334c58] to-[#e3e9e7]"};
  const families=[...new Set(products.map(p=>p.category).filter((c):c is string=>Boolean(c)))].sort((a,b)=>a.localeCompare(b,"fr"));
- const pvc=nutritionRangePvc(slug,brand.pvc_summary,rawProducts);
  return <main id="contenu" className="min-h-screen bg-[#fbfaf7] text-[#142941]">
  <div className="mx-auto max-w-[1320px] px-4 pb-16 pt-5 sm:px-7 lg:px-10">
  <Link href="/vitrine#marques" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#526a76]"><ArrowLeft size={16}/> Toutes les marques</Link>
@@ -49,7 +46,6 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
  <div className="mt-6 flex flex-wrap gap-3"><a href="#assortiment" className="rounded-full bg-[#edc197] px-5 py-3 text-sm font-bold">Consulter les produits <ArrowRight className="ml-1 inline" size={16}/></a>{profile.site&&<a href={profile.site} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/40 px-5 py-3 text-sm font-bold text-white">Découvrir la marque <ArrowUpRight className="ml-1 inline" size={16}/></a>}</div>
  </div></section>
  <section id="assortiment" className="mt-8 scroll-mt-20"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#a66a43]">Votre assortiment</p><h2 className="mt-1 text-3xl font-semibold tracking-tight">Découvrir la gamme</h2><p className="mt-2 text-sm text-[#64747c]">{products.length} références · Composez votre assortiment librement.</p></div></div>
- {pvc&&<div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dce4db] bg-[#f1f4ef] px-4 py-3"><div><p className="text-xs font-semibold text-[#526a60]">Prix de vente conseillé moyen TTC{slug==="noto"?" · compléments alimentaires":""}</p><p className="mt-1 text-[11px] text-[#64747c]">{pvc.count}/{pvc.total} références avec PVC renseigné.</p></div><strong className="text-xl font-semibold tracking-tight text-[#253e37]">{money(pvc.average)}</strong></div>}
  <BrandProductTable products={products} slug={slug}/></section>
  <details className="mt-8 rounded-2xl border border-[#e0e4df] bg-white p-5"><summary className="cursor-pointer text-base font-semibold">À propos de la marque</summary><section className="mt-5 rounded-2xl bg-white"><h2 className="text-lg font-extrabold">Pourquoi référencer cette marque ?</h2><p className="mt-2 text-sm leading-6 text-[#64747c]">{profile.interest}</p>{families.length>0&&<div className="mt-4"><p className="text-xs font-bold text-[#536b79]">Familles de produits ({families.length})</p><div className="mt-2 flex flex-wrap gap-2">{families.map(f=><span key={f} className="rounded-lg bg-[#eef2ee] px-3 py-1.5 text-xs text-[#31576a]">{f}</span>)}</div></div>}<p className="mt-3 text-xs leading-5 text-[#64747c]">TR1 PHARMA vous accompagne dans le choix de l’assortiment et les conditions de référencement. La marque confirme les tarifs, la disponibilité, la facturation et la livraison.</p></section></details>
  <TikTokVisibility slug={slug} brandName={brand.name}/>
