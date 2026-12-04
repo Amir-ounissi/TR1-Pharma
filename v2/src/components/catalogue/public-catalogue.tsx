@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { submitPublicCatalogueRequestAction } from "@/app/(public)/vitrine/actions";
 import { useFormStatus } from "react-dom";
 import { InvitationLogin } from "@/components/auth/invitation-login";
+import { getQuantities } from "@/app/(public)/vitrine/shop-storage";
 import { ArrowRight, BadgeCheck, Check, ChevronDown, PackageOpen, Search, ShoppingBag, ShieldCheck, Trash2 } from "lucide-react";
 
 type PriceTier = { min_qty: number; price_ht: number | string };
@@ -61,6 +62,8 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
   const [cart, setCart] = useState<Record<string, number>>({});
   const [draftQty, setDraftQty] = useState<Record<string, number>>({});
   const [cartReady, setCartReady] = useState(false);
+  const [publicSelection, setPublicSelection] = useState<Record<string, number>>({});
+  const [importedCount, setImportedCount] = useState(0);
 
   useEffect(() => {
     try {
@@ -77,8 +80,28 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
     } catch {
       // A blocked session storage should not prevent browsing the catalogue.
     }
+    const savedByBrand = new Map<string, Record<string, number>>();
+    const compatible: Record<string, number> = {};
+    for (const product of products) {
+      if (!savedByBrand.has(product.brand_slug)) savedByBrand.set(product.brand_slug, getQuantities(product.brand_slug));
+      const saved = Number(savedByBrand.get(product.brand_slug)?.[product.id]);
+      if (Number.isSafeInteger(saved) && saved > 0) compatible[product.id] = clampQuantity(product, saved);
+    }
+    setPublicSelection(compatible);
     setCartReady(true);
   }, [products,token]);
+
+  const publicRemaining = Object.entries(publicSelection).filter(([id]) => !cart[id]);
+
+  function importPublicSelection() {
+    if (!publicRemaining.length) return;
+    setCart(current => {
+      const next = {...current};
+      for (const [id, quantity] of publicRemaining) if (!next[id]) next[id] = quantity;
+      return next;
+    });
+    setImportedCount(publicRemaining.length);
+  }
 
   useEffect(() => {
     if (!cartReady) return;
@@ -128,18 +151,18 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
          "La demande n'a pas pu être enregistrée. Vérifie les quantités minimales et les conditions des produits."}
       </p> : null}
 
-      <section className="overflow-hidden rounded-2xl bg-[#142941] text-white">
-        <div className="grid gap-7 px-6 py-8 sm:px-9 sm:py-10 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-end">
+      <section className="overflow-hidden rounded-[24px] bg-[#213e34] text-white">
+        <div className="grid gap-5 px-5 py-6 sm:px-9 sm:py-10 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-end">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#efbf91]">TR1 PHARMA · Catalogue privé officine</p>
-            <h1 className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl">Votre catalogue professionnel</h1>
-            <p className="mt-2 font-semibold text-[#efbf91]">{pharmacy.name}{pharmacy.city?" · "+pharmacy.city:""}</p><p className="mt-4 max-w-2xl text-sm leading-7 text-[#d7e0e7]">Consultez vos tarifs indicatifs, composez votre sélection puis transmettez-la à TR1. Les conditions, la disponibilité et la conformité des références sont confirmées par la marque avant toute commande ferme. Consultation sans compte. Votre espace personnel s’active à la première demande validée. Aucun paiement en ligne.</p>
+            <h1 className="mt-2 max-w-3xl font-serif text-3xl font-semibold tracking-tight sm:text-5xl">Votre catalogue professionnel</h1>
+            <p className="mt-2 font-semibold text-[#efbf91]">{pharmacy.name}{pharmacy.city?" · "+pharmacy.city:""}</p><p className="mt-4 max-w-2xl text-sm leading-7 text-[#d7e0e7]">Consultez vos conditions, choisissez les quantités puis transmettez votre demande à TR1. Aucun paiement en ligne : la marque confirme la disponibilité, les conditions et la livraison.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href="#produits" className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-[#142941] hover:bg-[#edf2f4]">Explorer les produits <ArrowRight size={16}/></a>
               <a href="#panier" className="inline-flex items-center gap-2 rounded-lg border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10"><ShoppingBag size={16}/> Mon panier ({cartCount})</a>
             </div>
           </div>
-          <aside className="rounded-xl border border-white/20 bg-white/10 p-5">
+          <aside className="hidden rounded-xl border border-white/20 bg-white/10 p-5 lg:block">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#eac49f]">Votre sélection</p>
             <p className="mt-2 text-3xl font-extrabold tabular-nums">{cartCount} <span className="text-sm font-medium">unité(s)</span></p>
             <p className="mt-1 text-xs text-white/75">{cartLines.length} référence(s) · {money(cartTotal)} HT indicatifs</p>
@@ -148,7 +171,18 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
         </div>
       </section>
 
-      <section className="rounded-xl border border-[#dce5e9] bg-white p-5 sm:p-6">
+      <nav aria-label="Étapes de la demande professionnelle" className="grid grid-cols-3 gap-1 rounded-xl border border-[#dce2d8] bg-[#fcfbf6] p-1 text-center sm:gap-3 sm:p-2">
+        <a href="#produits" className="rounded-lg px-1 py-3 text-xs font-bold text-[#254237] hover:bg-[#edf0e7]">1. Choisir les produits</a>
+        <a href="#panier" className="rounded-lg px-1 py-3 text-xs font-bold text-[#254237] hover:bg-[#edf0e7]">2. Vérifier la sélection</a>
+        <a href={cartLines.length?"#transmission":"#produits"} className="rounded-lg px-1 py-3 text-xs font-bold text-[#254237] hover:bg-[#edf0e7]">3. Transmettre à TR1</a>
+      </nav>
+      {cartReady&&publicRemaining.length>0&&<section aria-label="Reprendre votre sélection publique" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#d8e2d4] bg-[#edf3e9] px-4 py-3">
+        <div><p className="text-sm font-bold text-[#254237]">Votre sélection précédente est disponible</p><p className="mt-1 text-xs leading-5 text-[#52675a]">Les quantités sont ajustées aux minimums et multiples du catalogue pro. Rien n’est envoyé automatiquement.</p></div>
+        <button type="button" onClick={importPublicSelection} className="min-h-11 rounded-lg bg-[#254237] px-3 py-2 text-sm font-bold text-white hover:bg-[#365447]">Reprendre ma sélection ({publicRemaining.length})</button>
+      </section>}
+      {importedCount>0&&<p role="status" className="rounded-lg bg-[#edf3e9] px-4 py-3 text-sm font-bold text-[#254237]">{importedCount} {importedCount===1?"référence ajoutée":"références ajoutées"} à votre sélection pro.</p>}
+      <details className="rounded-xl border border-[#dce5e9] bg-white p-5 sm:p-6">
+        <summary className="cursor-pointer text-sm font-bold text-[#254237]">Voir les marques et leurs conditions</summary>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><p className="text-xs font-bold uppercase tracking-wider text-[#9b5d2e]">Les marques</p><h2 className="mt-1 text-xl font-extrabold text-[#142941]">Un catalogue multimarque</h2></div>
           <span className="text-xs text-[#6a7b87]">{brands.length} marque(s) · {products.length} référence(s) accessibles sur demande</span>
@@ -192,16 +226,16 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
             </div> : null}
           </article>)}
         </div> : <p className="mt-5 rounded-lg bg-[#f7f8f8] p-5 text-sm leading-6 text-[#647582]">Demandez à TR1 une présentation commerciale.</p>}
-      </section>
+      </details>
 
-      <section id="produits" className="space-y-4">
+      <section id="produits" className="scroll-mt-24 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div><p className="text-xs font-bold uppercase tracking-wider text-[#9b5d2e]">Catalogue produits</p><h2 className="mt-1 text-2xl font-extrabold text-[#142941]">Les références disponibles</h2><p className="mt-1 text-sm text-[#6b7a86]">{visible.length} résultat(s) sur {products.length}</p></div>
         </div>
         <div className="grid gap-3 rounded-xl border border-[#dce5e9] bg-white p-4 md:grid-cols-[minmax(0,1fr)_210px_210px]">
           <label className="relative block"><span className="mb-1.5 block text-xs font-semibold text-[#596f7e]">Rechercher une référence</span>
             <Search size={16} className="absolute bottom-3.5 left-3 text-[#7b8b95]"/>
-            <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Nom, actif, EAN, référence…" className="h-11 w-full rounded-lg border border-[#d5dfe4] pl-10 pr-3 text-sm outline-none focus:border-[#456c82]"/>
+            <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Nom, actif, EAN, référence…" className="h-11 w-full rounded-lg border border-[#d5dfe4] pl-10 pr-3 text-base outline-none focus:border-[#456c82]"/>
           </label>
           <label className="block"><span className="mb-1.5 block text-xs font-semibold text-[#596f7e]">Marque</span>
             <select value={brandFilter} onChange={e=>setBrandFilter(e.target.value)} className="h-11 w-full rounded-lg border border-[#d5dfe4] bg-white px-3 text-sm">
@@ -221,19 +255,13 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
             const coefficient = product.retail_ttc && price > 0 ? Number(product.retail_ttc)/price : null;
             const inCart = cart[product.id] ?? 0;
             return <article key={product.id} className="flex flex-col overflow-hidden rounded-xl border border-[#e0e7e9] bg-white shadow-[0_2px_12px_rgb(14_29_49/0.035)]">
-              <div className="flex h-48 items-center justify-center border-b bg-[#f7f9f9] p-5">{product.image_url?<img src={product.image_url} alt={product.name} loading="lazy" referrerPolicy="no-referrer" className="h-full max-w-full object-contain"/>:<div className="text-center text-xs text-[#69717d]"><PackageOpen size={30} className="mx-auto mb-2"/>Visuel à confirmer</div>}</div>
-              <div className="flex flex-1 flex-col p-5">
+              <div className="flex h-40 items-center justify-center border-b bg-[#f4f0e7] p-4 sm:h-48 sm:p-5">{product.image_url?<img src={product.image_url} alt={product.name} loading="lazy" referrerPolicy="no-referrer" className="h-full max-w-full object-contain"/>:<div className="text-center text-xs text-[#69717d]"><PackageOpen size={30} className="mx-auto mb-2"/>Visuel à confirmer</div>}</div>
+              <div className="flex flex-1 flex-col p-4 sm:p-5">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#5e7c90]">{product.brand}</p>
                 <h3 className="mt-2 text-lg font-extrabold text-[#142941]">{product.name}</h3>
                 <p className="mt-1 text-xs text-[#72818b]">{product.format || "Format non précisé"} · {product.ean ? "EAN " + product.ean : "Réf. " + product.sku}</p>
                 <p className="mt-2 inline-flex w-fit rounded-full bg-[#f4f1e8] px-2.5 py-1 text-[10px] font-bold text-[#7c6234]">{product.commercial_status}</p>
                 <p className="mt-1 text-[11px] leading-5 text-[#7a6c54]">{product.commercial_note}</p>
-                <p className="mt-3 line-clamp-4 text-sm leading-6 text-[#637581]">{product.description}</p>
-                {product.benefits ? <p className="mt-3 text-xs leading-5 text-[#526a7b]"><strong>Bénéfices :</strong> {product.benefits}</p> : null}
-                {product.actives ? <p className="mt-2 text-xs leading-5 text-[#526a7b]"><strong>Actifs :</strong> {product.actives}</p> : null}
-                {product.usage_advice ? <p className="mt-2 text-xs leading-5 text-[#526a7b]"><strong>Conseils :</strong> {product.usage_advice}</p> : null}
-                {product.precautions ? <p className="mt-2 text-xs leading-5 text-[#8a5b38]"><strong>Précautions :</strong> {product.precautions}</p> : null}
-                {product.inci ? <details className="mt-3 text-xs text-[#637581]"><summary className="flex cursor-pointer items-center gap-1 font-semibold">Composition / INCI <ChevronDown size={13}/></summary><p className="mt-2 whitespace-pre-line leading-5">{product.inci}</p></details> : null}
                 <div className="mt-4 border-t pt-4">
                   <div className="flex items-end justify-between gap-3">
                     <div><p className="text-[11px] text-[#72818b]">Prix d'achat indicatif HT</p><p className="mt-1 text-xl font-extrabold text-[#142941]">{money(price)}</p></div>
@@ -246,11 +274,20 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
                   <label className="grid gap-1 text-[11px] font-semibold text-[#5d7180]">Quantité
                     <input type="number" min={product.min_qty} max="5000" step={product.qty_step} value={qty}
                       onChange={e=>setDraftQty(current=>({...current,[product.id]:clampQuantity(product,Number(e.target.value))}))}
-                      className="h-10 w-24 rounded-lg border border-[#d5dfe4] px-2 text-center text-sm"/>
+                      className="h-11 w-20 rounded-lg border border-[#d5dfe4] px-2 text-center text-base"/>
                   </label>
-                  <button type="button" onClick={()=>addToCart(product)} className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-[#142941] px-3 py-2 text-xs font-bold text-white hover:bg-[#203d5a]"><ShoppingBag size={15}/>{inCart ? "Ajouter encore · " + inCart + " au panier" : "Ajouter au panier"}</button>
+                  <button type="button" onClick={()=>addToCart(product)} className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-[#254237] px-3 py-2 text-xs font-bold text-white hover:bg-[#365447]"><ShoppingBag size={15}/>{inCart ? "Ajouter encore · " + inCart + " au panier" : "Ajouter au panier"}</button>
                 </div>
                 {inCart ? <p className="mt-2 text-[11px] font-semibold text-[#32735a]"><Check size={12} className="mr-1 inline"/> {inCart} unité(s) déjà sélectionnée(s)</p> : null}
+                {(product.description||product.benefits||product.actives||product.usage_advice||product.precautions||product.inci)&&<details className="mt-4 rounded-lg border border-[#e1e6dd] bg-[#fbfaf6] p-3 text-xs text-[#43574f]">
+                  <summary className="flex min-h-7 cursor-pointer items-center justify-between gap-2 font-bold">Fiche produit et conseils <ChevronDown size={16} aria-hidden="true"/></summary>
+                  {product.description&&<p className="mt-2 leading-5">{product.description}</p>}
+                  {product.benefits&&<p className="mt-2 leading-5"><strong>Bénéfices :</strong> {product.benefits}</p>}
+                  {product.actives&&<p className="mt-2 leading-5"><strong>Actifs :</strong> {product.actives}</p>}
+                  {product.usage_advice&&<p className="mt-2 leading-5"><strong>Utilisation :</strong> {product.usage_advice}</p>}
+                  {product.precautions&&<p className="mt-2 leading-5"><strong>Précautions :</strong> {product.precautions}</p>}
+                  {product.inci&&<p className="mt-2 whitespace-pre-line leading-5"><strong>Composition / INCI :</strong> {product.inci}</p>}
+                </details>}
               </div>
             </article>;
           })}
@@ -308,7 +345,7 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
         </form>}
       </section> : null}
 
-      {cartLines.length>0&&<div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 p-3 shadow-lg sm:hidden"><a href="#transmission" className="mx-auto flex max-w-lg items-center justify-between rounded-lg bg-[#142941] px-4 py-3 text-sm font-bold text-white"><span>{cartLines.length} réf. · {money(cartTotal)} HT</span><span>Envoyer ma sélection →</span></a></div>}
+      {cartLines.length>0&&<div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-lg sm:hidden"><a href="#transmission" className="mx-auto flex max-w-lg items-center justify-between rounded-lg bg-[#142941] px-4 py-3 text-sm font-bold text-white"><span>{cartLines.length} réf. · {money(cartTotal)} HT</span><span>Voir ma demande →</span></a></div>}
       <section className="flex flex-col gap-3 rounded-xl border border-[#e9dfcf] bg-[#fffaf2] p-5 sm:flex-row sm:items-center sm:justify-between">
         <div><p className="flex items-center gap-2 text-sm font-bold text-[#74502f]"><ShieldCheck size={17}/> Le rôle de TR1 PHARMA</p><p className="mt-1 max-w-3xl text-xs leading-5 text-[#80684e]">TR1 présente les gammes, accompagne le pharmacien et transmet les demandes. Les marques restent responsables de la confirmation, de la logistique, de la livraison et de la facturation.</p></div>
         <span className="shrink-0 text-xs font-semibold text-[#74502f]">TR1 reste votre interlocuteur pour le suivi.</span>

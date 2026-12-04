@@ -16,10 +16,11 @@ import {createServerSupabase} from "@/lib/supabase/server";
 import {submitBrandInterest} from "./actions";
 import {BrandMultiSelect} from "./brand-multi-select";
 import {SelectionNote} from "./selection-draft";
-import {BrandHero,BrandLogo} from "./brand-visuals";
+import {BrandHero} from "./brand-visuals";
 import {ProductImage} from "./product-image";
 import type {ShopProduct} from "./shop-header";
 import {sanitizePublicProduct,formatRecommendedRetailPrice} from "@/lib/public-catalogue";
+import styles from "./catalogue-design.module.css";
 
 export const metadata:Metadata={
   title:"Catalogue marques & implantations officinales | TR1 PHARMA",
@@ -124,71 +125,65 @@ export default async function Vitrine({
   const featured=filteredBrands.map(b=>{const list=products.filter(p=>p.brand_slug===b.slug&&p.requestable!==false&&p.image_url);return list.find(p=>b.slug==="beauty-of-joseon"&&p.ean==="8809782555508")??list[0]}).filter((p):p is ShopProduct=>Boolean(p)).slice(0,4);
   const initialSlugs=[...new Set(requestedSlugs)].filter(slug=>brands.some(b=>b.slug===slug));
 
-  return <main id="contenu" className="overflow-hidden bg-[#fbfaf7] text-[#142941]">
-    <div className="mx-auto max-w-[1360px] px-4 pb-16 pt-5 sm:px-7 lg:px-10 lg:pt-8">
-      <section className="grid overflow-hidden rounded-[28px] bg-[#ebe4d7] md:grid-cols-[1fr_1.05fr]">
-       <div className="flex flex-col justify-center px-6 py-8 sm:px-10 lg:px-14 lg:py-12">
-         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#78533f]">TR1 PHARMA · Développement officinal</p>
-         <h1 className="mt-4 max-w-xl font-serif text-4xl leading-tight text-[#253e37] sm:text-5xl">Des marques qui ont leur place dans votre officine. Un partenaire pour les faire tourner.</h1>
-         <p className="mt-4 max-w-md text-sm leading-7 text-[#44574d]">Choisissez les gammes adaptées à votre clientèle. Ensemble, définissons l’assortiment, les formations et les actions en rayon.</p>
-         <div className="mt-6 flex flex-wrap gap-3">
-           <a href="#marques" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#253e37] px-5 py-3 text-sm font-semibold text-white">Découvrir les marques <ArrowRight size={15} aria-hidden="true" /></a>
-           <a href="#contact" className="inline-flex min-h-12 items-center rounded-full border border-[#8b9b8e] bg-white/65 px-5 py-3 text-sm font-semibold text-[#253e37]">Préparer mon implantation</a>
-         </div>
-       </div>
-       <div className="relative min-h-[200px] overflow-hidden md:min-h-[330px]"><BrandHero slug="beauty-of-joseon" name="Beauty of Joseon"/><Link href="/vitrine/brands/beauty-of-joseon" className="absolute bottom-4 left-4 rounded-full bg-white/95 px-4 py-2 text-xs font-semibold shadow-sm">Découvrir Beauty of Joseon <ArrowRight size={14} className="inline"/></Link></div>
-      </section>
-      {!!featured.length&&!params.univers&&<section className="py-8"><div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-widest text-[#8a6651]">Découvrir les gammes</p><h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#253e37] sm:text-3xl">À découvrir dans le catalogue</h2></div><Link href="/vitrine/produits" className="text-xs font-semibold underline underline-offset-4 sm:text-sm">Tous les produits</Link></div><div className="grid grid-cols-2 gap-3 lg:grid-cols-4 sm:gap-5">{featured.map(p=><Link key={p.id} href={"/vitrine/brands/"+p.brand_slug+"/produits/"+encodeURIComponent(p.id)} className="group flex flex-col rounded-2xl border border-[#e4e3dc] bg-white p-3 transition hover:shadow-md"><div className="aspect-square overflow-hidden rounded-xl bg-[#f5f3ef]"><ProductImage src={p.image_url} name={p.name} format={p.format} className="h-full w-full object-contain p-4 transition group-hover:scale-105"/></div><p className="mt-3 text-[10px] font-semibold uppercase tracking-wide text-[#8a6651]">{brands.find(b=>b.slug===p.brand_slug)?.name}</p><p className="mt-1 text-sm font-semibold">{p.name}</p><p className="mt-1 text-xs text-[#64747c]">{p.format}</p>{p.recommended_retail_ttc!=null&&<p className="mt-2 text-sm font-bold text-[#253e37]"><span className="block text-[10px] font-medium uppercase tracking-wide text-[#64747c]">Prix de vente conseillé</span>{formatRecommendedRetailPrice(p.recommended_retail_ttc)} TTC</p>}<div className="mt-auto pt-3"><span className="text-xs font-semibold text-[#526a60]">Découvrir la référence</span></div></Link>)}</div></section>}
-      <section id="marques" className="scroll-mt-28 space-y-7 py-7 sm:py-10">
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <div className="max-w-2xl">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#a66a43]">La sélection TR1 PHARMA</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] text-[#142941] sm:text-4xl">{params.univers==="beauty"?"K-beauty":params.univers==="nutrition"?"Micronutrition":params.univers==="wellness"?"Bien-être":"Toutes nos marques"}</h2>
-            <p className="mt-4 text-sm leading-7 text-[#687982]">Découvrez les marques présentées aux officines, de la skincare coréenne à la micronutrition. Sélectionnez celles qui correspondent à votre stratégie de développement.</p>
+  const universeLinks=[
+    {value:"",label:"Toutes les marques"},
+    {value:"beauty",label:"K-beauty",kind:"beauty" as const},
+    {value:"nutrition",label:"Micronutrition",kind:"nutrition" as const},
+    {value:"wellness",label:"Beauté & bien-être",kind:"wellness" as const},
+  ];
+  return <main id="contenu" className={styles.page}>
+    <div className={styles.shell}>
+      {!params.univers&&<><section className={styles.hero} aria-labelledby="tr1-catalogue-title">
+        <div className={styles.heroCopy}>
+          <p className={styles.heroKicker}>TR1 PHARMA · Sélection officinale</p>
+          <h1 id="tr1-catalogue-title" className={styles.heroTitle}>Des marques faites <em>pour votre rayon.</em></h1>
+          <p className={styles.heroDescription}>Explorez les gammes sans compte. Sélectionnez les références qui vous intéressent et demandez les conditions pour votre officine.</p>
+          <div className={styles.heroActions}>
+            <a href="#marques" className={styles.primary}>Découvrir les marques <ArrowRight size={16} aria-hidden="true"/></a>
+            <Link href="/vitrine/produits" className={styles.secondary}>Rechercher un produit</Link>
           </div>
-          <span className="rounded-full border border-[#dcded8] bg-white px-4 py-2 text-xs font-bold text-[#536b79]">{filteredBrands.length} marques à découvrir</span>
         </div>
-
-        <nav className="flex flex-wrap gap-2" aria-label="Filtrer les marques">{[["","Toutes"],["beauty","K-beauty"],["nutrition","Micronutrition"],["wellness","Bien-être"]].map(([value,label])=><Link key={value} href={"/vitrine"+(value?"?univers="+value:"")+"#marques"} className={"rounded-full border px-4 py-2 text-xs font-semibold "+((params.univers||"")===value?"bg-[#253e37] text-white":"bg-white text-[#253e37]")}>{label}</Link>)}</nav><div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
-          {filteredBrands.map((brand)=>{
-            const assortment=products.filter(p=>p.brand_slug===brand.slug&&p.requestable!==false);
-            const profile=profiles[brand.slug]??{segment:"Sélection officinale",focus:"Marque présentée par TR1 PHARMA",letter:brand.name.slice(0,2).toUpperCase(),tone:"from-[#dce4e3] via-[#edf1ed] to-[#f7f5ef]",kind:"wellness" as const};
-            return <article key={brand.id} className="group overflow-hidden rounded-[22px] border border-[#e3e4df] bg-white transition duration-300 hover:-translate-y-1 hover:border-[#c7d2d0] hover:shadow-[0_18px_42px_rgba(20,41,65,0.1)]">
-              <Link href={"/vitrine/brands/"+brand.slug} aria-label={"Découvrir "+brand.name} className={`group relative block aspect-[4/3] overflow-hidden bg-gradient-to-br ${profile.tone}`}>
-                <BrandHero slug={brand.slug} name={brand.name}/>
-                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#10283d]/35 via-transparent to-transparent"/>
-                <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/85 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.14em] text-[#526a76] shadow-sm backdrop-blur-sm">
-                  <BrandIcon kind={profile.kind}/>{profile.segment.split(" · ")[0]}
-                </span>
-                <div className="absolute bottom-4 left-4 flex min-h-[38px] max-w-[80%] sm:min-h-[52px] sm:min-w-[150px] items-center rounded-xl border border-white/80 bg-white/95 px-3 py-1.5 shadow-[0_8px_24px_rgba(15,35,50,0.12)]">
-                  <BrandLogo slug={brand.slug} name={brand.name} compact/>
-                </div>
-                
-              </Link>
-              <div className="p-3 sm:p-5">
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#a66a43]">{profile.segment}</p>
-                <h3 className="mt-2 min-h-7 text-base sm:text-[21px] font-extrabold tracking-[-0.035em] text-[#142941]">{brand.name}</h3>
-                <p className="mt-2 line-clamp-2 text-xs leading-5 sm:text-[13px] text-[#748188]">{brand.description||profile.focus}</p>
-                <div className="mt-4 flex flex-wrap gap-2 text-xs"><span className="rounded-lg bg-[#edf1ed] px-3 py-2 font-semibold">{assortment.length} références</span></div><div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#eceeea] pt-3">
-                  <Link
-                    href={"/vitrine/brands/"+brand.slug}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#142941] px-4 py-2 text-xs font-extrabold text-white transition hover:bg-[#31576a]"
-                  >
-                    Voir la gamme <ArrowRight size={15}/>
-                  </Link>
-                  <Link
-                    href={"/vitrine?marque="+encodeURIComponent(brand.slug)+"#contact"}
-                    className="text-[10px] font-bold text-[#8b989d] underline decoration-[#cbd2cf] underline-offset-4 transition hover:text-[#31576a]"
-                  >
-                    Demander
-                  </Link>
-                </div>
+        <div className={styles.heroVisual}>
+          <BrandHero slug="beauty-of-joseon" name="Beauty of Joseon" priority/>
+          <Link className={styles.imageLabel} href="/vitrine/brands/beauty-of-joseon">Beauty of Joseon <ArrowRight size={15} aria-hidden="true"/></Link>
+        </div>
+      </section>
+      <nav aria-label="Parcours officine" className="my-4 grid grid-cols-3 gap-1 overflow-hidden rounded-xl border border-[#dce0d4] bg-[#fffdf8] p-1 sm:my-6 sm:gap-3 sm:p-2">
+        {[
+          {n:"01",title:"Découvrir",detail:"Sans compte",href:"#marques"},
+          {n:"02",title:"Sélectionner",detail:"Produits et quantités",href:"/vitrine/produits"},
+          {n:"03",title:"Obtenir mes tarifs",detail:"Lien privé officine",href:"#contact"},
+        ].map(x=><Link key={x.n} href={x.href} className="min-w-0 rounded-lg px-2 py-2.5 hover:bg-[#edf0e7] sm:flex sm:items-center sm:gap-3 sm:px-4"><span className="block text-[10px] font-bold text-[#7b523c] sm:text-xs">{x.n}</span><span className="block min-w-0"><span className="block text-xs font-extrabold leading-tight text-[#233d34] sm:text-sm">{x.title}</span><span className="mt-1 hidden text-xs text-[#52675a] sm:block">{x.detail}</span></span></Link>)}
+      </nav></>}
+      <section id="marques" className={styles.sectionAnchor+" pt-5 sm:pt-8"} aria-labelledby="tr1-marques-title">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#7b523c]">Catalogue multimarque</p>
+            {params.univers?<h1 id="tr1-marques-title" className={styles.sectionTitle}>{universeLinks.find(u=>u.value===params.univers)?.label??"Les marques"}</h1>:<h2 id="tr1-marques-title" className={styles.sectionTitle}>Les marques</h2>}
+          </div>
+          <span className="text-xs font-semibold text-[#52675a]">{filteredBrands.length} {filteredBrands.length===1?"marque":"marques"}</span>
+        </div>
+        <nav className={styles.categories+" mb-5 mt-4"} aria-label="Filtrer les marques">
+          {universeLinks.map(({value,label,kind})=><Link key={value} aria-current={(params.univers||"")===value?"true":undefined} href={"/vitrine"+(value?"?univers="+value:"")+"#marques"} className={styles.category}>{kind&&<BrandIcon kind={kind}/>}{label}</Link>)}
+        </nav>
+        <div className={styles.brandGrid}>
+          {filteredBrands.map(brand=>{
+            const count=products.filter(p=>p.brand_slug===brand.slug).length;
+            const profile=profiles[brand.slug]??{segment:"Sélection officinale",focus:"Marque présentée par TR1 PHARMA",tone:"from-[#dce4e3] to-[#f7f5ef]"};
+            return <Link key={brand.id} href={"/vitrine/brands/"+brand.slug} aria-label={"Découvrir "+brand.name} className={"group "+styles.brandCard}>
+              <div className={styles.brandPicture+" bg-gradient-to-br "+profile.tone}><BrandHero slug={brand.slug} name={brand.name}/></div>
+              <div className={styles.brandCardCopy}>
+                <p className={styles.brandTag}>{profile.segment.split(" · ")[0]}</p>
+                <h3 className={styles.brandName}>{brand.name}</h3>
+                <p className={styles.brandDescription}>{profile.focus}</p>
+                <span className={styles.brandMeta}><span>{count} {count===1?"référence":"références"}</span><span className={styles.cardArrow}><ArrowRight size={16} aria-hidden="true"/></span></span>
               </div>
-            </article>;
+            </Link>;
           })}
         </div>
+        {!filteredBrands.length&&<p className="rounded-xl border bg-white p-5 text-sm">Aucune marque dans cet univers. Choisissez un autre filtre.</p>}
       </section>
-
+      {!!featured.length&&!params.univers&&<section className="mt-12 pb-7"><div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-widest text-[#8a6651]">Découvrir les gammes</p><h2 className={styles.sectionTitle}>Quelques produits à découvrir</h2></div><Link href="/vitrine/produits" className="text-xs font-semibold underline underline-offset-4 sm:text-sm">Tous les produits</Link></div><div className="grid grid-cols-2 gap-3 lg:grid-cols-4 sm:gap-5">{featured.map(p=><Link key={p.id} href={"/vitrine/brands/"+p.brand_slug+"/produits/"+encodeURIComponent(p.id)} className="group flex flex-col rounded-2xl border border-[#e4e3dc] bg-white p-3 transition hover:shadow-md"><div className="aspect-square overflow-hidden rounded-xl bg-[#f5f3ef]"><ProductImage src={p.image_url} name={p.name} format={p.format} className="h-full w-full object-contain p-4 transition group-hover:scale-105"/></div><p className="mt-3 text-[10px] font-semibold uppercase tracking-wide text-[#8a6651]">{brands.find(b=>b.slug===p.brand_slug)?.name}</p><p className="mt-1 text-sm font-semibold">{p.name}</p><p className="mt-1 text-xs text-[#64747c]">{p.format}</p>{p.recommended_retail_ttc!=null&&<p className="mt-2 text-sm font-bold text-[#253e37]"><span className="block text-[10px] font-medium uppercase tracking-wide text-[#64747c]">Prix de vente conseillé</span>{formatRecommendedRetailPrice(p.recommended_retail_ttc)} TTC</p>}<div className="mt-auto pt-3"><span className="text-xs font-semibold text-[#526a60]">Découvrir la référence</span></div></Link>)}</div></section>}
       <section className="grid gap-4 py-9 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-[#e5e1d9]">
         <div className="flex items-center gap-4 px-2 sm:px-7">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#e9efed] text-[#31576a]"><Store size={19}/></span>
@@ -236,14 +231,14 @@ export default async function Vitrine({
         <Link href="/partenaires" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#f3e7d7] px-5 py-3 text-sm font-bold text-[#284639]">Découvrir TR1 Partner <ArrowRight size={17} aria-hidden="true" /></Link>
       </section>
 
-      <section id="contact" className="scroll-mt-28 overflow-hidden rounded-[28px] border border-[#e0e3df] bg-white shadow-[0_16px_48px_rgba(20,41,65,0.07)]">
+      <section id="contact" className={styles.sectionAnchor+" overflow-hidden rounded-[28px] border border-[#e0e3df] bg-white shadow-[0_16px_48px_rgba(20,41,65,0.07)]"}>
         <div className="relative overflow-hidden bg-[#142941] px-6 py-8 text-white sm:px-10 sm:py-10">
           <div aria-hidden="true" className="absolute -right-10 -top-24 h-64 w-64 rounded-full border border-white/10"/>
           <div className="relative flex flex-wrap items-end justify-between gap-5">
             <div className="max-w-2xl">
               <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#efc39b]">On en parle ?</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">Parlons de votre prochaine implantation.</h2>
-              <p className="mt-3 max-w-xl text-sm leading-7 text-white/75">Choisissez une ou plusieurs marques. Nous revenons vers vous pour qualifier votre besoin et étudier les possibilités de référencement.</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">Demandez les conditions pour votre officine.</h2>
+              <p className="mt-3 max-w-xl text-sm leading-7 text-white/75">Indiquez les marques qui vous intéressent. TR1 vérifie votre demande avant de vous communiquer les conditions et le lien pro de votre officine.</p>
             </div>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white/85"><BadgeCheck size={15} className="text-[#efc39b]"/> Demande sans engagement</span>
           </div>
@@ -288,7 +283,7 @@ export default async function Vitrine({
             <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
               <p className="max-w-lg text-[11px] leading-5 text-[#7a8990]">Vos coordonnées sont utilisées pour traiter votre demande. Aucun engagement de commande n’est créé. <Link href="/politique-de-confidentialite" className="font-semibold underline underline-offset-2">Confidentialité</Link>.</p>
               <button className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#e9bd94] px-7 py-3 text-sm font-extrabold text-[#142941] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#f1cda9]">
-                Envoyer ma demande <ArrowRight size={17}/>
+                Demander mes conditions <ArrowRight size={17}/>
               </button>
             </div>
           </div>

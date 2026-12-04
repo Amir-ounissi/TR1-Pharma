@@ -1,4 +1,6 @@
 import {createServerSupabase} from "@/lib/supabase/server";
+import Link from "next/link";
+import styles from "../catalogue-design.module.css";
 import {AllProductsGrid} from "./products-grid";
 import type {ShopBrand,ShopProduct} from "../shop-header";
 import {sanitizePublicProduct} from "@/lib/public-catalogue";
@@ -9,5 +11,5 @@ export default async function AllProducts({searchParams}:{searchParams:Promise<{
  const c=(data as {brands?:ShopBrand[];products?:ShopProduct[]}|null)??{};
  const brands:ShopBrand[]=(c.brands??[]).map(b=>({id:b.id,name:b.name,slug:b.slug,description:b.description}));
  const products:ShopProduct[]=(c.products??[]).map(sanitizePublicProduct);
- return <main id="contenu" className="min-h-screen bg-[#fbfaf7] text-[#253e37]"><div className="mx-auto max-w-[1360px] px-4 py-7 sm:px-8"><p className="text-xs font-semibold uppercase tracking-widest text-[#8a6651]">Catalogue professionnel</p><h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Tous les produits</h1><p className="mt-2 text-sm text-[#64747c]">Explorez toutes les marques et composez votre assortiment.</p><AllProductsGrid key={q||""} products={products} brands={brands} initialQuery={q||""}/></div></main>;
+ return <main id="contenu" className={styles.page+" min-h-screen"}><div className={styles.shell}><nav aria-label="Fil d’Ariane" className="mb-4 text-xs font-semibold text-[#52675a]"><Link href="/vitrine">Catalogue</Link> / Tous les produits</nav><div className="rounded-2xl border border-[#dbe2d5] bg-[#eaf0e5] px-5 py-5 sm:px-8 sm:py-7"><p className={styles.brandTag}>Catalogue professionnel · Consultation libre</p><h1 className={styles.sectionTitle+" mt-2"}>Tous les produits</h1><p className="mt-2 text-sm leading-6 text-[#43574f]">Recherchez par nom ou code-barres et ajoutez des références à votre sélection. Vos tarifs sont disponibles via un lien privé dédié à votre officine.</p></div><AllProductsGrid key={q||""} products={products} brands={brands} initialQuery={q||""}/></div></main>;
 }
