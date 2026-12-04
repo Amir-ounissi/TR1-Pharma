@@ -125,7 +125,15 @@ export default async function Vitrine({
   return <main id="contenu" className="overflow-hidden bg-[#fbfaf7] text-[#142941]">
     <div className="mx-auto max-w-[1360px] px-4 pb-16 pt-5 sm:px-7 lg:px-10 lg:pt-8">
       <section className="grid overflow-hidden rounded-[28px] bg-[#ebe4d7] md:grid-cols-[1fr_1.05fr]">
-       <div className="flex flex-col justify-center px-6 py-8 sm:px-10 lg:px-14 lg:py-12"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8a6651]">TR1 PHARMA · Catalogue professionnel</p><h1 className="mt-4 max-w-lg font-serif text-4xl leading-tight text-[#253e37] sm:text-5xl">Des marques qui donnent envie.</h1><p className="mt-4 max-w-md text-sm leading-7 text-[#53645c]">Soins, beauté et micronutrition. Découvrez les gammes qui ont leur place dans votre officine.</p><a href="#marques" className="mt-6 w-fit rounded-full bg-[#253e37] px-6 py-3 text-sm font-semibold text-white">Explorer les marques <ArrowRight size={15} className="ml-1 inline"/></a></div>
+       <div className="flex flex-col justify-center px-6 py-8 sm:px-10 lg:px-14 lg:py-12">
+         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#78533f]">TR1 PHARMA · Développement officinal</p>
+         <h1 className="mt-4 max-w-xl font-serif text-4xl leading-tight text-[#253e37] sm:text-5xl">Des marques qui ont leur place dans votre officine. Un partenaire pour les faire tourner.</h1>
+         <p className="mt-4 max-w-md text-sm leading-7 text-[#44574d]">Choisissez les gammes adaptées à votre clientèle. Ensemble, définissons l’assortiment, les formations et les actions en rayon.</p>
+         <div className="mt-6 flex flex-wrap gap-3">
+           <a href="#marques" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#253e37] px-5 py-3 text-sm font-semibold text-white">Découvrir les marques <ArrowRight size={15} aria-hidden="true" /></a>
+           <a href="#contact" className="inline-flex min-h-12 items-center rounded-full border border-[#8b9b8e] bg-white/65 px-5 py-3 text-sm font-semibold text-[#253e37]">Préparer mon implantation</a>
+         </div>
+       </div>
        <div className="relative min-h-[200px] overflow-hidden md:min-h-[330px]"><BrandHero slug="beauty-of-joseon" name="Beauty of Joseon"/><Link href="/vitrine/brands/beauty-of-joseon" className="absolute bottom-4 left-4 rounded-full bg-white/95 px-4 py-2 text-xs font-semibold shadow-sm">Découvrir Beauty of Joseon <ArrowRight size={14} className="inline"/></Link></div>
       </section>
       {!!featured.length&&!params.univers&&<section className="py-8"><div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-widest text-[#8a6651]">Découvrir les gammes</p><h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#253e37] sm:text-3xl">À découvrir dans le catalogue</h2></div><Link href="/vitrine/produits" className="text-xs font-semibold underline underline-offset-4 sm:text-sm">Tous les produits</Link></div><div className="grid grid-cols-2 gap-3 lg:grid-cols-4 sm:gap-5">{featured.map(p=><Link key={p.id} href={"/vitrine/brands/"+p.brand_slug+"/produits/"+encodeURIComponent(p.id)} className="group flex flex-col rounded-2xl border border-[#e4e3dc] bg-white p-3 transition hover:shadow-md"><div className="aspect-square overflow-hidden rounded-xl bg-[#f5f3ef]"><ProductImage src={p.image_url} name={p.name} format={p.format} className="h-full w-full object-contain p-4 transition group-hover:scale-105"/></div><p className="mt-3 text-[10px] font-semibold uppercase tracking-wide text-[#8a6651]">{brands.find(b=>b.slug===p.brand_slug)?.name}</p><p className="mt-1 text-sm font-semibold">{p.name}</p><p className="mt-1 text-xs text-[#64747c]">{p.format}</p>{p.recommended_retail_ttc!=null&&<p className="mt-2 text-sm font-bold text-[#253e37]"><span className="block text-[10px] font-medium uppercase tracking-wide text-[#64747c]">Prix de vente conseillé</span>{formatRecommendedRetailPrice(p.recommended_retail_ttc)} TTC</p>}<div className="mt-auto pt-3"><span className="text-xs font-semibold text-[#526a60]">Découvrir la référence</span></div></Link>)}</div></section>}
@@ -182,7 +190,7 @@ export default async function Vitrine({
       <section className="grid gap-4 py-9 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-[#e5e1d9]">
         <div className="flex items-center gap-4 px-2 sm:px-7">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#e9efed] text-[#31576a]"><Store size={19}/></span>
-          <div><p className="text-sm font-extrabold">{brands.length} univers de marques</p><p className="mt-1 text-xs text-[#77838a]">Une offre multimarque à explorer</p></div>
+          <div><p className="text-sm font-extrabold">{brands.length} marques à découvrir</p><p className="mt-1 text-xs text-[#77838a]">Une offre multimarque à explorer</p></div>
         </div>
         <div className="flex items-center gap-4 px-2 sm:px-7">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f2e8df] text-[#a46b45]"><Target size={19}/></span>
@@ -194,7 +202,7 @@ export default async function Vitrine({
         </div>
       </section>
 
-      <section className="relative overflow-hidden rounded-[28px] bg-[#e9eee9] px-6 py-9 sm:px-10 sm:py-12">
+      <section className="relative mb-8 overflow-hidden rounded-[28px] bg-[#e9eee9] px-6 py-9 sm:px-10 sm:py-12">
         <div aria-hidden="true" className="absolute -right-12 -top-24 h-72 w-72 rounded-full border border-[#31576a]/10"/>
         <div className="relative grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
           <div>
@@ -215,6 +223,15 @@ export default async function Vitrine({
             </article>)}
           </div>
         </div>
+      </section>
+
+      <section aria-labelledby="partner-vitrine" className="mb-8 grid items-center gap-5 rounded-[26px] bg-[#284639] p-6 text-white sm:grid-cols-[1fr_auto] sm:p-9">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#e7c9a4]">TR1 Partner · Programme pilote</p>
+          <h2 id="partner-vitrine" className="mt-2 font-serif text-3xl">L’implantation n’est que le début.</h2>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-[#edf1ea]">Un point sur les premières ventes, une formation chaque trimestre et des avantages réservés aux gammes réellement travaillées, selon le plan convenu.</p>
+        </div>
+        <Link href="/partenaires" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#f3e7d7] px-5 py-3 text-sm font-bold text-[#284639]">Découvrir TR1 Partner <ArrowRight size={17} aria-hidden="true" /></Link>
       </section>
 
       <section id="contact" className="scroll-mt-28 overflow-hidden rounded-[28px] border border-[#e0e3df] bg-white shadow-[0_16px_48px_rgba(20,41,65,0.07)]">

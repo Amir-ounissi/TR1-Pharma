@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { LeadForm } from "@/components/marketing/lead-form";
 import { FieldReferences } from "@/components/marketing/field-references";
@@ -66,7 +67,7 @@ export default function LandingPage() {
             <p className={styles.heroIntro}>TR1 PHARMA accompagne les marques et les pharmacies pour implanter les gammes, former les équipes et développer les ventes en officine.</p>
             <div className={styles.heroActions}>
               <MarketingTrackedLink event="primary_cta_click" href="#marques" properties={{ placement: "hero_brand" }} className={styles.primaryCta}>Je représente une marque <ArrowUpRight size={18} aria-hidden="true" /></MarketingTrackedLink>
-              <a className={styles.secondaryCta} href="#pharmacies">Je suis pharmacien <ArrowRight size={17} aria-hidden="true" /></a>
+              <Link className={styles.secondaryCta} href="/vitrine">Je suis pharmacien <ArrowRight size={17} aria-hidden="true" /></Link>
             </div>
             <p className={styles.heroTerritory}>SUD-EST · PACA · GARD · HÉRAULT</p>
           </div>
@@ -133,7 +134,7 @@ export default function LandingPage() {
               <p className={styles.bodyCopy}>Des gammes choisies pour votre clientèle, et un accompagnement adapté à votre officine.</p>
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <MarketingTrackedLink event="primary_cta_click" href="#contact-pharmacie" properties={{ placement: "pharmacy_section" }} className={styles.pharmacyCta + " !mt-0"}>Échanger pour mon officine <ArrowUpRight size={18} aria-hidden="true"/></MarketingTrackedLink>
-                <MarketingTrackedLink event="primary_cta_click" href="/catalogue/demander-acces" properties={{ placement: "pharmacy_catalogue_access" }} className={styles.primaryCta}>Demander l’accès au catalogue <ArrowUpRight size={18} aria-hidden="true"/></MarketingTrackedLink>
+                <MarketingTrackedLink event="primary_cta_click" href="/vitrine#marques" properties={{ placement: "pharmacy_catalogue_access" }} className={styles.primaryCta}>Découvrir les marques <ArrowUpRight size={18} aria-hidden="true"/></MarketingTrackedLink>
               </div>
             </div>
           </div>
@@ -144,10 +145,10 @@ export default function LandingPage() {
           </div>
           <aside className={styles.partnerProgram} aria-labelledby="partner-program-title">
             <div>
-              <p className={styles.eyebrow}>LE PROGRAMME TR1 PARTENAIRES</p>
+              <p className={styles.eyebrow}>LE PROGRAMME TR1 PARTNER</p>
               <h3 id="partner-program-title">Plusieurs marques. <span>Plus d’avantages.</span></h3>
-              <p>Des avantages liés aux marques travaillées et aux actions mises en place avec votre officine.</p>
-              <MarketingTrackedLink event="primary_cta_click" href="#contact-pharmacie" properties={{ placement: "pharmacy_partner_program" }} className={styles.pharmacyCta}>Découvrir le programme <ArrowUpRight size={18} aria-hidden="true"/></MarketingTrackedLink>
+              <p>Un plan défini dès l’implantation et des avantages liés aux marques que votre officine réassortit.</p>
+              <MarketingTrackedLink event="primary_cta_click" href="/partenaires" properties={{ placement: "pharmacy_partner_program" }} className={styles.pharmacyCta}>Découvrir le programme <ArrowUpRight size={18} aria-hidden="true"/></MarketingTrackedLink>
             </div>
             <div>
               <ul className={styles.partnerAdvantages}>

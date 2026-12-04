@@ -10,7 +10,7 @@ import { trackMarketingEvent } from "@/lib/marketing/analytics";
 
 const initialState: LeadCaptureState = {};
 
-export function LeadForm({ audience = "brand" }: { audience?: "brand" | "pharmacy" }) {
+export function LeadForm({ audience = "brand", purpose }: { audience?: "brand" | "pharmacy"; purpose?: "tr1-partner" }) {
   const [state, action, pending] = useActionState(captureLeadAction, initialState);
   const started = useRef(false);
   const errorSummary = useRef<HTMLParagraphElement>(null);
@@ -32,6 +32,7 @@ export function LeadForm({ audience = "brand" }: { audience?: "brand" | "pharmac
   return (
     <form action={action} aria-busy={pending} className="grid gap-5" onFocus={start}>
       <input name="leadAudience" type="hidden" value={audience} />
+      {purpose && <input name="leadPurpose" type="hidden" value={purpose} />}
       {state.error ? <p ref={errorSummary} tabIndex={-1} className="rounded border border-red-300 bg-red-50 p-3 text-sm leading-6 text-red-900 focus:outline-2 focus:outline-offset-2" role="alert">{state.error}</p> : null}
       <Field autoComplete="name" defaultValue={state.fields?.fullName} error={state.fieldErrors?.fullName} id={`${audience}-fullName`} label="Nom et prénom" maxLength={120} name="fullName" />
       <Field autoComplete="email" defaultValue={state.fields?.professionalEmail} error={state.fieldErrors?.professionalEmail} id={`${audience}-professionalEmail`} label="Email professionnel" maxLength={254} name="professionalEmail" type="email" />

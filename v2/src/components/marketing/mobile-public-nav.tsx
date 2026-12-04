@@ -26,9 +26,9 @@ export function MobilePublicNav() {
         <Link className="rounded-sm px-4 py-3 transition hover:bg-[var(--tr1-ivory-deep)]" href="/#marques">Accompagnement marques</Link>
         <Link className="rounded-sm px-4 py-3 transition hover:bg-[var(--tr1-ivory-deep)]" href="/#terrain">Suivi terrain</Link>
         <Link className="rounded-sm px-4 py-3 transition hover:bg-[var(--tr1-ivory-deep)]" href="/#reseau">Le réseau TR1</Link>
-        <Link className="rounded-sm px-4 py-3 transition hover:bg-[var(--tr1-ivory-deep)]" href="/#pharmacies">Pharmacies</Link>
+        <Link className="rounded-sm px-4 py-3 transition hover:bg-[var(--tr1-ivory-deep)]" href="/partenaires">TR1 Partner</Link>
         <Link className="rounded-sm px-4 py-3 font-bold transition hover:bg-[var(--tr1-ivory-deep)]" href="/vitrine">Catalogue officines</Link>
-        <Link className="rounded-sm px-4 py-3 transition hover:bg-[var(--tr1-ivory-deep)]" href="/connexion">Connexion</Link>
+        <Link className="rounded-sm px-4 py-3 transition hover:bg-[var(--tr1-ivory-deep)]" href="/catalogue/connexion">Accès pro</Link>
       </nav>
     </details>
   );
