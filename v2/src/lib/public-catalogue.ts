@@ -6,7 +6,7 @@ export type PublicCatalogueProduct={
 export function sanitizePublicText(value:unknown):string|null{
  if(typeof value!=="string"||!value.trim())return null;
  const cleaned=value
-  .replace(/\bprix de vente conseillé(?:\s+catalogue)?\s*:\s*\d[\d\s.,]*\s*€\s*TTC\.?/gi," ")
+  .replace(/\bprix de vente conseillé(?:\s+catalogue)?\s*:\s*\d[\d\s.,]*\s*(?:€|EUR)\s*TTC\.?/gi," ")
   .replace(/[ \t]{2,}/g," ")
   .replace(/[ \t]+\n/g,"\n")
   .replace(/\n[ \t]+/g,"\n")
