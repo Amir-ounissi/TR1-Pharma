@@ -7,6 +7,7 @@ import {createServerSupabase} from "@/lib/supabase/server";
 import {BrandHero,BrandLogo} from "../../brand-visuals";
 import {BrandProductTable,type CatalogueProduct} from "./brand-product-table";
 import {nutritionRangePvc} from "../../nutrition-range-pvc";
+import {sanitizePublicProduct} from "@/lib/public-catalogue";
 
 type PvcSummary={average:number|string|null;count:number|string;total:number|string};
 type Brand={id:string;name:string;slug:string;description:string|null;pvc_summary?:PvcSummary|null};
@@ -32,7 +33,7 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
  const {data,error}=await db.rpc("public_catalogue_data");if(error)throw new Error("Catalogue indisponible.");
  const catalogue=(data as PublicCatalogue|null)??{};const brand=(catalogue.brands??[]).find(x=>x.slug===slug);if(!brand)notFound();
  const rawProducts=(catalogue.products??[]).filter(p=>p.brand_slug===slug);
- const products:CatalogueProduct[]=rawProducts.map(p=>({id:p.id,name:p.name,sku:p.sku,ean:p.ean,format:p.format,category:p.category,image_url:p.image_url,description:p.description,benefits:p.benefits,actives:p.actives,inci:p.inci,usage_advice:p.usage_advice,precautions:p.precautions,requestable:p.requestable}));
+ const products:CatalogueProduct[]=rawProducts.map(sanitizePublicProduct);
  const profile=profiles[slug]??{origin:"",segment:"Catalogue professionnel",story:brand.description||"Découvrez la marque.",interest:"Étudiez votre assortiment avec TR1 PHARMA.",site:"",theme:"from-[#334c58] to-[#e3e9e7]"};
  const families=[...new Set(products.map(p=>p.category).filter((c):c is string=>Boolean(c)))].sort((a,b)=>a.localeCompare(b,"fr"));
  const pvc=nutritionRangePvc(slug,brand.pvc_summary,rawProducts);
