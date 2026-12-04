@@ -22,6 +22,7 @@ const schema = z.object({
 export async function captureLeadAction(_state: LeadCaptureState, form: FormData): Promise<LeadCaptureState> {
   if (String(form.get("website") ?? "")) redirect("/merci");
   const audience = form.get("leadAudience") === "pharmacy" ? "pharmacy" : "brand";
+  const isPartnerLead = audience === "pharmacy" && form.get("leadPurpose") === "tr1-partner";
   const fields: Record<Field, string> = {
     fullName: String(form.get("fullName") ?? ""),
     professionalEmail: String(form.get("professionalEmail") ?? ""),
@@ -45,10 +46,13 @@ export async function captureLeadAction(_state: LeadCaptureState, form: FormData
     return { error: "Le formulaire V2 n'est pas encore activé. Merci d'utiliser le site principal.", fields };
 
   const id = randomUUID();
+  const note = isPartnerLead
+    ? ["[TR1 Partner]", validation.data.need].filter(Boolean).join(" ").slice(0, 2000)
+    : validation.data.need || null;
   try {
     const db = createClient(url, secret, { auth: { autoRefreshToken: false, persistSession: false } });
     const today = new Date().toISOString().slice(0, 10);
-    const fingerprint = createHash("sha256").update(salt + audience + validation.data.professionalEmail.toLowerCase() + today).digest("hex");
+    const fingerprint = createHash("sha256").update(salt + audience + (isPartnerLead ? ":tr1-partner:" : "") + validation.data.professionalEmail.toLowerCase() + today).digest("hex");
     const sourceIp = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
     const ipHash = createHash("sha256").update(salt + sourceIp).digest("hex");
     const { count } = await db.from("leads").select("id", { head: true, count: "exact" })
@@ -58,7 +62,7 @@ export async function captureLeadAction(_state: LeadCaptureState, form: FormData
     const { error } = await db.from("leads").insert({
       audience, full_name: validation.data.fullName, email: validation.data.professionalEmail.toLowerCase(),
       company_name: validation.data.companyName, website_url: validation.data.websiteUrl || null,
-      city: validation.data.location || null, note: validation.data.need || null, fingerprint, ip_hash: ipHash,
+      city: validation.data.location || null, note, fingerprint, ip_hash: ipHash,
     });
     if (error && error.code !== "23505") {
       console.error("V2 lead capture failed", { id, code: error.code });

@@ -15,15 +15,17 @@ const euro = (value: number | string) => Number(value).toLocaleString("fr-FR",{s
 
 export default async function PublicCatalogueRequestsPage() {
   const { db } = await requireOwner();
-  const [requests,leads,brands,items,terms,leadBrandLinks] = await Promise.all([
+  const [requests,leads,brands,items,terms,leadBrandLinks,partnerLeads] = await Promise.all([
     db.from("public_catalogue_requests").select("id,lead_id,brand_id,status,total_ht,admin_note,forwarded_at,created_at").order("created_at",{ascending:false}).limit(100),
     db.from("public_catalogue_leads").select("id,pharmacy_name,contact_name,email,phone,city,postal_code,siret,note,matched_pharmacy_id,interest_brand_id,interest_status,catalogue_link_id,created_at").order("created_at",{ascending:false}).limit(100),
     db.from("brands").select("id,name,slug"),
     db.from("public_catalogue_request_items").select("request_id,product_name,brand_name,sku,quantity,unit_price_ht,line_total_ht,vat_rate").limit(500),
     db.from("brand_trade_terms").select("brand_id,order_email,verified"),
     db.from("public_catalogue_lead_brands").select("lead_id,brand_id"),
+    db.from("leads").select("id,company_name,full_name,email,city,note,created_at")
+      .eq("audience","pharmacy").like("note","[TR1 Partner]%").order("created_at",{ascending:false}).limit(75),
   ]);
-  if ([requests,leads,brands,items,terms,leadBrandLinks].some(x=>x.error)) throw new Error("Impossible de charger les demandes du catalogue public.");
+  if ([requests,leads,brands,items,terms,leadBrandLinks,partnerLeads].some(x=>x.error)) throw new Error("Impossible de charger les demandes du catalogue public.");
 
   const leadById = new Map((leads.data??[]).map(x=>[x.id,x]));
   const brandById = new Map((brands.data??[]).map(x=>[x.id,x]));
@@ -66,7 +68,7 @@ export default async function PublicCatalogueRequestsPage() {
     <section className="rounded-xl border border-[#dce5e9] bg-white p-5">
       <p className="text-xs font-bold uppercase tracking-wider text-[#617b8c]">Lien à partager aux prospects</p>
       <p className="mt-2 break-all font-mono text-sm font-semibold text-[#142941]">/vitrine</p>
-      <p className="mt-2 text-xs leading-5 text-[#6b7b87]">La vitrine publique présente uniquement les marques, sans aucun prix. Pour donner accès aux tarifs et à une sélection de produits, génère un lien privé rattaché à l’officine.</p>
+      <p className="mt-2 text-xs leading-5 text-[#6b7b87]">La vitrine présente les marques, les produits et les prix de vente conseillés TTC lorsqu’ils sont documentés. Pour donner accès aux tarifs d’achat, génère un lien privé rattaché à l’officine.</p>
     </section>
 
     <div className="grid gap-3 sm:grid-cols-3">
@@ -77,6 +79,22 @@ export default async function PublicCatalogueRequestsPage() {
       ].map(([label,count])=><div key={String(label)} className="rounded-xl border bg-white p-5"><p className="text-xs font-semibold text-[#6b7b87]">{String(label)}</p><p className="mt-2 text-3xl font-extrabold tabular-nums text-[#142941]">{String(count)}</p></div>)}
     </div>
 
+    <section id="tr1-partner" aria-labelledby="tr1-partner-title" className="scroll-mt-24 space-y-3 rounded-xl border border-[#dce5e9] bg-white p-5">
+      <h2 id="tr1-partner-title" className="text-xl font-bold">Candidatures TR1 Partner</h2>
+      <p className="text-sm text-[#526576]">Demandes de pharmacies à qualifier. Aucune adhésion ni commande n’est créée automatiquement.</p>
+      {partnerLeads.error ? <p role="alert" className="text-sm text-red-800">Les candidatures sont momentanément indisponibles.</p> :
+        partnerLeads.data?.length ? <ul className="divide-y">{partnerLeads.data.map(lead => (
+          <li key={lead.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
+            <div className="min-w-0">
+              <p className="font-bold">{lead.company_name}{lead.city ? " · " + lead.city : ""}</p>
+              <p className="mt-1 break-words text-sm">{lead.full_name} · <a className="underline" href={"mailto:" + lead.email}>{lead.email}</a></p>
+              <p className="mt-1 text-xs text-[#526576]">{new Date(lead.created_at).toLocaleDateString("fr-FR")}</p>
+              <p className="mt-2 whitespace-pre-wrap break-words text-sm">{lead.note?.replace(/^\[TR1 Partner\]\s*/, "") || "Aucune précision."}</p>
+            </div>
+            <Link href="/app/catalogue-public/liens" className="rounded-lg border px-3 py-2 text-xs font-bold">Préparer un lien privé</Link>
+          </li>
+        ))}</ul> : <p className="text-sm text-[#526576]">Aucune candidature pour le moment.</p>}
+    </section>
     <section className="space-y-3"><h2 className="text-xl font-bold">Demandes de présentation / lien privé</h2>{presentationLeads.map(l=><article key={l.id} className="rounded-xl border bg-white p-4"><p className="font-bold">{l.pharmacy_name}</p><div className="mt-2 flex flex-wrap gap-2">{(brandNamesByLead.get(l.id)??[]).map(name=><span key={name} className="rounded-full border border-[#dce5e9] bg-[#f4f7f6] px-3 py-1 text-xs font-bold text-[#31566b]">{name}</span>)}</div><p className="mt-2 text-sm">{l.contact_name} · {l.city} · <a href={"mailto:"+l.email} className="underline">{l.email}</a></p>{l.note&&<p className="mt-2 text-sm">{l.note}</p>}<form action={updateBrandInterestAction} className="mt-3 flex flex-wrap gap-2"><input type="hidden" name="id" value={l.id}/><select name="status" defaultValue={l.interest_status} className="rounded-lg border p-2 text-sm"><option value="new">À contacter</option><option value="contacted">Contactée</option><option value="closed">Clôturée</option></select><button className="rounded-lg border px-3 py-2 text-xs font-bold">Mettre à jour</button><Link href="/app/catalogue-public/liens" className="rounded-lg bg-[#142941] px-3 py-2 text-xs font-bold text-white">Générer son lien</Link></form></article>)}{presentationLeads.length===0&&<p className="rounded-xl border bg-white p-4 text-sm text-[#69717d]">Aucune demande de présentation.</p>}</section>
     <section className="space-y-4">
       {rows.length ? rows.map(request => {
