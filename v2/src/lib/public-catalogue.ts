@@ -1,7 +1,32 @@
+import mediaByEan from "./brand-product-media.json";
+
+type OfficialProductMedia={source:string;photos:string[]};
+const officialMedia: Record<string, OfficialProductMedia> = mediaByEan;
+export function getOfficialProductMedia(ean:string|null|undefined,id?:string) {
+ return (ean ? officialMedia[ean] : undefined) ?? (id ? officialMedia[id] : undefined);
+}
+// Supplier's recommended consumer prices, intentionally separate from B2B data.
+// Mel’Uniq: 2026 grid and pharmacy deck. Mayilôr: September–December 2026 B2B grid, PVC column only.
+const supplierRetail: Record<string, {brand:string;value:number;through?:string}> = {
+ "3770038951304":{brand:"mel-uniq",value:24},
+ "3770038951410":{brand:"mel-uniq",value:39.90},
+ "3770038951441":{brand:"mel-uniq",value:36},
+ "3770038951427":{brand:"mel-uniq",value:26.90},
+ "3770038810014":{brand:"mayilor",value:23.60,through:"2026-12-31"},
+ "3770038810007":{brand:"mayilor",value:25.40,through:"2026-12-31"},
+ "3770038810021":{brand:"mayilor",value:24.80,through:"2026-12-31"},
+ "3770038810069":{brand:"mayilor",value:64.90,through:"2026-12-31"},
+};
+function getSupplierRetail(ean:string|null,brand:unknown) {
+ const entry = ean ? supplierRetail[ean] : undefined;
+ if(!entry||entry.brand!==brand||entry.through&&new Date().toISOString().slice(0,10)>entry.through) return null;
+ return entry.value;
+}
+
 export type PublicCatalogueProduct={
  id:string;brand_slug:string;name:string;sku:string|null;ean:string|null;format:string|null;category:string|null;
  image_url:string|null;description:string|null;benefits:string|null;actives:string|null;inci:string|null;
- usage_advice:string|null;precautions:string|null;requestable:boolean;recommended_retail_ttc:number|null;
+ usage_advice:string|null;precautions:string|null;editorial_source_url:string|null;requestable:boolean;recommended_retail_ttc:number|null;
 };
 const vkRecommendedRetail:Record<string,number>={
  "7629999810969":29.90,
@@ -32,13 +57,13 @@ export function sanitizePublicProduct(value:unknown):PublicCatalogueProduct{
  const nullable=(key:string)=>typeof p[key]==="string"?p[key] as string:null;
  const ean=nullable("ean");
  const requestable=p.requestable!==false;
- const rawPrice=p.recommended_retail_ttc??p.retail_ttc??(ean?vkRecommendedRetail[ean]:null);
+ const rawPrice=p.recommended_retail_ttc??p.retail_ttc??getSupplierRetail(ean,p.brand_slug)??(ean?vkRecommendedRetail[ean]:null);
  const numericPrice=Number(rawPrice);
  const recommendedRetail=requestable&&Number.isFinite(numericPrice)&&numericPrice>0?numericPrice:null;
  return {
   id:String(p.id??""),brand_slug:String(p.brand_slug??""),name:String(p.name??""),
   sku:nullable("sku"),ean,format:nullable("format"),category:nullable("category"),
-  image_url:nullable("image_url"),description:text("description"),benefits:text("benefits"),
+  image_url:nullable("image_url")??getOfficialProductMedia(ean,String(p.id??""))?.photos[0]??null,editorial_source_url:getOfficialProductMedia(ean,String(p.id??""))?.source??null,description:text("description"),benefits:text("benefits"),
   actives:text("actives"),inci:text("inci"),usage_advice:text("usage_advice"),precautions:text("precautions"),
   requestable,recommended_retail_ttc:recommendedRetail,
  };

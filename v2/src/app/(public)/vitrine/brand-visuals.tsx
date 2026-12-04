@@ -19,6 +19,8 @@ const remoteLogos:Record<string,string>={
 };
 
 const heroImages:Record<string,string>={
+  "mel-uniq":"/brand-assets/editorial/mel-uniq-gamme.jpg",
+  mayilor:"/brand-assets/editorial/mayilor-gamme.jpg",
   "beauty-of-joseon":"https://cdn.shopify.com/s/files/1/0558/4135/7989/files/Untitled_design_-_2025-04-29T145024.067.png?v=1745905839",
   biodance:"https://cdn.shopify.com/s/files/1/0894/2554/3511/files/Biodance_real_deep.png?v=1769774509",
   "dr-althea":"https://doctoraltheaglobal.com/cdn/shop/files/260227___345___1200_-02_01001f4e-f46e-4aa0-918d-28228f558fdf.jpg?v=1782870711",
