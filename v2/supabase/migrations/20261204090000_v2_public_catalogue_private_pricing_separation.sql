@@ -8,7 +8,7 @@ AS $function$
   btrim(regexp_replace(
    regexp_replace(
     COALESCE(value,''),
-    '(?i)prix de vente conseillé(?:\s+catalogue)?\s*:\s*[0-9][0-9\s.,]*\s*€\s*TTC\.?',
+    '(?i)prix de vente conseillé(?:\s+catalogue)?\s*:\s*[0-9][0-9\s.,]*\s*(?:€|EUR)\s*TTC\.?',
     ' ',
     'g'
    ),
@@ -63,7 +63,7 @@ pvc_summary AS (
 SELECT jsonb_build_object(
  'brands',COALESCE((
   SELECT jsonb_agg(jsonb_build_object(
-   'id',b.id,'name',b.name,'slug',b.slug,'description',d.short_description,
+   'id',b.id,'name',b.name,'slug',b.slug,'description',private.strip_public_catalogue_prices(d.short_description),
    'pvc_summary',CASE WHEN ps.priced_count>0 THEN jsonb_build_object('average',ps.average,'count',ps.priced_count,'total',ps.total_count) ELSE NULL END
   ) ORDER BY b.name)
   FROM public.brands b
@@ -96,12 +96,12 @@ BEGIN
   WHERE item.value?'price_ht' OR item.value?'retail_ttc' OR item.value?'tiers'
     OR item.value?'source_catalog' OR item.value?'source_document'
     OR item.value?'editorial_source_url' OR item.value?'vat_rate'
-    OR COALESCE(item.value->>'description','') ~* 'prix de vente conseillé[^€]*€'
-    OR COALESCE(item.value->>'benefits','') ~* 'prix de vente conseillé[^€]*€'
-    OR COALESCE(item.value->>'actives','') ~* 'prix de vente conseillé[^€]*€'
-    OR COALESCE(item.value->>'inci','') ~* 'prix de vente conseillé[^€]*€'
-    OR COALESCE(item.value->>'usage_advice','') ~* 'prix de vente conseillé[^€]*€'
-    OR COALESCE(item.value->>'precautions','') ~* 'prix de vente conseillé[^€]*€'
+    OR COALESCE(item.value->>'description','') ~* 'prix de vente conseillé'
+    OR COALESCE(item.value->>'benefits','') ~* 'prix de vente conseillé'
+    OR COALESCE(item.value->>'actives','') ~* 'prix de vente conseillé'
+    OR COALESCE(item.value->>'inci','') ~* 'prix de vente conseillé'
+    OR COALESCE(item.value->>'usage_advice','') ~* 'prix de vente conseillé'
+    OR COALESCE(item.value->>'precautions','') ~* 'prix de vente conseillé'
  ) THEN
   RAISE EXCEPTION 'Public catalogue still exposes private commercial fields.';
  END IF;
