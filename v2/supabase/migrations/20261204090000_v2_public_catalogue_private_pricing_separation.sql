@@ -8,7 +8,7 @@ AS $function$
   btrim(regexp_replace(
    regexp_replace(
     COALESCE(value,''),
-    '(?i)\bprix de vente conseillé(?:\s+catalogue)?\s*:\s*[0-9][0-9\s.,]*\s*€\s*TTC\.?',
+    '(?i)prix de vente conseillé(?:\s+catalogue)?\s*:\s*[0-9][0-9\s.,]*\s*€\s*TTC\.?',
     ' ',
     'g'
    ),
