@@ -4,6 +4,7 @@ import {sanitizePublicProduct} from "@/lib/public-catalogue";
 export default async function ShopLayout({children}:{children:React.ReactNode}){
  const db=await createServerSupabase(),result=db?await db.rpc("public_catalogue_data"):null;
  const data=(result?.data as {brands?:ShopBrand[];products?:ShopProduct[]}|null)??{};
+ const brands:ShopBrand[]=(data.brands??[]).map(b=>({id:b.id,name:b.name,slug:b.slug,description:b.description}));
  const products:ShopProduct[]=(data.products??[]).map(sanitizePublicProduct);
- return <><ShopHeader brands={data.brands??[]} products={products}/>{children}</>;
+ return <><ShopHeader brands={brands} products={products}/>{children}</>;
 }
