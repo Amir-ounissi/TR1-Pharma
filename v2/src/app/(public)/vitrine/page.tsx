@@ -125,7 +125,13 @@ export default async function Vitrine({
   const products:ShopProduct[]=rawProducts.map(sanitizePublicProduct);
   const requestedSlugs=(params.marques??params.marque??"").split(",").map(slug=>slug.trim()).filter(Boolean);
   const filteredBrands=brands.filter(b=>!params.univers||(profiles[b.slug]?.kind??"wellness")===params.univers);
-  const featured=filteredBrands.map(b=>{const list=products.filter(p=>p.brand_slug===b.slug&&p.requestable!==false&&p.image_url);return list.find(p=>b.slug==="beauty-of-joseon"&&p.ean==="8809782555508")??list[0]}).filter((p):p is ShopProduct=>Boolean(p)).slice(0,4);
+  const productsByBrand=new Map<string,ShopProduct[]>();
+  for(const product of products){
+    const range=productsByBrand.get(product.brand_slug);
+    if(range)range.push(product);
+    else productsByBrand.set(product.brand_slug,[product]);
+  }
+  const featured=filteredBrands.map(b=>{const list=(productsByBrand.get(b.slug)??[]).filter(p=>p.requestable!==false&&p.image_url);return list.find(p=>b.slug==="beauty-of-joseon"&&p.ean==="8809782555508")??list[0]}).filter((p):p is ShopProduct=>Boolean(p)).slice(0,4);
   const initialShareCode=typeof params.lien==="string"&&shareCodePattern.test(params.lien)?params.lien:"";
   const initialSlugs=[...new Set(requestedSlugs)].filter(slug=>brands.some(b=>b.slug===slug));
 
@@ -172,15 +178,33 @@ export default async function Vitrine({
         </nav>
         <div className={styles.brandGrid}>
           {filteredBrands.map(brand=>{
-            const count=products.filter(p=>p.brand_slug===brand.slug).length;
+            const range=productsByBrand.get(brand.slug)??[];
+            const count=range.length;
+            const photos=new Set<string>();
+            const preview:ShopProduct[]=[];
+            for(const product of range){
+              if(!product.image_url||photos.has(product.image_url))continue;
+              photos.add(product.image_url);
+              preview.push(product);
+              if(preview.length===2)break;
+            }
             const profile=profiles[brand.slug]??{segment:"Sélection officinale",focus:"Marque présentée par TR1 PHARMA",tone:"from-[#dce4e3] to-[#f7f5ef]"};
-            return <Link key={brand.id} href={"/vitrine/brands/"+brand.slug} aria-label={"Découvrir "+brand.name} className={"group "+styles.brandCard}>
+            return <Link key={brand.id} href={"/vitrine/brands/"+brand.slug} aria-label={"Voir la gamme "+brand.name} aria-describedby={preview.length?"apercu-"+brand.slug:undefined} className={"group "+styles.brandCard}>
               <div className={styles.brandPicture+" bg-gradient-to-br "+profile.tone}><BrandHero slug={brand.slug} name={brand.name}/></div>
               <div className={styles.brandCardCopy}>
                 <p className={styles.brandTag}>{profile.segment.split(" · ")[0]}</p>
                 <h3 className={styles.brandName}>{brand.name}</h3>
                 <p className={styles.brandDescription}>{profile.focus}</p>
-                <span className={styles.brandMeta}><span>{count} {count===1?"référence":"références"}</span><span className={styles.cardArrow}><ArrowRight size={16} aria-hidden="true"/></span></span>
+                {preview.length>0&&<div id={"apercu-"+brand.slug} className="mt-3 mb-2 border-t border-[#e9e9df] pt-2">
+                  <p className="mb-1.5 text-[10px] font-semibold text-[#52675a]">Dans cette gamme</p>
+                  <ul className="grid gap-1">
+                    {preview.map(product=><li key={product.id} className="flex min-w-0 items-center gap-1.5">
+                      <span aria-hidden="true" className="block h-8 w-8 shrink-0 overflow-hidden rounded-md bg-[#f5f3ee]"><ProductImage src={product.image_url} name={product.name} compact className="h-full w-full object-contain p-0.5"/></span>
+                      <span className="line-clamp-2 min-w-0 break-words text-[11px] leading-tight text-[#3d574a]">{product.name}</span>
+                    </li>)}
+                  </ul>
+                </div>}
+                <span className={styles.brandMeta}><span>{count} {count===1?"référence":"références"}</span><span className="flex items-center gap-1 text-[10px] sm:gap-2 sm:text-xs"><span>Voir la gamme</span><ArrowRight size={13} className="shrink-0" aria-hidden="true"/></span></span>
               </div>
             </Link>;
           })}
