@@ -10,7 +10,8 @@ import {nutritionRangePvc} from "../../nutrition-range-pvc";
 
 type PvcSummary={average:number|string|null;count:number|string;total:number|string};
 type Brand={id:string;name:string;slug:string;description:string|null;pvc_summary?:PvcSummary|null};
-type PublicCatalogue={brands?:Brand[];products?:Array<CatalogueProduct&{brand_slug:string}>};
+type RawProduct=CatalogueProduct&{brand_slug:string;retail_ttc?:number|string|null};
+type PublicCatalogue={brands?:Brand[];products?:RawProduct[]};
 const profiles:Record<string,{origin:string;segment:string;story:string;interest:string;site:string;theme:string}> = {
  "beauty-of-joseon":{origin:"Corée du Sud",segment:"K-beauty · Rituels visage",story:"Beauty of Joseon revisite le Hanbang, héritage coréen des ingrédients végétaux, dans des soins contemporains. Le riz, le ginseng et les routines quotidiennes structurent son univers.",interest:"Construire un rayon K-beauty lisible autour du nettoyage, des sérums, de l'hydratation et de la protection solaire.",site:"https://beautyofjoseon.com/pages/about-beauty-of-joseon",theme:"from-[#6d473e] to-[#e7c9b5]"},
  biodance:{origin:"Corée du Sud",segment:"K-beauty · Masques & soins",story:"Biodance est née de l'expérience de sa fondatrice Mihwa dans l'univers de la beauté coréenne. La marque a développé son identité autour des masques hydrogel et de l'expérience d'application.",interest:"Développer un espace masques et soins complémentaires, avec des formats découverte et des achats d'impulsion.",site:"https://biodance.com/pages/our-story-mihwa",theme:"from-[#365e65] to-[#dce8e4]"},
@@ -30,10 +31,11 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
  const {slug}=await params;const db=await createServerSupabase();if(!db)throw new Error("Catalogue indisponible.");
  const {data,error}=await db.rpc("public_catalogue_data");if(error)throw new Error("Catalogue indisponible.");
  const catalogue=(data as PublicCatalogue|null)??{};const brand=(catalogue.brands??[]).find(x=>x.slug===slug);if(!brand)notFound();
- const products=(catalogue.products??[]).filter(p=>p.brand_slug===slug);
+ const rawProducts=(catalogue.products??[]).filter(p=>p.brand_slug===slug);
+ const products:CatalogueProduct[]=rawProducts.map(p=>({id:p.id,name:p.name,sku:p.sku,ean:p.ean,format:p.format,category:p.category,image_url:p.image_url,description:p.description,benefits:p.benefits,actives:p.actives,inci:p.inci,usage_advice:p.usage_advice,precautions:p.precautions,requestable:p.requestable}));
  const profile=profiles[slug]??{origin:"",segment:"Catalogue professionnel",story:brand.description||"Découvrez la marque.",interest:"Étudiez votre assortiment avec TR1 PHARMA.",site:"",theme:"from-[#334c58] to-[#e3e9e7]"};
  const families=[...new Set(products.map(p=>p.category).filter((c):c is string=>Boolean(c)))].sort((a,b)=>a.localeCompare(b,"fr"));
- const pvc=nutritionRangePvc(slug,brand.pvc_summary);
+ const pvc=nutritionRangePvc(slug,brand.pvc_summary,rawProducts);
  return <main id="contenu" className="min-h-screen bg-[#fbfaf7] text-[#142941]">
  <div className="mx-auto max-w-[1320px] px-4 pb-16 pt-5 sm:px-7 lg:px-10">
  <Link href="/vitrine#marques" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#526a76]"><ArrowLeft size={16}/> Toutes les marques</Link>
