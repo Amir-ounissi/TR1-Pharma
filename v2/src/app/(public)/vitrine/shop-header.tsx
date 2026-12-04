@@ -17,8 +17,13 @@ export function ProductQuickActions({product,slug}:{product:CatalogueProduct;slu
  const [qs]=useBrandSelection(slug),{ids,toggle}=useFavorites(),raw=Number(qs[product.id])||0,q=raw>0?roundQty(product,slug,raw):0;
  return <div className="flex flex-wrap gap-2">{product.requestable!==false&&(q>0?<div className="flex items-center rounded-full border border-[#cbd9d0] bg-white"><button type="button" className="h-12 w-12" aria-label="Retirer des unités" onClick={()=>changeQty(product,slug,-1)}>−</button><span className="min-w-10 text-center font-semibold">{q}</span><button type="button" className="h-12 w-12" aria-label="Ajouter des unités" onClick={()=>changeQty(product,slug,1)}>+</button></div>:<button type="button" className="min-h-12 rounded-full bg-[#253e37] px-6 text-sm font-semibold text-white" onClick={()=>changeQty(product,slug,1)}>Ajouter à ma sélection · {minOrder(product,slug)} u.</button>)}<button type="button" aria-pressed={ids.includes(product.id)} onClick={()=>toggle(product.id)} className="inline-flex min-h-12 items-center gap-2 rounded-full border bg-white px-4 text-sm"><Heart size={18} fill={ids.includes(product.id)?"currentColor":"none"}/> Favori</button></div>;
 }
+
 export function ShopHeader({brands,products}:{brands:ShopBrand[];products:ShopProduct[]}){
- const path=usePathname(),router=useRouter(),[panel,setPanel]=useState<"cart"|"favorites"|"brands"|null>(null),[search,setSearch]=useState("");
+ const path=usePathname();
+ return <ShopHeaderView key={path} path={path} brands={brands} products={products}/>;
+}
+function ShopHeaderView({brands,products,path}:{brands:ShopBrand[];products:ShopProduct[];path:string}){
+ const router=useRouter(),[panel,setPanel]=useState<"cart"|"favorites"|"brands"|null>(null),[search,setSearch]=useState("");
  const {ids,toggle}=useFavorites();
  const snapshot=useSyncExternalStore(subscribe,()=>JSON.stringify(brands.map(b=>read(cartKey(b.slug))||"{}")),()=>JSON.stringify(brands.map(()=>"{}")));
  const carts=useMemo(()=>{try{return JSON.parse(snapshot).map((r:string)=>JSON.parse(r)||{}) as Record<string,number>[]}catch{return []}},[snapshot]);
@@ -30,7 +35,6 @@ export function ShopHeader({brands,products}:{brands:ShopBrand[];products:ShopPr
  const matches=search.trim().length>=2?products.filter(p=>normalize([p.name,p.format,p.ean,p.category,brandName(p.brand_slug)].filter(Boolean).join(" ")).includes(normalize(search.trim()))).slice(0,10):[];
  const matchedBrands=search.trim().length>=2?brands.filter(b=>normalize(b.name).includes(normalize(search.trim()))).slice(0,5):[];
  const close=()=>{setPanel(null);setSearch("");};
- useEffect(()=>{setPanel(null);setSearch("");},[path]);
  useEffect(()=>{if(!panel)return;const f=(e:KeyboardEvent)=>{if(e.key==="Escape")setPanel(null);};window.addEventListener("keydown",f);return()=>window.removeEventListener("keydown",f);},[panel]);
  const download=()=>{const cell=(v:unknown)=>{let s=String(v??"").replace(/[\r\n]/g," ");if(/^[=+@-]/.test(s))s="'"+s;return "\""+s.replaceAll("\"","\"\"")+"\"";};const rows=[["Marque","Produit","EAN","Format","Quantité"],...selected.map(x=>[brandName(x.p.brand_slug),x.p.name,x.p.ean||x.p.sku,x.p.format,x.q])];const url=URL.createObjectURL(new Blob(["\uFEFF"+rows.map(r=>r.map(cell).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="TR1-selection-multimarque.csv";a.click();URL.revokeObjectURL(url);};
  const mini=(p:ShopProduct)=><div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#f5f3ef]"><ProductImage src={p.image_url} name={p.name} compact className="h-full w-full object-contain p-1"/></div>;
