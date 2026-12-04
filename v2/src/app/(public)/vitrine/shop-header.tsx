@@ -9,7 +9,7 @@ import {openSelectionDraft} from "./selection-draft";
 import {ProductImage} from "./product-image";
 import {type CatalogueProduct,normalize,minOrder,stepOrder,roundQty} from "./brands/[slug]/brand-product-table";
 
-export type ShopBrand={id:string;name:string;slug:string;description?:string|null;pvc_summary?:{average:number|string|null;count:number|string;total:number|string}|null};
+export type ShopBrand={id:string;name:string;slug:string;description?:string|null};
 export type ShopProduct=CatalogueProduct&{brand_slug:string};
 export const productHref=(slug:string,id:string)=>"/vitrine/brands/"+slug+"/produits/"+encodeURIComponent(id);
 function changeQty(p:CatalogueProduct,slug:string,d:number){const saved=getQuantities(slug),q=Number(saved[p.id])||0,min=minOrder(p,slug),step=stepOrder(p,slug);const next=d>0?(q?Math.min(10000,roundQty(p,slug,q+step)):min):(q<=min?0:Math.max(min,q-step));write(cartKey(slug),{...saved,[p.id]:next});}
