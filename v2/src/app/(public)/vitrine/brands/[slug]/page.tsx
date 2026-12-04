@@ -7,11 +7,16 @@ import {createServerSupabase} from "@/lib/supabase/server";
 import {BrandHero,BrandLogo} from "../../brand-visuals";
 import {BrandProductTable,type CatalogueProduct} from "./brand-product-table";
 import {sanitizePublicProduct} from "@/lib/public-catalogue";
+import {brandEditorial} from "@/lib/brand-editorial";
 
 type Brand={id:string;name:string;slug:string;description:string|null};
+const discoveryOnly = new Set(["mel-uniq","mayilor"]);
+
 type RawProduct=CatalogueProduct&{brand_slug:string;retail_ttc?:number|string|null};
 type PublicCatalogue={brands?:Brand[];products?:RawProduct[]};
 const profiles:Record<string,{origin:string;segment:string;story:string;interest:string;site:string;theme:string}> = {
+ "mel-uniq":{origin:"France",segment:"Dermocosmétique · Soins du visage",story:"Quatre soins du visage conçus pour les peaux riches en mélanine, du nettoyage à l’hydratation, avec le duo sérum et poudre comme geste signature.",interest:"Présenter une routine courte pour les besoins d’éclat et d’uniformité du teint.",site:"https://meluniq.com/",theme:"from-[#662c42] to-[#eddce1]"},
+ mayilor:{origin:"France",segment:"Capillaire · Cheveux texturés",story:"Shampoing, crème coiffante et masque en sticks rechargeables. Des soins solides pour cheveux ondulés, bouclés, frisés et crépus.",interest:"Installer un rituel facile à expliquer au rayon des soins capillaires.",site:"https://www.mayilor.com/",theme:"from-[#325c54] to-[#eddfcb]"},
  "beauty-of-joseon":{origin:"Corée du Sud",segment:"K-beauty · Rituels visage",story:"Beauty of Joseon revisite le Hanbang, héritage coréen des ingrédients végétaux, dans des soins contemporains. Le riz, le ginseng et les routines quotidiennes structurent son univers.",interest:"Construire un rayon K-beauty lisible autour du nettoyage, des sérums, de l'hydratation et de la protection solaire.",site:"https://beautyofjoseon.com/pages/about-beauty-of-joseon",theme:"from-[#6d473e] to-[#e7c9b5]"},
  biodance:{origin:"Corée du Sud",segment:"K-beauty · Masques & soins",story:"Biodance est née de l'expérience de sa fondatrice Mihwa dans l'univers de la beauté coréenne. La marque a développé son identité autour des masques hydrogel et de l'expérience d'application.",interest:"Développer un espace masques et soins complémentaires, avec des formats découverte et des achats d'impulsion.",site:"https://biodance.com/pages/our-story-mihwa",theme:"from-[#365e65] to-[#dce8e4]"},
  "dr-althea":{origin:"Corée du Sud",segment:"K-beauty · Dermocosmétique",story:"Dr. Althea développe un univers de soins orienté vers les peaux sensibles et le confort cutané. Sa philosophie associe recherche cosmétique et formules destinées aux routines quotidiennes.",interest:"Proposer une alternative K-beauty dans les rayons hydratation et soins ciblés, avec un conseil adapté aux besoins de la peau.",site:"https://doctoraltheaglobal.com/pages/about-us",theme:"from-[#55435d] to-[#e7dce9]"},
@@ -32,6 +37,7 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
  const rawProducts=(catalogue.products??[]).filter(p=>p.brand_slug===slug);
  const products:CatalogueProduct[]=rawProducts.map(sanitizePublicProduct);
  const profile=profiles[slug]??{origin:"",segment:"Catalogue professionnel",story:brand.description||"Découvrez la marque.",interest:"Étudiez votre assortiment avec TR1 PHARMA.",site:"",theme:"from-[#334c58] to-[#e3e9e7]"};
+ const editorial=brandEditorial[slug];
  const families=[...new Set(products.map(p=>p.category).filter((c):c is string=>Boolean(c)))].sort((a,b)=>a.localeCompare(b,"fr"));
  return <main id="contenu" className="min-h-screen bg-[#fbfaf7] text-[#142941]">
  <div className="mx-auto max-w-[1320px] px-4 pb-16 pt-5 sm:px-7 lg:px-10">
@@ -44,8 +50,17 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
  <p className="mt-3 max-w-xl text-sm leading-6 text-white/90">{profile.story}</p>
  <div className="mt-6 flex flex-wrap gap-3"><a href="#assortiment" className="rounded-full bg-[#edc197] px-5 py-3 text-sm font-bold">Consulter les produits <ArrowRight className="ml-1 inline" size={16}/></a>{profile.site&&<a href={profile.site} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/40 px-5 py-3 text-sm font-bold text-white">Découvrir la marque <ArrowUpRight className="ml-1 inline" size={16}/></a>}</div>
  </div></section>
- <section id="assortiment" className="mt-8 scroll-mt-20"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#a66a43]">Votre assortiment</p><h2 className="mt-1 text-3xl font-semibold tracking-tight">Découvrir la gamme</h2><p className="mt-2 text-sm text-[#64747c]">{products.length} références · Composez votre assortiment librement.</p></div></div>
- <BrandProductTable products={products} slug={slug}/></section>
+ {editorial&&<section aria-labelledby="tr1-editorial-title" className="mt-8 rounded-[26px] border border-[#e2e6df] bg-white p-5 sm:p-8">
+  <p className="text-xs font-bold uppercase tracking-widest text-[#7b523c]">Comprendre la gamme</p>
+  <h2 id="tr1-editorial-title" className="mt-2 text-2xl font-semibold tracking-tight text-[#233d34] sm:text-3xl">{editorial.title}</h2>
+  <p className="mt-3 max-w-3xl text-sm leading-6 text-[#43574f]">{editorial.intro}</p>
+  <div className="mt-5 grid gap-3 md:grid-cols-3">{editorial.steps.map((step,i)=><div key={step.title} className="rounded-2xl bg-[#f3f5ef] p-4"><p className="text-xs font-bold text-[#5b7167]">0{i+1}</p><h3 className="mt-1 font-bold text-[#233d34]">{step.title}</h3><p className="mt-2 text-sm leading-6 text-[#43574f]">{step.text}</p></div>)}</div>
+  <div className="mt-5 rounded-2xl border border-[#e5ded2] bg-[#fbf7f0] p-4"><h3 className="font-bold text-[#3d473d]">Pour votre officine</h3><p className="mt-1 text-sm leading-6 text-[#43574f]">{editorial.counter}</p></div>
+  {editorial.media&&<div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{editorial.media.map(media=><figure key={media.src} className="overflow-hidden rounded-2xl border border-[#e2e6df] bg-[#fbfaf7]"><a href={media.src} target="_blank" rel="noopener noreferrer" aria-label={"Agrandir : "+media.alt} className="block h-64 bg-[#f3f1ec] p-3"><img src={media.src} alt={media.alt} loading="lazy" decoding="async" className="h-full w-full object-contain"/></a><figcaption className="p-3 text-xs leading-5 text-[#43574f]">{media.caption}</figcaption></figure>)}</div>}
+  <a href={editorial.source} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#31576a] underline underline-offset-4">{editorial.sourceLabel}<ArrowUpRight size={14} aria-hidden="true"/></a>
+ </section>}
+ <section id="assortiment" className="mt-8 scroll-mt-20"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#a66a43]">Votre assortiment</p><h2 className="mt-1 text-3xl font-semibold tracking-tight">Découvrir la gamme</h2><p className="mt-2 text-sm text-[#64747c]">{products.length} références · {discoveryOnly.has(slug)?"Présentation produit ; disponibilité professionnelle sur demande.":"Composez votre assortiment librement."}</p></div></div>
+ <BrandProductTable products={products} slug={slug} presentationOnly={discoveryOnly.has(slug)}/></section>
  <details className="mt-8 rounded-2xl border border-[#e0e4df] bg-white p-5"><summary className="cursor-pointer text-base font-semibold">À propos de la marque</summary><section className="mt-5 rounded-2xl bg-white"><h2 className="text-lg font-extrabold">Pourquoi référencer cette marque ?</h2><p className="mt-2 text-sm leading-6 text-[#64747c]">{profile.interest}</p>{families.length>0&&<div className="mt-4"><p className="text-xs font-bold text-[#536b79]">Familles de produits ({families.length})</p><div className="mt-2 flex flex-wrap gap-2">{families.map(f=><span key={f} className="rounded-lg bg-[#eef2ee] px-3 py-1.5 text-xs text-[#31576a]">{f}</span>)}</div></div>}<p className="mt-3 text-xs leading-5 text-[#64747c]">TR1 PHARMA vous accompagne dans le choix de l’assortiment et les conditions de référencement. La marque confirme les tarifs, la disponibilité, la facturation et la livraison.</p></section></details>
  <TikTokVisibility slug={slug} brandName={brand.name}/>
  <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#e9eee9] p-6"><div><h2 className="text-lg font-bold">Besoin d’un assortiment adapté à votre officine ?</h2><p className="mt-2 text-sm text-[#64747c]">Demandez une étude sans engagement, même sans sélection de produits.</p></div><Link href={"/vitrine?marque="+encodeURIComponent(slug)+"#contact"} className="rounded-full bg-[#142941] px-5 py-3 text-sm font-bold text-white">Être accompagné <ArrowRight className="ml-1 inline" size={16}/></Link></section>

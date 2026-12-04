@@ -30,6 +30,8 @@ type Brand={id:string;name:string;slug:string;description:string|null};
 type RawShopProduct=ShopProduct&{retail_ttc?:number|string|null};
 
 const profiles:Record<string,{segment:string;focus:string;letter:string;tone:string;kind:"beauty"|"nutrition"|"wellness"}>={
+  "mel-uniq":{segment:"Dermocosmétique · Soins du visage",focus:"Rituel visage pour les peaux riches en mélanine",letter:"MU",tone:"from-[#f2dce2] via-[#f5e8e7] to-[#f8f2ed]",kind:"wellness"},
+  mayilor:{segment:"Capillaire · Cheveux texturés",focus:"Soins solides en sticks rechargeables",letter:"MY",tone:"from-[#ecdbc6] via-[#f6e8d9] to-[#fbf6ef]",kind:"wellness"},
   "beauty-of-joseon":{
     segment:"K-beauty · Soins du visage",
     focus:"Soins coréens et routines visage",
