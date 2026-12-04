@@ -2,6 +2,7 @@
 import {revalidatePath} from "next/cache";
 import {redirect} from "next/navigation";
 import {z} from "zod";
+import {shareCodePattern} from "@/lib/public-catalogue-links";
 import {createServerSupabase} from "@/lib/supabase/server";
 const tokenSchema=z.string().regex(/^[a-f0-9]{64}$/);
 export async function submitPublicCatalogueRequestAction(form:FormData){
@@ -44,7 +45,9 @@ export async function submitBrandInterest(form:FormData){
  if(!p.success||(fromSelection&&!p.data.note))redirect("/vitrine?erreur=contact"+selectionQuery+"#contact");
  if(p.data.website)redirect("/vitrine?envoye=1#contact");
  const db=await createServerSupabase();if(!db)redirect("/vitrine?erreur=contact#contact");
- const {error}=await db.rpc("submit_public_brand_interests",{
+ const rawShareCode=form.get("public_share_code");
+ const shareCode=typeof rawShareCode==="string"&&shareCodePattern.test(rawShareCode)?rawShareCode:null;
+ const params={
   p_brand_slugs:p.data.brand_slugs,
   p_pharmacy_name:p.data.pharmacy_name,
   p_contact_name:p.data.contact_name,
@@ -52,7 +55,10 @@ export async function submitBrandInterest(form:FormData){
   p_city:p.data.city,
   p_note:p.data.note||null,
   p_honeypot:"",
- });
+ };
+ const {error}=shareCode
+  ?await db.rpc("submit_public_brand_interest_with_share",{...params,p_share_code:shareCode})
+  :await db.rpc("submit_public_brand_interests",params);
  if(error)redirect("/vitrine?erreur=contact"+selectionQuery+"#contact");
  revalidatePath("/app/catalogue-public");
  revalidatePath("/app");

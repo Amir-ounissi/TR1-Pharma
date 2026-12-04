@@ -15,18 +15,20 @@ const euro = (value: number | string) => Number(value).toLocaleString("fr-FR",{s
 
 export default async function PublicCatalogueRequestsPage() {
   const { db } = await requireOwner();
-  const [requests,leads,brands,items,terms,leadBrandLinks,partnerLeads] = await Promise.all([
+  const [requests,leads,brands,items,terms,leadBrandLinks,partnerLeads,shareLinks] = await Promise.all([
     db.from("public_catalogue_requests").select("id,lead_id,brand_id,status,total_ht,admin_note,forwarded_at,created_at").order("created_at",{ascending:false}).limit(100),
-    db.from("public_catalogue_leads").select("id,pharmacy_name,contact_name,email,phone,city,postal_code,siret,note,matched_pharmacy_id,interest_brand_id,interest_status,catalogue_link_id,created_at").order("created_at",{ascending:false}).limit(100),
+    db.from("public_catalogue_leads").select("id,pharmacy_name,contact_name,email,phone,city,postal_code,siret,note,matched_pharmacy_id,interest_brand_id,interest_status,catalogue_link_id,public_share_link_id,created_at").order("created_at",{ascending:false}).limit(100),
     db.from("brands").select("id,name,slug"),
     db.from("public_catalogue_request_items").select("request_id,product_name,brand_name,sku,quantity,unit_price_ht,line_total_ht,vat_rate").limit(500),
     db.from("brand_trade_terms").select("brand_id,order_email,verified"),
     db.from("public_catalogue_lead_brands").select("lead_id,brand_id"),
     db.from("leads").select("id,company_name,full_name,email,city,note,created_at")
       .eq("audience","pharmacy").like("note","[TR1 Partner]%").order("created_at",{ascending:false}).limit(75),
+    db.from("public_catalogue_share_links").select("id,label").order("created_at",{ascending:false}).limit(500),
   ]);
-  if ([requests,leads,brands,items,terms,leadBrandLinks,partnerLeads].some(x=>x.error)) throw new Error("Impossible de charger les demandes du catalogue public.");
+  if ([requests,leads,brands,items,terms,leadBrandLinks,partnerLeads,shareLinks].some(x=>x.error)) throw new Error("Impossible de charger les demandes du catalogue public.");
 
+  const shareLabels=new Map((shareLinks.data??[]).map(l=>[l.id,l.label]));
   const leadById = new Map((leads.data??[]).map(x=>[x.id,x]));
   const brandById = new Map((brands.data??[]).map(x=>[x.id,x]));
   const brandNamesByLead = new Map<string,string[]>();
@@ -62,7 +64,7 @@ export default async function PublicCatalogueRequestsPage() {
         <h1 className="mt-2 text-3xl font-extrabold text-[#142941]">Demandes du catalogue public</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-[#687b88]">Chaque demande est séparée par marque. Les prix et quantités sont indicatifs : contrôler les conditions, UG, disponibilité et conformité auprès du fournisseur avant toute transmission définitive. Vérifie les coordonnées et les quantités, puis transmets manuellement la demande au fournisseur concerné.</p>
       </div>
-      <div className="flex flex-wrap gap-2"><Link href="/app/catalogue-public/liens" className="inline-flex items-center gap-2 rounded-lg bg-[#142941] px-4 py-3 text-sm font-bold text-white">Générer un lien privé</Link><Link href="/vitrine" target="_blank" className="inline-flex items-center gap-2 rounded-lg bg-[#142941] px-4 py-3 text-sm font-bold text-white"><ExternalLink size={15}/> Ouvrir la vitrine publique</Link></div>
+      <div className="flex flex-wrap gap-2"><Link href="/app/catalogue-public/liens-publics" className="inline-flex items-center gap-2 rounded-lg bg-[#254237] px-4 py-3 text-sm font-bold text-white">Créer un lien public</Link><Link href="/app/catalogue-public/liens" className="inline-flex items-center gap-2 rounded-lg border px-4 py-3 text-sm font-bold">Générer un lien privé</Link><Link href="/vitrine" target="_blank" className="inline-flex items-center gap-2 rounded-lg bg-[#142941] px-4 py-3 text-sm font-bold text-white"><ExternalLink size={15}/> Ouvrir la vitrine publique</Link></div>
     </header>
 
     <section className="rounded-xl border border-[#dce5e9] bg-white p-5">
@@ -95,7 +97,7 @@ export default async function PublicCatalogueRequestsPage() {
           </li>
         ))}</ul> : <p className="text-sm text-[#526576]">Aucune candidature pour le moment.</p>}
     </section>
-    <section className="space-y-3"><h2 className="text-xl font-bold">Demandes de présentation / lien privé</h2>{presentationLeads.map(l=><article key={l.id} className="rounded-xl border bg-white p-4"><p className="font-bold">{l.pharmacy_name}</p><div className="mt-2 flex flex-wrap gap-2">{(brandNamesByLead.get(l.id)??[]).map(name=><span key={name} className="rounded-full border border-[#dce5e9] bg-[#f4f7f6] px-3 py-1 text-xs font-bold text-[#31566b]">{name}</span>)}</div><p className="mt-2 text-sm">{l.contact_name} · {l.city} · <a href={"mailto:"+l.email} className="underline">{l.email}</a></p>{l.note&&<p className="mt-2 text-sm">{l.note}</p>}<form action={updateBrandInterestAction} className="mt-3 flex flex-wrap gap-2"><input type="hidden" name="id" value={l.id}/><select name="status" defaultValue={l.interest_status} className="rounded-lg border p-2 text-sm"><option value="new">À contacter</option><option value="contacted">Contactée</option><option value="closed">Clôturée</option></select><button className="rounded-lg border px-3 py-2 text-xs font-bold">Mettre à jour</button><Link href="/app/catalogue-public/liens" className="rounded-lg bg-[#142941] px-3 py-2 text-xs font-bold text-white">Générer son lien</Link></form></article>)}{presentationLeads.length===0&&<p className="rounded-xl border bg-white p-4 text-sm text-[#69717d]">Aucune demande de présentation.</p>}</section>
+    <section className="space-y-3"><h2 className="text-xl font-bold">Demandes de présentation / lien privé</h2>{presentationLeads.map(l=><article key={l.id} className="rounded-xl border bg-white p-4"><p className="font-bold">{l.pharmacy_name}</p>{l.public_share_link_id&&<p className="mt-1 text-xs font-semibold text-[#315947]">Origine : lien public{shareLabels.has(l.public_share_link_id)?" · "+shareLabels.get(l.public_share_link_id):""}</p>}<div className="mt-2 flex flex-wrap gap-2">{(brandNamesByLead.get(l.id)??[]).map(name=><span key={name} className="rounded-full border border-[#dce5e9] bg-[#f4f7f6] px-3 py-1 text-xs font-bold text-[#31566b]">{name}</span>)}</div><p className="mt-2 text-sm">{l.contact_name} · {l.city} · <a href={"mailto:"+l.email} className="underline">{l.email}</a></p>{l.note&&<p className="mt-2 text-sm">{l.note}</p>}<form action={updateBrandInterestAction} className="mt-3 flex flex-wrap gap-2"><input type="hidden" name="id" value={l.id}/><select name="status" defaultValue={l.interest_status} className="rounded-lg border p-2 text-sm"><option value="new">À contacter</option><option value="contacted">Contactée</option><option value="closed">Clôturée</option></select><button className="rounded-lg border px-3 py-2 text-xs font-bold">Mettre à jour</button><Link href="/app/catalogue-public/liens" className="rounded-lg bg-[#142941] px-3 py-2 text-xs font-bold text-white">Générer son lien</Link></form></article>)}{presentationLeads.length===0&&<p className="rounded-xl border bg-white p-4 text-sm text-[#69717d]">Aucune demande de présentation.</p>}</section>
     <section className="space-y-4">
       {rows.length ? rows.map(request => {
         const lead = leadById.get(request.lead_id);
