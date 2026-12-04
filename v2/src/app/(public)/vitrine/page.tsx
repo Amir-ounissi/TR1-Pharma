@@ -16,6 +16,8 @@ import {createServerSupabase} from "@/lib/supabase/server";
 import {submitBrandInterest} from "./actions";
 import {BrandMultiSelect} from "./brand-multi-select";
 import {SelectionNote} from "./selection-draft";
+import {PublicShareSource} from "./public-share-source";
+import {publicCatalogueUrl,shareCodePattern} from "@/lib/public-catalogue-links";
 import {BrandHero} from "./brand-visuals";
 import {ProductImage} from "./product-image";
 import type {ShopProduct} from "./shop-header";
@@ -24,6 +26,7 @@ import styles from "./catalogue-design.module.css";
 
 export const metadata:Metadata={
   title:"Catalogue marques & implantations officinales | TR1 PHARMA",
+  alternates:{canonical:publicCatalogueUrl},
   description:"Explorez une sélection de marques à développer en pharmacie. TR1 PHARMA vous accompagne dans vos projets de référencement et d'implantation.",
 };
 
@@ -107,7 +110,7 @@ function BrandIcon({kind}:{kind:"beauty"|"nutrition"|"wellness"}){
 export default async function Vitrine({
   searchParams,
 }:{
-  searchParams:Promise<{marque?:string;marques?:string;envoye?:string;erreur?:string;projet?:string;univers?:string;selection?:string}>
+  searchParams:Promise<{marque?:string;marques?:string;envoye?:string;erreur?:string;projet?:string;univers?:string;selection?:string;lien?:string}>
 }){
   const db=await createServerSupabase();
   if(!db)throw new Error("Vitrine indisponible.");
@@ -123,6 +126,7 @@ export default async function Vitrine({
   const requestedSlugs=(params.marques??params.marque??"").split(",").map(slug=>slug.trim()).filter(Boolean);
   const filteredBrands=brands.filter(b=>!params.univers||(profiles[b.slug]?.kind??"wellness")===params.univers);
   const featured=filteredBrands.map(b=>{const list=products.filter(p=>p.brand_slug===b.slug&&p.requestable!==false&&p.image_url);return list.find(p=>b.slug==="beauty-of-joseon"&&p.ean==="8809782555508")??list[0]}).filter((p):p is ShopProduct=>Boolean(p)).slice(0,4);
+  const initialShareCode=typeof params.lien==="string"&&shareCodePattern.test(params.lien)?params.lien:"";
   const initialSlugs=[...new Set(requestedSlugs)].filter(slug=>brands.some(b=>b.slug===slug));
 
   const universeLinks=[
@@ -245,6 +249,7 @@ export default async function Vitrine({
         </div>
 
         <form action={submitBrandInterest} className="p-6 sm:p-10">
+          <PublicShareSource initialCode={initialShareCode} completed={params.envoye==="1"}/>
           {params.envoye&&<p role="status" className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-semibold text-green-800">Votre demande a bien été enregistrée. TR1 reprendra contact avec vous.</p>}
           {params.erreur&&<p role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">La demande n’a pas pu être enregistrée. Vérifiez les marques sélectionnées et les coordonnées saisies.</p>}
 
@@ -281,7 +286,7 @@ export default async function Vitrine({
             </div>
             <div aria-hidden="true" className="absolute -left-[10000px]"><input name="website" tabIndex={-1} autoComplete="off"/></div>
             <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
-              <p className="max-w-lg text-[11px] leading-5 text-[#7a8990]">Vos coordonnées sont utilisées pour traiter votre demande. Aucun engagement de commande n’est créé. <Link href="/politique-de-confidentialite" className="font-semibold underline underline-offset-2">Confidentialité</Link>.</p>
+              <p className="max-w-lg text-[11px] leading-5 text-[#7a8990]">Vos coordonnées sont utilisées pour traiter votre demande. Si vous êtes passé par un lien de présentation, la demande peut être rattachée à ce lien. Aucun engagement de commande n’est créé. <Link href="/politique-de-confidentialite" className="font-semibold underline underline-offset-2">Confidentialité</Link>.</p>
               <button className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#e9bd94] px-7 py-3 text-sm font-extrabold text-[#142941] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#f1cda9]">
                 Demander mes conditions <ArrowRight size={17}/>
               </button>
