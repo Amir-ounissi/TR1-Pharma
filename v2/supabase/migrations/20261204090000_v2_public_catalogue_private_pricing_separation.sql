@@ -1,3 +1,25 @@
+CREATE OR REPLACE FUNCTION private.strip_public_catalogue_prices(value text)
+RETURNS text
+LANGUAGE sql
+IMMUTABLE
+SET search_path TO ''
+AS $function$
+ SELECT NULLIF(
+  btrim(regexp_replace(
+   regexp_replace(
+    COALESCE(value,''),
+    '(?i)\bprix de vente conseillé(?:\s+catalogue)?\s*:\s*[0-9][0-9\s.,]*\s*€\s*TTC\.?',
+    ' ',
+    'g'
+   ),
+   '[[:space:]]{2,}',
+   ' ',
+   'g'
+  )),
+  ''
+ );
+$function$;
+
 -- Public catalogue: remove supplier pricing and trade data from the anonymous RPC.
 -- Pharmacy-specific prices and commercial conditions remain in catalogue_link_data.
 CREATE OR REPLACE FUNCTION private.public_brand_directory()
@@ -53,8 +75,8 @@ SELECT jsonb_build_object(
   SELECT jsonb_agg(jsonb_build_object(
    'id',p.id,'brand_id',p.brand_id,'brand_slug',p.brand_slug,'brand_name',p.brand_name,
    'name',p.name,'sku',p.sku,'ean',p.ean,'format',p.format,'category',p.category,'image_url',p.image_url,
-   'description',p.description,'benefits',p.benefits,'actives',p.actives,'inci',p.inci,
-   'usage_advice',p.usage_advice,'precautions',p.precautions,'requestable',p.requestable,
+   'description',private.strip_public_catalogue_prices(p.description),'benefits',private.strip_public_catalogue_prices(p.benefits),'actives',private.strip_public_catalogue_prices(p.actives),'inci',private.strip_public_catalogue_prices(p.inci),
+   'usage_advice',private.strip_public_catalogue_prices(p.usage_advice),'precautions',private.strip_public_catalogue_prices(p.precautions),'requestable',p.requestable,
    'min_qty',6,'qty_step',6
   ) ORDER BY p.brand_name,p.category,p.name,p.ean)
   FROM product_rows p
@@ -74,6 +96,12 @@ BEGIN
   WHERE item.value?'price_ht' OR item.value?'retail_ttc' OR item.value?'tiers'
     OR item.value?'source_catalog' OR item.value?'source_document'
     OR item.value?'editorial_source_url' OR item.value?'vat_rate'
+    OR COALESCE(item.value->>'description','') ~* 'prix de vente conseillé[^€]*€'
+    OR COALESCE(item.value->>'benefits','') ~* 'prix de vente conseillé[^€]*€'
+    OR COALESCE(item.value->>'actives','') ~* 'prix de vente conseillé[^€]*€'
+    OR COALESCE(item.value->>'inci','') ~* 'prix de vente conseillé[^€]*€'
+    OR COALESCE(item.value->>'usage_advice','') ~* 'prix de vente conseillé[^€]*€'
+    OR COALESCE(item.value->>'precautions','') ~* 'prix de vente conseillé[^€]*€'
  ) THEN
   RAISE EXCEPTION 'Public catalogue still exposes private commercial fields.';
  END IF;
