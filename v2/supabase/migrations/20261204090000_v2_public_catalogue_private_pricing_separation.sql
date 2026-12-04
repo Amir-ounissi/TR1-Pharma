@@ -88,9 +88,23 @@ $function$;
 COMMENT ON FUNCTION private.public_brand_directory() IS
  'Public-safe catalogue projection: exposes only source-backed recommended retail prices TTC. No supplier purchase prices, supplier terms, coefficients, price sources or trade tiers.';
 
+-- These helpers are implementation details, not public RPC endpoints.
+-- The public wrapper runs as its owner and can still invoke them.
+REVOKE EXECUTE ON FUNCTION private.public_brand_directory() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION private.strip_public_catalogue_prices(text) FROM PUBLIC, anon, authenticated;
+
+COMMENT ON FUNCTION public.public_catalogue_data() IS
+ 'Intentionally public read-only catalogue RPC. SECURITY DEFINER is required to read the curated catalogue projection; the internal helpers are not directly executable by anon/authenticated and the payload is explicitly allow-listed.';
+
 DO $$
 DECLARE payload jsonb;
 BEGIN
+ IF has_function_privilege('anon','private.public_brand_directory()','EXECUTE')
+    OR has_function_privilege('authenticated','private.public_brand_directory()','EXECUTE')
+    OR has_function_privilege('anon','private.strip_public_catalogue_prices(text)','EXECUTE')
+    OR has_function_privilege('authenticated','private.strip_public_catalogue_prices(text)','EXECUTE') THEN
+  RAISE EXCEPTION 'A private catalogue helper is directly executable by anon/authenticated.';
+ END IF;
  payload:=public.public_catalogue_data();
  IF EXISTS (
   SELECT 1 FROM jsonb_array_elements(COALESCE(payload->'products','[]'::jsonb)) AS item(value)
