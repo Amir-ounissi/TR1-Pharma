@@ -95,9 +95,11 @@ BEGIN
  IF EXISTS (
   SELECT 1 FROM jsonb_array_elements(COALESCE(payload->'products','[]'::jsonb)) AS item(value)
   WHERE item.value?'price_ht' OR item.value?'retail_ttc' OR item.value?'tiers'
-    OR item.value?'source_catalog' OR item.value?'source_document'
-    OR item.value?'editorial_source_url' OR item.value?'vat_rate'
-    OR item.value?'units_per_carton'
+    OR item.value?'source_catalog' OR item.value?'source_document' OR item.value?'source_retail_ttc'
+    OR item.value?'source_vat_rate' OR item.value?'editorial_source_url' OR item.value?'vat_rate'
+    OR item.value?'units_per_carton' OR item.value?'purchase_unit_ht'
+    OR item.value?'price_confirmed' OR item.value?'paid_quantity' OR item.value?'free_quantity'
+    OR item.value?'coefficient' OR item.value?'discount'
     OR (item.value?'recommended_retail_ttc' AND jsonb_typeof(item.value->'recommended_retail_ttc') NOT IN ('number','null'))
     OR (jsonb_typeof(item.value->'recommended_retail_ttc')='number' AND (item.value->>'recommended_retail_ttc')::numeric<=0)
     OR COALESCE(item.value->>'description','') ~* 'prix de vente conseillé'
