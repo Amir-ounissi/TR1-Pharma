@@ -136,11 +136,11 @@ export default async function Vitrine({
       {!params.univers&&<><section className={styles.hero} aria-labelledby="tr1-catalogue-title">
         <div className={styles.heroCopy}>
           <p className={styles.heroKicker}>TR1 PHARMA · Sélection officinale</p>
-          <h1 id="tr1-catalogue-title" className={styles.heroTitle}>Des marques faites <em>pour votre rayon.</em></h1>
-          <p className={styles.heroDescription}>Explorez les gammes sans compte. Sélectionnez les références qui vous intéressent et demandez les conditions pour votre officine.</p>
+          <h1 id="tr1-catalogue-title" className={styles.heroTitle}>Du sell-in au sell-out, <em>un partenaire qui reste.</em></h1>
+          <p className={styles.heroDescription}>TR1 PHARMA vous aide à choisir et à implanter les marques adaptées à votre officine. Après la première commande, on revient : pour former votre équipe, travailler la mise en rayon et regarder avec vous ce qui se vend, ce qu’il faut ajuster et ce qui mérite d’être réassorti.</p>
           <div className={styles.heroActions}>
             <a href="#marques" className={styles.primary}>Découvrir les marques <ArrowRight size={16} aria-hidden="true"/></a>
-            <Link href="/vitrine/produits" className={styles.secondary}>Rechercher un produit</Link>
+            <a href="#contact" className={styles.secondary}>Préparer mon implantation</a>
           </div>
         </div>
         <div className={styles.heroVisual}>
