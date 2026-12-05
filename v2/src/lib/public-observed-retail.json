@@ -1,0 +1,575 @@
+{
+  "observed_on": "2026-12-05",
+  "market": "FR",
+  "method": "Prix publics TTC, achat à l’unité de référencement et hors promotion, en stock au relevé. Moyenne arithmétique non pondérée, une observation par enseigne. Pas un prix conseillé fabricant.",
+  "products": {
+    "8809738312872": {
+      "brand": "beauty-of-joseon",
+      "format": "100 ml",
+      "quotes": [
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/beauty-of-joseon-gel-exfoliant-a-la-fleur-d-abricot-100-ml-F108106.html",
+          "cents": 1593
+        },
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/beauty-of-joseon-gel-exfoliant-fleur-d-abricot-100-ml/108106.html",
+          "cents": 1295
+        }
+      ]
+    },
+    "8809525249565": {
+      "brand": "beauty-of-joseon",
+      "format": "50 ml",
+      "quotes": [
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/beauty-of-joseon-dynasty-creme-nourrissante-et-hydratante-50-ml-F108100.html",
+          "cents": 2877
+        },
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/beauty-of-joseon-dynasty-creme-hydratante-et-nourrissante-50-ml/108100.html",
+          "cents": 2381
+        }
+      ]
+    },
+    "8809954941498": {
+      "brand": "beauty-of-joseon",
+      "format": "100 ml",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/beauty-of-joseon-dynasty-creme-hydratante-et-nourrisante-100-ml/123838.html",
+          "cents": 2890
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/beauty-of-joseon-dynasty-creme-nourrissante-et-hydratante-100-ml-F123838.html",
+          "cents": 2832
+        }
+      ]
+    },
+    "8809968130130": {
+      "brand": "beauty-of-joseon",
+      "format": "210 ml",
+      "quotes": [
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/beauty-of-joseon-huile-demaquillante-nettoyante-ginseng-210-ml-F108127.html",
+          "cents": 2139
+        },
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/beauty-of-joseon-huile-nettoyante-ginseng-210-ml/108127.html",
+          "cents": 1995
+        }
+      ]
+    },
+    "8809738310960": {
+      "brand": "beauty-of-joseon",
+      "format": "150 ml",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/beauty-of-joseon-eau-essentielle-ginseng-150-ml/108104.html",
+          "cents": 1990
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/beauty-of-joseon-eau-essentielle-au-ginseng-150-ml-F108104.html",
+          "cents": 1950
+        }
+      ]
+    },
+    "8809738312728": {
+      "brand": "beauty-of-joseon",
+      "format": "30 ml",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/beauty-of-joseon-serum-eclat-intense-30-ml/108105.html",
+          "cents": 1990
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/beauty-of-joseon-serum-eclat-30-ml-F108105.html",
+          "cents": 1950
+        }
+      ]
+    },
+    "8809657114960": {
+      "brand": "beauty-of-joseon",
+      "format": "30 ml",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/beauty-of-joseon-serum-eclat-propolis-niacinamide-30-ml/108102.html",
+          "cents": 1680
+        }
+      ]
+    },
+    "8809738314678": {
+      "brand": "beauty-of-joseon",
+      "format": "100 ml",
+      "quotes": [
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/beauty-of-joseon-creme-nettoyante-fraicheur-a-la-prune-verte-100-ml-F108107.html",
+          "cents": 1593
+        },
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/beauty-of-joseon-creme-nettoyante-fraicheur-prune-verte-100-ml/108107.html",
+          "cents": 1331
+        }
+      ]
+    },
+    "8809968130123": {
+      "brand": "beauty-of-joseon",
+      "format": "150 ml",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/beauty-of-joseon-lotion-tonique-rafraichissante-a-la-prune-verte-aha-bha-150-ml/108126.html",
+          "cents": 1850
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/beauty-of-joseon-lotion-tonique-rafraichissante-a-la-prune-verte-150-ml-F108126.html",
+          "cents": 1813
+        }
+      ]
+    },
+    "8809875906477": {
+      "brand": "beauty-of-joseon",
+      "format": "30 ml",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/beauty-of-joseon-light-on-serum-centella-vitamine-c-30-ml/129475.html",
+          "cents": 1550
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/beauty-of-joseon-serum-eclat-centella-vitamine-c-30-ml-F129475.html",
+          "cents": 1519
+        }
+      ]
+    },
+    "8809864766884": {
+      "brand": "beauty-of-joseon",
+      "format": "18 g",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/beauty-of-joseon-stick-solaire-spf50-18-g/108125.html",
+          "cents": 1694
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/beauty-of-joseon-stick-solaire-armoise-spf50-18-g-F108125.html",
+          "cents": 1660
+        }
+      ]
+    },
+    "8809606851663": {
+      "brand": "beauty-of-joseon",
+      "format": "100 ml",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/beauty-of-joseon-huile-baume-nettoyant-eclat-100-ml/108101.html",
+          "cents": 1950
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/beauty-of-joseon-baume-huile-nettoyant-eclat-100-ml-F108101.html",
+          "cents": 1911
+        }
+      ]
+    },
+    "8809738316986": {
+      "brand": "beauty-of-joseon",
+      "format": "140 ml",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/beauty-of-joseon-masque-clarifiant-pour-les-pores-haricots-rouges-140-ml/108109.html",
+          "cents": 2190
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/beauty-of-joseon-masque-clarifiant-pour-les-pores-aux-haricots-rouges-140-ml-F108109.html",
+          "cents": 2146
+        }
+      ]
+    },
+    "8809738316993": {
+      "brand": "beauty-of-joseon",
+      "format": "100 ml",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/beauty-of-joseon-gel-hydratant-haricots-rouges-100-ml/108110.html",
+          "cents": 1895
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/beauty-of-joseon-gel-hydratant-aux-haricots-rouges-100-ml-F108110.html",
+          "cents": 1857
+        }
+      ]
+    },
+    "8809782555508": {
+      "brand": "beauty-of-joseon",
+      "format": "50 ml",
+      "quotes": [
+        {
+          "seller": "Pharmacie des Rochettes",
+          "url": "https://pharmaciedesrochettes.fr/produit/beauty-of-joseon-relief-sun-creme-solaire-reparatrice-riz-probiotiques-spf50-50ml",
+          "cents": 1990
+        }
+      ]
+    },
+    "8809738316146": {
+      "brand": "beauty-of-joseon",
+      "format": "30 ml",
+      "quotes": [
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/beauty-of-joseon-serum-revitalisant-pour-les-yeux-30-ml-F123825.html",
+          "cents": 1914
+        },
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/beauty-of-joseon-serum-revitalisant-yeux-30-ml/123825.html",
+          "cents": 1695
+        }
+      ]
+    },
+    "8809738316139": {
+      "brand": "beauty-of-joseon",
+      "format": "30 ml",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/beauty-of-joseon-serum-regenerant-ginseng-bave-d-escargot-30-ml/108108.html",
+          "cents": 1990
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/beauty-of-joseon-serum-regenerant-bave-d-escargot-ginseng-30-ml-F108108.html",
+          "cents": 1950
+        }
+      ]
+    },
+    "8809937361718": {
+      "brand": "biodance",
+      "format": "1 masque",
+      "quotes": [
+        {
+          "seller": "La Pharmacie de Pierre",
+          "url": "https://lapharmaciedepierre.fr/produit/biodance-bio-collagen-real-deep-mask-visage-masque-de-34g/",
+          "cents": 695
+        }
+      ]
+    },
+    "8809937361725": {
+      "brand": "biodance",
+      "format": "1 masque",
+      "quotes": [
+        {
+          "seller": "La Pharmacie de Pierre",
+          "url": "https://lapharmaciedepierre.fr/produit/biodance-hydro-cera-nol-real-deep-mask-visage-masque-de-34g/",
+          "cents": 695
+        }
+      ]
+    },
+    "8809891184583": {
+      "brand": "biodance",
+      "format": "1 masque",
+      "quotes": [
+        {
+          "seller": "La Pharmacie de Pierre",
+          "url": "https://lapharmaciedepierre.fr/produit/biodance-radiant-vita-niacinamide-real-deep-mask-visage-masque-de-34g/",
+          "cents": 695
+        }
+      ]
+    },
+    "8809891184569": {
+      "brand": "biodance",
+      "format": "1 masque",
+      "quotes": [
+        {
+          "seller": "La Pharmacie de Pierre",
+          "url": "https://lapharmaciedepierre.fr/produit/biodance-refreshing-sea-kelp-real-deep-mask-visage-masque-de-34g/",
+          "cents": 695
+        }
+      ]
+    },
+    "8809416470009": {
+      "brand": "cosrx",
+      "format": "100mL",
+      "quotes": [
+        {
+          "seller": "Pharmacie du Polygone",
+          "url": "https://www.pharmaciepolygone.com/fr/products/cosrx-essence-puissante-a-la-bave-d-escargot-100ml",
+          "cents": 1881
+        }
+      ]
+    },
+    "8809416470047": {
+      "brand": "cosrx",
+      "format": "100mL",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/cosrx-aha-7-whitehead-power-liquid-100-ml/103740.html",
+          "cents": 2495
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/cosrx-aha-7-100-ml-F103740.html",
+          "cents": 2445
+        }
+      ]
+    },
+    "8809416470030": {
+      "brand": "cosrx",
+      "format": "150mL",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/cosrx-aha-bha-clarifying-treatment-toner-150-ml/103739.html",
+          "cents": 2295
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/cosrx-aha-et-bha-clarifying-treatment-toner-150-ml-F103739.html",
+          "cents": 2249
+        }
+      ]
+    },
+    "8809416470054": {
+      "brand": "cosrx",
+      "format": "100mL",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/cosrx-bha-blackhead-power-liquid-100-ml/107755.html",
+          "cents": 2995
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/cosrx-bha-blackhead-power-liquid-100-ml-F107755.html",
+          "cents": 2935
+        }
+      ]
+    },
+    "8809416470511": {
+      "brand": "cosrx",
+      "format": "150mL",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/cosrx-low-ph-good-morning-gel-cleanser-150-ml/103741.html",
+          "cents": 1595
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/cosrx-low-ph-good-morning-150-ml-F103741.html",
+          "cents": 1563
+        }
+      ]
+    },
+    "8809416470559": {
+      "brand": "cosrx",
+      "format": "100mL",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/cosrx-oil-free-ultra-moisturizing-lotion-100-ml/103742.html",
+          "cents": 3095
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/cosrx-oil-free-ultra-moisturizing-100-ml-F103742.html",
+          "cents": 3033
+        }
+      ]
+    },
+    "8809598454873": {
+      "brand": "cosrx",
+      "format": "30 mL",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/cosrx-the-aha-bha-pha-lha-35-peel-30-ml/106446.html",
+          "cents": 1850
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/cosrx-the-aha-bha-pha-lha-35-peel-30-ml-F106446.html",
+          "cents": 1813
+        }
+      ]
+    },
+    "8809416471655": {
+      "brand": "cosrx",
+      "format": "100mL",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/cosrx-two-in-one-poreless-power-liquid-100-ml/107757.html",
+          "cents": 3095
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/cosrx-two-in-one-poreless-power-liquid-essence-100-ml-F107757.html",
+          "cents": 3033
+        }
+      ]
+    },
+    "8809447256795": {
+      "brand": "dr-althea",
+      "format": "50 ml",
+      "quotes": [
+        {
+          "seller": "Ma Pharmacie Centrale",
+          "url": "https://mapharmaciecentrale.com/hydratants-nourissants/112746-dr-althea-147-creme-barriere-50ml-8809447256795.html",
+          "cents": 2499
+        },
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/dr-althea-147-barrier-cream-50-ml/129454.html",
+          "cents": 2090
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/dr-althea-147-barrier-cream-peau-seche-50-ml-F129454.html",
+          "cents": 2048
+        }
+      ]
+    },
+    "8809447256221": {
+      "brand": "dr-althea",
+      "format": "50 ml",
+      "quotes": [
+        {
+          "seller": "Ma Pharmacie Centrale",
+          "url": "https://mapharmaciecentrale.com/cremes-soins-traitements/112706-dr-althea-345-creme-apaisante-50ml-8809447256221.html",
+          "cents": 2599
+        }
+      ]
+    },
+    "8809981339206": {
+      "brand": "medicube",
+      "format": "15ml",
+      "quotes": [
+        {
+          "seller": "Ma Pharmacie Centrale",
+          "url": "https://mapharmaciecentrale.com/serums-hydratants/110716-medicube-collagen-glow-booster-serum-15ml-8809981339206.html",
+          "cents": 1599
+        }
+      ]
+    },
+    "8800256113217": {
+      "brand": "medicube",
+      "format": "75ml",
+      "quotes": [
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/medicube-collagen-masque-enveloppant-pour-la-nuit-75-ml-F123813.html",
+          "cents": 2991
+        },
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/medicube-collagen-masque-nuit-enveloppant-75-ml/123813.html",
+          "cents": 2390
+        }
+      ]
+    },
+    "8809982769866": {
+      "brand": "medicube",
+      "format": "55g",
+      "quotes": [
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/medicube-deep-vita-c-capsule-creme-anti-taches-55-g-F123843.html",
+          "cents": 2984
+        },
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/medicube-deep-vita-c-capsule-creme-55-g/123843.html",
+          "cents": 2295
+        }
+      ]
+    },
+    "8800289477416": {
+      "brand": "medicube",
+      "format": "30ml",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/medicube-kojic-acid-turmeric-niacinamide-serum-30-ml/135930.html",
+          "cents": 1895
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/medicube-kojic-acid-turmeric-niacinamide-serum-visage-30-ml-F135930.html",
+          "cents": 1857
+        }
+      ]
+    },
+    "8800256108046": {
+      "brand": "medicube",
+      "format": "28g",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/medicube-pdrn-pink-collagen-gel-masque-28-g/126189.html",
+          "cents": 495
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/medicube-pdrn-pink-collagen-masque-gel-28-g-F126189.html",
+          "cents": 485
+        }
+      ]
+    },
+    "8800256113101": {
+      "brand": "medicube",
+      "format": "50ml",
+      "quotes": [
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/medicube-pdrn-pink-hyaluronic-moisturizing-creme-50-ml/126197.html",
+          "cents": 1620
+        },
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/medicube-pdrn-pink-hyaluronic-creme-hydratante-50-ml-F126197.html",
+          "cents": 1588
+        }
+      ]
+    },
+    "8800256114351": {
+      "brand": "medicube",
+      "format": "55ml",
+      "quotes": [
+        {
+          "seller": "Parapharmacie Lafayette",
+          "url": "https://www.parapharmacielafayette.com/fr/p/medicube-collagen-triple-collagen-serum-anti-age-55-ml-F123816.html",
+          "cents": 2342
+        },
+        {
+          "seller": "Cocooncenter",
+          "url": "https://www.cocooncenter.com/medicube-triple-collagen-serum-55-ml/123816.html",
+          "cents": 1750
+        }
+      ]
+    }
+  }
+}
