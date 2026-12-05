@@ -106,7 +106,7 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
   const publicRemaining = Object.entries(savedSelection?restored.quantities:publicSelection).filter(([id]) => !cart[id]);
 
   function importPublicSelection() {
-    if (!publicRemaining.length) return;
+    if (!publicRemaining.length || Object.keys(cart).length+publicRemaining.length>100) return;
     setCart(current => {
       const next = {...current};
       for (const [id, quantity] of publicRemaining) if (!next[id]) next[id] = quantity;
@@ -197,7 +197,8 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
       {savedSelection&&(restored.unavailable+unavailableSelectionCount)>0&&<p role="status" className="rounded-lg border bg-white p-3 text-sm text-[#52675a]">{restored.unavailable+unavailableSelectionCount} référence(s) d’origine ne figurent plus dans le catalogue pro et ne seront pas ajoutées.</p>}
       {cartReady&&publicRemaining.length>0&&<section aria-label="Reprendre votre sélection publique" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#d8e2d4] bg-[#edf3e9] px-4 py-3">
         <div><p className="text-sm font-bold text-[#254237]">{savedSelection?"Votre sélection envoyée à TR1 est disponible":"Votre sélection précédente est disponible"}</p><p className="mt-1 text-xs leading-5 text-[#52675a]">Votre panier actuel est conservé. {(!savedSelection||restored.adjusted>0)&&"Les quantités peuvent être ajustées aux minimums et multiples du catalogue pro. "}Rien n’est envoyé automatiquement.</p></div>
-        <button type="button" onClick={importPublicSelection} className="min-h-11 rounded-lg bg-[#254237] px-3 py-2 text-sm font-bold text-white hover:bg-[#365447]">Reprendre ma sélection ({publicRemaining.length})</button>
+        {Object.keys(cart).length+publicRemaining.length>100&&<p role="status" className="text-xs text-[#52675a]">Le panier pro accepte 100 références. Retirez des lignes du panier avant de reprendre cette sélection.</p>}
+        <button type="button" onClick={importPublicSelection} disabled={Object.keys(cart).length+publicRemaining.length>100} className="disabled:opacity-50 min-h-11 rounded-lg bg-[#254237] px-3 py-2 text-sm font-bold text-white hover:bg-[#365447]">Reprendre ma sélection ({publicRemaining.length})</button>
       </section>}
       {importedCount>0&&<p role="status" className="rounded-lg bg-[#edf3e9] px-4 py-3 text-sm font-bold text-[#254237]">{importedCount} {importedCount===1?"référence ajoutée":"références ajoutées"} à votre sélection pro.</p>}
       <details className="rounded-xl border border-[#dce5e9] bg-white p-5 sm:p-6">

@@ -92,7 +92,7 @@ begin
     and not exists (select 1 from public.product_discontinuations x where x.brand_id=p.brand_id and x.ean=p.ean)
     and not exists (select 1 from public.althesia_product_specs x where x.product_id=p.id and x.market_status='food_cbd_blocked');
   return jsonb_build_object('items',filtered,'unavailable',jsonb_array_length(saved)-jsonb_array_length(filtered));
-end $;
+end $$;
 revoke execute on function private.invitation_public_selection(text) from public, anon, authenticated;
 grant execute on function private.invitation_public_selection(text) to authenticated;
 
