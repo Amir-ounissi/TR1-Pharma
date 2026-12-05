@@ -1,5 +1,5 @@
-import {publicCatalogueUrl} from "@/lib/public-catalogue-links";
 "use client";
+import {publicCatalogueUrl} from "@/lib/public-catalogue-links";
 import {useActionState,useState} from "react";
 import {generateCatalogueLink,type LinkState} from "./actions";
 type Pharmacy={id:string;name:string;city:string|null};
