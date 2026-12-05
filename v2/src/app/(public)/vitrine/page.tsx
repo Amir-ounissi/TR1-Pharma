@@ -3,14 +3,9 @@ import Link from "next/link";
 import {
   ArrowRight,
   BadgeCheck,
-  Compass,
-  Headset,
-  Layers3,
   Leaf,
   PackageCheck,
   Sparkles,
-  Store,
-  Target,
 } from "lucide-react";
 import {createServerSupabase} from "@/lib/supabase/server";
 import {submitBrandInterest} from "./actions";
@@ -21,7 +16,9 @@ import {publicCatalogueUrl,shareCodePattern} from "@/lib/public-catalogue-links"
 import {BrandHero} from "./brand-visuals";
 import {ProductImage} from "./product-image";
 import type {ShopProduct} from "./shop-header";
-import {sanitizePublicProduct,formatRecommendedRetailPrice} from "@/lib/public-catalogue";
+import {sanitizePublicProduct} from "@/lib/public-catalogue";
+import {catalogueUniverses,catalogueUniverseFor,profiles} from "./catalogue-universes";
+import {ShopProductGrid} from "./produits/products-grid";
 import styles from "./catalogue-design.module.css";
 
 export const metadata:Metadata={
@@ -32,74 +29,6 @@ export const metadata:Metadata={
 
 type Brand={id:string;name:string;slug:string;description:string|null};
 type RawShopProduct=ShopProduct&{retail_ttc?:number|string|null};
-
-const profiles:Record<string,{segment:string;focus:string;letter:string;tone:string;kind:"beauty"|"nutrition"|"wellness"}>={
-  "mel-uniq":{segment:"Dermocosmétique · Soins du visage",focus:"Rituel visage pour les peaux riches en mélanine",letter:"MU",tone:"from-[#f2dce2] via-[#f5e8e7] to-[#f8f2ed]",kind:"wellness"},
-  mayilor:{segment:"Capillaire · Cheveux texturés",focus:"Soins solides en sticks rechargeables",letter:"MY",tone:"from-[#ecdbc6] via-[#f6e8d9] to-[#fbf6ef]",kind:"wellness"},
-  "beauty-of-joseon":{
-    segment:"K-beauty · Soins du visage",
-    focus:"Soins coréens et routines visage",
-    letter:"B",
-    tone:"from-[#ead8cf] via-[#f4e9e2] to-[#f7f3ed]",
-    kind:"beauty",
-  },
-  biodance:{
-    segment:"K-beauty · Masques & soins",
-    focus:"Soins coréens et masques pour le visage",
-    letter:"BIO",
-    tone:"from-[#d9e5e5] via-[#e9f0ee] to-[#f7f5f0]",
-    kind:"beauty",
-  },
-  "dr-althea":{
-    segment:"K-beauty · Dermocosmétique",
-    focus:"Soins dermocosmétiques coréens",
-    letter:"A",
-    tone:"from-[#e6dce9] via-[#f0e9f0] to-[#f8f4f5]",
-    kind:"beauty",
-  },
-  medicube:{
-    segment:"K-beauty · Skin care",
-    focus:"Soins de la peau et dermocosmétique",
-    letter:"M",
-    tone:"from-[#d7e0e8] via-[#e9eef1] to-[#f7f6f2]",
-    kind:"beauty",
-  },
-  cosrx:{
-    segment:"K-beauty · Soins du visage",
-    focus:"Soins coréens du visage : nettoyage, hydratation et soins ciblés",
-    letter:"C",
-    tone:"from-[#efe7d6] via-[#f7f2e8] to-[#faf8f3]",
-    kind:"beauty",
-  },
-  bloomster:{
-    segment:"Micronutrition · Champignons",
-    focus:"Compléments autour des champignons et de la micronutrition",
-    letter:"BL",
-    tone:"from-[#dce5d9] via-[#edf1e9] to-[#f8f5ed]",
-    kind:"nutrition",
-  },
-  vitalora:{
-    segment:"Micronutrition · Compléments",
-    focus:"Micronutrition et compléments alimentaires",
-    letter:"V",
-    tone:"from-[#e3e5d3] via-[#f0f0e6] to-[#f8f5ed]",
-    kind:"nutrition",
-  },
-  noto:{
-    segment:"Bien-être · Capillaire",
-    focus:"Gammes de bien-être et capillaires",
-    letter:"N",
-    tone:"from-[#d8e1da] via-[#e9efeb] to-[#f6f4ed]",
-    kind:"wellness",
-  },
-  "vk-swiss":{
-    segment:"Compléments alimentaires",
-    focus:"Compléments à base de plantes et de ghee suisse",
-    letter:"VK",
-    tone:"from-[#e7dfcc] via-[#f1ebdd] to-[#f8f5ee]",
-    kind:"nutrition",
-  },
-};
 
 function BrandIcon({kind}:{kind:"beauty"|"nutrition"|"wellness"}){
   if(kind==="beauty")return <Sparkles size={18} strokeWidth={1.8}/>;
@@ -124,47 +53,57 @@ export default async function Vitrine({
   const rawProducts=((data as {products?:RawShopProduct[]}|null)?.products??[]);
   const products:ShopProduct[]=rawProducts.map(sanitizePublicProduct);
   const requestedSlugs=(params.marques??params.marque??"").split(",").map(slug=>slug.trim()).filter(Boolean);
-  const filteredBrands=brands.filter(b=>!params.univers||(profiles[b.slug]?.kind??"wellness")===params.univers);
+  const filteredBrands=brands.filter(b=>!params.univers||catalogueUniverseFor(b.slug)===params.univers);
   const productsByBrand=new Map<string,ShopProduct[]>();
   for(const product of products){
     const range=productsByBrand.get(product.brand_slug);
     if(range)range.push(product);
     else productsByBrand.set(product.brand_slug,[product]);
   }
-  const featured=filteredBrands.map(b=>{const list=(productsByBrand.get(b.slug)??[]).filter(p=>p.requestable!==false&&p.image_url);return list.find(p=>b.slug==="beauty-of-joseon"&&p.ean==="8809782555508")??list[0]}).filter((p):p is ShopProduct=>Boolean(p)).slice(0,4);
+  const shelfOrder=["beauty-of-joseon","vitalora","biodance","mel-uniq","medicube","mayilor","bloomster","vk-swiss"];
+  const shelf=[...new Set([...shelfOrder,...brands.map(brand=>brand.slug)])].flatMap(slug=>{
+    const candidates=(productsByBrand.get(slug)??[]).filter(product=>product.image_url);
+    const candidate=candidates.find(product=>slug==="beauty-of-joseon"&&product.ean==="8809782555508")??candidates.find(product=>product.requestable!==false)??candidates[0];
+    return candidate?[candidate]:[];
+  }).slice(0,8);
+  const brandNames=Object.fromEntries(brands.map(brand=>[brand.slug,brand.name]));
   const initialShareCode=typeof params.lien==="string"&&shareCodePattern.test(params.lien)?params.lien:"";
   const initialSlugs=[...new Set(requestedSlugs)].filter(slug=>brands.some(b=>b.slug===slug));
 
-  const universeLinks=[
-    {value:"",label:"Toutes les marques"},
-    {value:"beauty",label:"K-beauty",kind:"beauty" as const},
-    {value:"nutrition",label:"Micronutrition",kind:"nutrition" as const},
-    {value:"wellness",label:"Beauté & bien-être",kind:"wellness" as const},
-  ];
+  const universeLinks=[{value:"",label:"Toutes les marques",kind:undefined},...catalogueUniverses];
   return <main id="contenu" className={styles.page}>
     <div className={styles.shell}>
-      {!params.univers&&<><section className={styles.hero} aria-labelledby="tr1-catalogue-title">
-        <div className={styles.heroCopy}>
-          <p className={styles.heroKicker}>TR1 PHARMA · Sélection officinale</p>
-          <h1 id="tr1-catalogue-title" className={styles.heroTitle}>Du sell-in au sell-out, <em>un partenaire qui reste.</em></h1>
-          <p className={styles.heroDescription}>TR1 PHARMA vous aide à choisir et à implanter les marques adaptées à votre officine. Après la première commande, on revient : pour former votre équipe, travailler la mise en rayon et regarder avec vous ce qui se vend, ce qu’il faut ajuster et ce qui mérite d’être réassorti.</p>
-          <div className={styles.heroActions}>
-            <a href="#marques" className={styles.primary}>Découvrir les marques <ArrowRight size={16} aria-hidden="true"/></a>
-            <a href="#contact" className={styles.secondary}>Préparer mon implantation</a>
+      {!params.univers&&<>
+        <section className={styles.shopHero} aria-labelledby="tr1-catalogue-title">
+          <div className={styles.shopHeroCopy}>
+            <p className={styles.heroKicker}>TR1 PHARMA · Catalogue officinal</p>
+            <h1 id="tr1-catalogue-title" className={styles.shopHeroTitle}>Les gammes qui ont leur place <em>dans votre officine.</em></h1>
+            <p className={styles.shopHeroDescription}>Découvrez les produits sans compte, composez votre sélection et demandez les conditions de votre officine.</p>
+            <div className={styles.shopHeroActions}>
+              <Link href="/vitrine/produits" className={styles.primary}>Voir tous les produits <ArrowRight size={16} aria-hidden="true"/></Link>
+              <a href="#marques" className={styles.secondary}>Explorer les marques</a>
+            </div>
           </div>
-        </div>
-        <div className={styles.heroVisual}>
-          <BrandHero slug="beauty-of-joseon" name="Beauty of Joseon" priority/>
-          <Link className={styles.imageLabel} href="/vitrine/brands/beauty-of-joseon">Beauty of Joseon <ArrowRight size={15} aria-hidden="true"/></Link>
-        </div>
-      </section>
-      <nav aria-label="Parcours officine" className="my-4 grid grid-cols-3 gap-1 overflow-hidden rounded-xl border border-[#dce0d4] bg-[#fffdf8] p-1 sm:my-6 sm:gap-3 sm:p-2">
-        {[
-          {n:"01",title:"Découvrir",detail:"Sans compte",href:"#marques"},
-          {n:"02",title:"Sélectionner",detail:"Produits et quantités",href:"/vitrine/produits"},
-          {n:"03",title:"Obtenir mes tarifs",detail:"Lien privé officine",href:"#contact"},
-        ].map(x=><Link key={x.n} href={x.href} className="min-w-0 rounded-lg px-2 py-2.5 hover:bg-[#edf0e7] sm:flex sm:items-center sm:gap-3 sm:px-4"><span className="block text-[10px] font-bold text-[#7b523c] sm:text-xs">{x.n}</span><span className="block min-w-0"><span className="block text-xs font-extrabold leading-tight text-[#233d34] sm:text-sm">{x.title}</span><span className="mt-1 hidden text-xs text-[#52675a] sm:block">{x.detail}</span></span></Link>)}
-      </nav></>}
+          <div className={styles.shopHeroVisual}>
+            <BrandHero slug="beauty-of-joseon" name="Beauty of Joseon" priority/>
+            <Link className={styles.imageLabel} href="/vitrine/brands/beauty-of-joseon">Beauty of Joseon <ArrowRight size={15} aria-hidden="true"/></Link>
+          </div>
+        </section>
+        <nav className={styles.shopUniverses} aria-label="Explorer les produits par univers">
+          {catalogueUniverses.map(universe=><Link className={styles.shopUniverse} key={universe.value} href={"/vitrine/produits?univers="+universe.value}>
+            <span className={styles.shopUniverseIcon} aria-hidden="true"><BrandIcon kind={universe.kind}/></span>
+            <span><strong>{universe.label}</strong><small>{universe.hint}</small></span>
+            <ArrowRight className={styles.shopUniverseArrow} size={16} aria-hidden="true"/>
+          </Link>)}
+        </nav>
+        {shelf.length>0&&<section id="produits" className={styles.sectionAnchor+" mb-12 sm:mb-16"} aria-labelledby="tr1-shelf-title">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-2 sm:mb-5">
+            <div><p className={styles.brandTag}>À découvrir en rayon</p><h2 id="tr1-shelf-title" className={styles.sectionTitle+" mt-1"}>La sélection TR1</h2></div>
+            <Link href="/vitrine/produits" className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-[#264b3a] sm:text-sm">Tous les produits <ArrowRight size={15} aria-hidden="true"/></Link>
+          </div>
+          <ShopProductGrid products={shelf} brandNames={brandNames}/>
+        </section>}
+      </>}
       <section id="marques" className={styles.sectionAnchor+" pt-5 sm:pt-8"} aria-labelledby="tr1-marques-title">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -211,43 +150,13 @@ export default async function Vitrine({
         </div>
         {!filteredBrands.length&&<p className="rounded-xl border bg-white p-5 text-sm">Aucune marque dans cet univers. Choisissez un autre filtre.</p>}
       </section>
-      {!!featured.length&&!params.univers&&<section className="mt-12 pb-7"><div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-widest text-[#8a6651]">Découvrir les gammes</p><h2 className={styles.sectionTitle}>Quelques produits à découvrir</h2></div><Link href="/vitrine/produits" className="text-xs font-semibold underline underline-offset-4 sm:text-sm">Tous les produits</Link></div><div className="grid grid-cols-2 gap-3 lg:grid-cols-4 sm:gap-5">{featured.map(p=><Link key={p.id} href={"/vitrine/brands/"+p.brand_slug+"/produits/"+encodeURIComponent(p.id)} className="group flex flex-col rounded-2xl border border-[#e4e3dc] bg-white p-3 transition hover:shadow-md"><div className="aspect-square overflow-hidden rounded-xl bg-[#f5f3ef]"><ProductImage src={p.image_url} name={p.name} format={p.format} className="h-full w-full object-contain p-4 transition group-hover:scale-105"/></div><p className="mt-3 text-[10px] font-semibold uppercase tracking-wide text-[#8a6651]">{brands.find(b=>b.slug===p.brand_slug)?.name}</p><p className="mt-1 text-sm font-semibold">{p.name}</p><p className="mt-1 text-xs text-[#64747c]">{p.format}</p>{p.recommended_retail_ttc!=null&&<p className="mt-2 text-sm font-bold text-[#253e37]"><span className="block text-[10px] font-medium uppercase tracking-wide text-[#64747c]">Prix de vente conseillé</span>{formatRecommendedRetailPrice(p.recommended_retail_ttc)} TTC</p>}<div className="mt-auto pt-3"><span className="text-xs font-semibold text-[#526a60]">Découvrir la référence</span></div></Link>)}</div></section>}
-      <section className="grid gap-4 py-9 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-[#e5e1d9]">
-        <div className="flex items-center gap-4 px-2 sm:px-7">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#e9efed] text-[#31576a]"><Store size={19}/></span>
-          <div><p className="text-sm font-extrabold">{brands.length} marques à découvrir</p><p className="mt-1 text-xs text-[#77838a]">Une offre multimarque à explorer</p></div>
+      <section className="mt-10 mb-8 grid items-center gap-4 rounded-2xl border border-[#dce3d6] bg-[#edf1e8] p-5 sm:grid-cols-[1fr_auto] sm:p-8" aria-labelledby="tr1-service">
+        <div>
+          <p className={styles.brandTag}>Accompagnement officinal</p>
+          <h2 id="tr1-service" className="mt-2 font-serif text-2xl text-[#1b3a31] sm:text-3xl">Du sell-in au sell-out, un partenaire qui reste.</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#43574f]">TR1 vous aide à choisir vos gammes et à les développer après l’implantation : formation d’équipe, mise en rayon et suivi des ventes.</p>
         </div>
-        <div className="flex items-center gap-4 px-2 sm:px-7">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f2e8df] text-[#a46b45]"><Target size={19}/></span>
-          <div><p className="text-sm font-extrabold">Un projet à votre mesure</p><p className="mt-1 text-xs text-[#77838a]">Assortiment et référencement étudiés</p></div>
-        </div>
-        <div className="flex items-center gap-4 px-2 sm:px-7">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#e9e9dc] text-[#69724e]"><Headset size={19}/></span>
-          <div><p className="text-sm font-extrabold">Un interlocuteur terrain</p><p className="mt-1 text-xs text-[#77838a]">TR1 coordonne votre demande</p></div>
-        </div>
-      </section>
-
-      <section className="relative mb-8 overflow-hidden rounded-[28px] bg-[#e9eee9] px-6 py-9 sm:px-10 sm:py-12">
-        <div aria-hidden="true" className="absolute -right-12 -top-24 h-72 w-72 rounded-full border border-[#31576a]/10"/>
-        <div className="relative grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
-          <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#a66a43]">Votre projet officinal</p>
-            <h2 className="mt-3 max-w-md text-3xl font-semibold leading-tight tracking-[-0.035em] text-[#142941] sm:text-[38px]">Une implantation réussie commence par <span className="font-serif italic font-normal text-[#a66a43]">le bon échange.</span></h2>
-            <p className="mt-4 max-w-md text-sm leading-7 text-[#64747c]">Vous avez repéré une marque ? Vous souhaitez élargir votre offre ou étudier un nouvel univers ? TR1 vous accompagne pour construire une proposition cohérente avec votre officine.</p>
-            <a href="#contact" className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#142941] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#25465d]">Parler de mon projet <ArrowRight size={16}/></a>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {[
-              {n:"01",icon:<Compass size={20}/>,title:"Explorer",text:"Identifier les univers et les marques qui vous intéressent."},
-              {n:"02",icon:<Layers3 size={20}/>,title:"Étudier",text:"Construire un assortiment et demander les conditions applicables."},
-              {n:"03",icon:<Headset size={20}/>,title:"Accompagner",text:"Suivre votre projet avec un interlocuteur terrain."},
-            ].map(step=><article key={step.n} className="rounded-2xl border border-white/80 bg-white/75 p-5 backdrop-blur-sm">
-              <div className="flex items-center justify-between text-[#31576a]"><span>{step.icon}</span><span className="font-serif text-sm italic text-[#b17a52]">{step.n}</span></div>
-              <h3 className="mt-7 text-lg font-extrabold text-[#142941]">{step.title}</h3>
-              <p className="mt-2 text-xs leading-5 text-[#748188]">{step.text}</p>
-            </article>)}
-          </div>
-        </div>
+        <a href="#contact" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#264b3a]">Préparer mon implantation <ArrowRight size={16} aria-hidden="true"/></a>
       </section>
 
       <section aria-labelledby="partner-vitrine" className="mb-8 grid items-center gap-5 rounded-[26px] bg-[#284639] p-6 text-white sm:grid-cols-[1fr_auto] sm:p-9">
