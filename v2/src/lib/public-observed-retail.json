@@ -1,7 +1,7 @@
 {
   "observed_on": "2026-12-05",
   "market": "FR",
-  "method": "Prix publics TTC, achat à l’unité de référencement et hors promotion, en stock au relevé. Moyenne arithmétique non pondérée, une observation par enseigne. Pas un prix conseillé fabricant.",
+  "method": "Prix publics TTC, achat à l’unité de référencement et hors promotion, en stock au relevé. Moyenne arithmétique non pondérée, une observation par enseigne. Correspondance par EAN et conditionnement, ou par nom et conditionnement vérifiés si le produit n’a pas d’EAN dans le catalogue. Pas un prix conseillé fabricant.",
   "products": {
     "8809738312872": {
       "brand": "beauty-of-joseon",
@@ -568,6 +568,774 @@
           "seller": "Cocooncenter",
           "url": "https://www.cocooncenter.com/medicube-triple-collagen-serum-55-ml/123816.html",
           "cents": 1750
+        }
+      ]
+    },
+    "8809416471112": {
+      "brand": "cosrx",
+      "format": "150mL",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/cosrx-salicylic-acid-daily-gentle-cleanser",
+          "cents": 1290
+        }
+      ]
+    },
+    "8809598451445": {
+      "brand": "cosrx",
+      "format": "80g",
+      "quotes": [
+        {
+          "seller": "Mi Young Cosmetics",
+          "url": "https://miyoungcosmetics.fr/products/balancium-comfort-ceramide-cream",
+          "cents": 2190
+        },
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/cosrx-balancium-comfort-ceramide-cream",
+          "cents": 2190
+        },
+        {
+          "seller": "8BEAUTY",
+          "url": "https://8beauty.fr/products/cosrx-balancium-comfort-ceramide-cream",
+          "cents": 2300
+        }
+      ]
+    },
+    "8809447256122": {
+      "brand": "dr-althea",
+      "format": "60 ml",
+      "quotes": [
+        {
+          "seller": "8BEAUTY",
+          "url": "https://8beauty.fr/products/dr-althea-345-relief-cream-mist",
+          "cents": 1890
+        },
+        {
+          "seller": "Aiya Beauty Care",
+          "url": "https://www.aiyabeauty.fr/products/dr-althea-345-relief-cream-mist-1?variant=52591895904597",
+          "cents": 1700
+        }
+      ]
+    },
+    "8809447256115": {
+      "brand": "dr-althea",
+      "format": "100 ml",
+      "quotes": [
+        {
+          "seller": "Aiya Beauty Care",
+          "url": "https://www.aiyabeauty.fr/products/dr-althea-345-relief-cream-mist-1?variant=52429181616469",
+          "cents": 2500
+        }
+      ]
+    },
+    "8809447257068": {
+      "brand": "dr-althea",
+      "format": "20 g",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/dr-althea-pure-retinol-0-15-cream",
+          "cents": 1490
+        }
+      ]
+    },
+    "8800256109661": {
+      "brand": "medicube",
+      "format": "150g (70pcs)",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/medicube-deep-vita-c-pad",
+          "cents": 2590
+        },
+        {
+          "seller": "8BEAUTY",
+          "url": "https://8beauty.fr/products/medicube-deep-vita-c-pad",
+          "cents": 3100
+        }
+      ]
+    },
+    "8800289467714": {
+      "brand": "medicube",
+      "format": "55g",
+      "quotes": [
+        {
+          "seller": "Aiya Beauty Care",
+          "url": "https://www.aiyabeauty.fr/products/medicube-pink-collagen-capsule-cream",
+          "cents": 3200
+        }
+      ]
+    },
+    "8800256119660": {
+      "brand": "medicube",
+      "format": "55g",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/medicube-txa-niacinamide-capsule-cream",
+          "cents": 2990
+        },
+        {
+          "seller": "Aiya Beauty Care",
+          "url": "https://www.aiyabeauty.fr/products/medicube-txa-niacinamide-capsule-cream",
+          "cents": 3200
+        }
+      ]
+    },
+    "8809598454668": {
+      "brand": "cosrx",
+      "format": "20mL",
+      "quotes": [
+        {
+          "seller": "Mi Young Cosmetics",
+          "url": "https://miyoungcosmetics.fr/products/the-hyaluronic-acid-3-serum",
+          "cents": 2290
+        }
+      ]
+    },
+    "8809598451070": {
+      "brand": "cosrx",
+      "format": "25mL",
+      "quotes": [
+        {
+          "seller": "Mi Young Cosmetics",
+          "url": "https://miyoungcosmetics.fr/products/advanced-snail-92-all-in-one-cream-copie",
+          "cents": 2290
+        },
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/cosrx-advanced-snail-peptide-eye-cream",
+          "cents": 2290
+        }
+      ]
+    },
+    "8809598454637": {
+      "brand": "cosrx",
+      "format": "20mL",
+      "quotes": [
+        {
+          "seller": "Mi Young Cosmetics",
+          "url": "https://miyoungcosmetics.fr/products/the-niacinamide-15-serum",
+          "cents": 2190
+        },
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/cosrx-the-niacinamide-15-serum",
+          "cents": 2190
+        }
+      ]
+    },
+    "8809598452336": {
+      "brand": "cosrx",
+      "format": "60mL",
+      "quotes": [
+        {
+          "seller": "Mi Young Cosmetics",
+          "url": "https://miyoungcosmetics.fr/products/full-fit-propolis-honey-overnight-mask",
+          "cents": 1590
+        },
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/cosrx-full-fit-propolis-honey-overnight-mask",
+          "cents": 2190
+        }
+      ]
+    },
+    "8809598451506": {
+      "brand": "cosrx",
+      "format": "30mL",
+      "quotes": [
+        {
+          "seller": "Mi Young Cosmetics",
+          "url": "https://miyoungcosmetics.fr/products/advanced-snail-96-mucin-power-essence-copie-1",
+          "cents": 2290
+        }
+      ]
+    },
+    "8809738316412": {
+      "brand": "beauty-of-joseon",
+      "format": "30 ml",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/beauty-of-joseon-calming-serum",
+          "cents": 1690
+        }
+      ]
+    },
+    "8809968130239": {
+      "brand": "beauty-of-joseon",
+      "format": "150 ml",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/beauty-of-joseon-glow-replenishing-rice-milk",
+          "cents": 1890
+        }
+      ]
+    },
+    "8809968130246": {
+      "brand": "beauty-of-joseon",
+      "format": "150 ml",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/beauty-of-joseon-ground-rice-honey-glow-mask",
+          "cents": 1890
+        }
+      ]
+    },
+    "8809968130277": {
+      "brand": "beauty-of-joseon",
+      "format": "50 ml",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/beauty-of-joseon-relief-sun-aqua-rice-b5?variant=53043187581275",
+          "cents": 1790
+        }
+      ]
+    },
+    "8809891184606": {
+      "brand": "biodance",
+      "format": "1 masque (34 g)",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/biodance-rejuvenating-caviar-pdrn-real-deep-mask?variant=52403687719259",
+          "cents": 590
+        },
+        {
+          "seller": "Aiya Beauty Care",
+          "url": "https://www.aiyabeauty.fr/products/biodance-rejenating-caviar-pdrn-real-deep",
+          "cents": 800
+        }
+      ]
+    },
+    "8800311121423": {
+      "brand": "cosrx",
+      "format": "100mL",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/cosrx-5-pdrn-collagen-intense-vitalizing-serum",
+          "cents": 2390
+        }
+      ]
+    },
+    "8809416470368": {
+      "brand": "cosrx",
+      "format": "30mL",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/cosrx-centella-blemish-cream",
+          "cents": 1790
+        }
+      ]
+    },
+    "8809416470085": {
+      "brand": "cosrx",
+      "format": "150mL",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/cosrx-centella-water-alcohol-free-toner",
+          "cents": 1290
+        }
+      ]
+    },
+    "8809416471310": {
+      "brand": "cosrx",
+      "format": "100mL",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/cosrx-galactomyces-95-tone-balancing-essence",
+          "cents": 1890
+        }
+      ]
+    },
+    "8809416470184": {
+      "brand": "cosrx",
+      "format": "100mL",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/cosrx-hyaluronic-acid-hydra-power-essence",
+          "cents": 1790
+        }
+      ]
+    },
+    "8809416470122": {
+      "brand": "cosrx",
+      "format": "100mL",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/cosrx-hyaluronic-acid-intensive-cream",
+          "cents": 1990
+        }
+      ]
+    },
+    "8809598455627": {
+      "brand": "cosrx",
+      "format": "400 mL",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/cosrx-low-ph-niacinamide-micellar-cleansing-water",
+          "cents": 1590
+        }
+      ]
+    },
+    "8809598451902": {
+      "brand": "cosrx",
+      "format": "150mL",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/cosrx-refresh-aha-bha-vitamin-c-daily-toner",
+          "cents": 1690
+        }
+      ]
+    },
+    "8809598455658": {
+      "brand": "cosrx",
+      "format": "150 mL",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/cosrx-the-6-peptide-skin-booster-serum",
+          "cents": 2290
+        }
+      ]
+    },
+    "8809598454880": {
+      "brand": "cosrx",
+      "format": "50 mL",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/cosrx-the-alpha-arbutin-2-discoloration-care-serum",
+          "cents": 2290
+        }
+      ]
+    },
+    "8809598457171": {
+      "brand": "cosrx",
+      "format": "80mL",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/cosrx-the-ceramide-skin-barrier-moisturizer",
+          "cents": 2290
+        }
+      ]
+    },
+    "8809598454781": {
+      "brand": "cosrx",
+      "format": "20 mL",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/cosrx-the-retinol-0-1-cream",
+          "cents": 2190
+        }
+      ]
+    },
+    "8809598456242": {
+      "brand": "cosrx",
+      "format": "50mL",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/cosrx-ultra-light-invisible-sunscreen",
+          "cents": 1590
+        }
+      ]
+    },
+    "8809447255989": {
+      "brand": "dr-althea",
+      "format": "45 ml",
+      "quotes": [
+        {
+          "seller": "8BEAUTY",
+          "url": "https://8beauty.fr/products/dr-althea-green-tea-fresh-sunscreen-spf50",
+          "cents": 1950
+        }
+      ]
+    },
+    "8809447255620": {
+      "brand": "dr-althea",
+      "format": "50 ml",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/dr-althea-pore-refresh-grinding-cleansing-balm",
+          "cents": 1790
+        },
+        {
+          "seller": "Aiya Beauty Care",
+          "url": "https://www.aiyabeauty.fr/products/dr-althea-pore-refresh-grinding-cleansing-balm",
+          "cents": 2700
+        }
+      ]
+    },
+    "8809960356170": {
+      "brand": "medicube",
+      "format": "155g (70pcs)",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/medicube-red-succinic-acid-peeling-pad",
+          "cents": 2590
+        }
+      ]
+    },
+    "8809447254609": {
+      "brand": "dr-althea",
+      "format": "30 ml",
+      "quotes": [
+        {
+          "seller": "8BEAUTY",
+          "url": "https://8beauty.fr/products/dr-althea-15-niacinamide-purity-serum",
+          "cents": 2400
+        }
+      ]
+    },
+    "8809447256238": {
+      "brand": "dr-althea",
+      "format": "100 ml",
+      "quotes": [
+        {
+          "seller": "8BEAUTY",
+          "url": "https://8beauty.fr/products/dr-althea-abc-glow-whipped-serum",
+          "cents": 2450
+        }
+      ]
+    },
+    "8809598457058": {
+      "brand": "cosrx",
+      "format": "34 g x 3 ea",
+      "quotes": [
+        {
+          "seller": "8BEAUTY",
+          "url": "https://8beauty.fr/products/cosrx-advanced-snail-mucin-glass-glow-hydrogel-mask",
+          "cents": 1790
+        }
+      ]
+    },
+    "8809447256191": {
+      "brand": "dr-althea",
+      "format": "30 ml",
+      "quotes": [
+        {
+          "seller": "8BEAUTY",
+          "url": "https://8beauty.fr/products/dr-althea-aqua-marine-deep-serum",
+          "cents": 1900
+        },
+        {
+          "seller": "Aiya Beauty Care",
+          "url": "https://www.aiyabeauty.fr/products/dr-althea-aqua-marine-deep-serum",
+          "cents": 1900
+        }
+      ]
+    },
+    "8809447256085": {
+      "brand": "dr-althea",
+      "format": "50 ml",
+      "quotes": [
+        {
+          "seller": "8BEAUTY",
+          "url": "https://8beauty.fr/products/dr-althea-aqua-marine-watery-cream",
+          "cents": 1950
+        },
+        {
+          "seller": "Aiya Beauty Care",
+          "url": "https://www.aiyabeauty.fr/products/dr-althea-aqua-marine-watery-cream-50ml",
+          "cents": 2400
+        }
+      ]
+    },
+    "8800240579838": {
+      "brand": "medicube",
+      "format": "30ml",
+      "quotes": [
+        {
+          "seller": "8BEAUTY",
+          "url": "https://8beauty.fr/products/medicube-deep-lifting-peptide-eye-cream",
+          "cents": 2900
+        }
+      ]
+    },
+    "8809864752689": {
+      "brand": "beauty-of-joseon",
+      "format": "50 ml",
+      "quotes": [
+        {
+          "seller": "8BEAUTY",
+          "url": "https://8beauty.fr/products/beauty-of-joseon-ginseng-moist-sun-serum",
+          "cents": 2200
+        }
+      ]
+    },
+    "8809447255729": {
+      "brand": "dr-althea",
+      "format": "4 unités",
+      "quotes": [
+        {
+          "seller": "Aiya Beauty Care",
+          "url": "https://www.aiyabeauty.fr/products/dr-althea-cushion-veil-calming-mask-x4-set",
+          "cents": 1600
+        }
+      ]
+    },
+    "8809447255743": {
+      "brand": "dr-althea",
+      "format": "4 unités",
+      "quotes": [
+        {
+          "seller": "Aiya Beauty Care",
+          "url": "https://www.aiyabeauty.fr/products/dr-althea-jelly-seal-dewy-mask-x4-set",
+          "cents": 1600
+        }
+      ]
+    },
+    "8809447251998": {
+      "brand": "dr-althea",
+      "format": "5 unités",
+      "quotes": [
+        {
+          "seller": "Aiya Beauty Care",
+          "url": "https://www.aiyabeauty.fr/products/dr-althea-marine-anti-blemish-mask?variant=52429175062869",
+          "cents": 2000
+        }
+      ]
+    },
+    "8809447256658": {
+      "brand": "dr-althea",
+      "format": "25 ml",
+      "quotes": [
+        {
+          "seller": "Aiya Beauty Care",
+          "url": "https://www.aiyabeauty.fr/products/dr-althea-retinol-flat-iron-eye-roller",
+          "cents": 2700
+        }
+      ]
+    },
+    "8800256112227": {
+      "brand": "medicube",
+      "format": "50ml",
+      "quotes": [
+        {
+          "seller": "Aiya Beauty Care",
+          "url": "https://www.aiyabeauty.fr/products/medicube-collagen-jelly-cream?variant=50857961292117",
+          "cents": 2500
+        }
+      ]
+    },
+    "8809981334928": {
+      "brand": "medicube",
+      "format": "30ml",
+      "quotes": [
+        {
+          "seller": "Aiya Beauty Care",
+          "url": "https://www.aiyabeauty.fr/products/medicube-one-day-exosome-shot-pore-ampoule-2000",
+          "cents": 3500
+        }
+      ]
+    },
+    "8800289470448": {
+      "brand": "medicube",
+      "format": "120ml 70 pcs",
+      "quotes": [
+        {
+          "seller": "Aiya Beauty Care",
+          "url": "https://www.aiyabeauty.fr/products/medicube-pdrn-pink-collagen-toning-gel-toner-pad-70",
+          "cents": 3500
+        }
+      ]
+    },
+    "8800256114665": {
+      "brand": "medicube",
+      "format": "155g (70pcs)",
+      "quotes": [
+        {
+          "seller": "Korean Cosmetics",
+          "url": "https://koreancosmetics.fr/anti-cernes/686-zero-pore-pad-20-8800256114665.html",
+          "cents": 2550
+        }
+      ]
+    },
+    "8800311121416": {
+      "brand": "cosrx",
+      "format": "280mL",
+      "quotes": [
+        {
+          "seller": "Pharmacie du Polygone",
+          "url": "https://www.pharmaciepolygone.com/fr/products/cosrx-lotion-tonique-apaisante-au-pdrn-et-a-la-vitamine-b5-280ml",
+          "cents": 2857
+        },
+        {
+          "seller": "Redcare Pharmacie",
+          "url": "https://www.redcare-pharmacie.fr/beaute/F00642283/cosrx-5-pdrn-b5-vital-soothing-toner.htm",
+          "cents": 2429
+        }
+      ]
+    },
+    "8809447256412": {
+      "brand": "dr-althea",
+      "format": "20 g",
+      "quotes": [
+        {
+          "seller": "Boutique Salam",
+          "url": "https://boutique-salam.fr/soins-du-visage/3985-creme-visage-pdrn-reju-5000-cream-dr-althea-20-g-8809447256412.html",
+          "cents": 2990
+        }
+      ]
+    },
+    "670bff9f-d3b4-482f-973b-1aa313e29a82": {
+      "brand": "biodance",
+      "format": "50 ml",
+      "name": "Caviar PDRN Jelly Serum Mist",
+      "quotes": [
+        {
+          "seller": "8BEAUTY",
+          "url": "https://8beauty.fr/products/biodance-caviar-pdrn-jelly-serum-mist",
+          "cents": 2150
+        }
+      ]
+    },
+    "3f786c42-071e-4b56-9ed1-4b8aad50abe9": {
+      "brand": "biodance",
+      "format": "60 pads / 140 g",
+      "name": "Cera-nol Gel Toner Pads",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/biodance-cera-nol-gel-toner-pads",
+          "cents": 2490
+        },
+        {
+          "seller": "8BEAUTY",
+          "url": "https://8beauty.fr/products/biodance-ceranol-gel-toner-pads-60pads",
+          "cents": 2400
+        }
+      ]
+    },
+    "05b678c9-7e8b-4b48-96e4-e3922612ada9": {
+      "brand": "biodance",
+      "format": "200 ml",
+      "name": "Collagen Cleansing Oil",
+      "quotes": [
+        {
+          "seller": "Koraé",
+          "url": "https://korae.fr/products/biodance-collagen-cleansing-oil",
+          "cents": 2390
+        }
+      ]
+    },
+    "a208b8d4-bc96-44a9-9127-eb0fee2909d8": {
+      "brand": "biodance",
+      "format": "60 pads / 140 g",
+      "name": "Collagen Gel Toner Pads",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/biodance-collagen-gel-toner-pads",
+          "cents": 2490
+        },
+        {
+          "seller": "8BEAUTY",
+          "url": "https://8beauty.fr/products/biodance-collagen-gel-toner-pads-60pads",
+          "cents": 2400
+        }
+      ]
+    },
+    "678651ec-6b70-4510-ad1e-d90fd8b68064": {
+      "brand": "biodance",
+      "format": "50 ml",
+      "name": "Collagen Peptide Jelly Serum Mist",
+      "quotes": [
+        {
+          "seller": "8BEAUTY",
+          "url": "https://8beauty.fr/products/biodance-collagen-peptide-jelly-serum-mist",
+          "cents": 2150
+        }
+      ]
+    },
+    "a192adc7-8dc0-4d87-9e38-6588da973288": {
+      "brand": "biodance",
+      "format": "150 ml",
+      "name": "First Synergy Toner",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/biodance-first-synergy-toner",
+          "cents": 2490
+        }
+      ]
+    },
+    "b57c6e7f-cdb5-4c74-a7d5-728fd36e385b": {
+      "brand": "biodance",
+      "format": "150 ml",
+      "name": "Micro Dual Serum Toner",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/biodance-micro-dual-serum-toner",
+          "cents": 1990
+        }
+      ]
+    },
+    "459f35b9-e709-40e3-a91c-d102d255785c": {
+      "brand": "biodance",
+      "format": "50 ml",
+      "name": "Pore Perfecting Collagen Peptide Cream",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/biodance-pore-perfecting-collagen-peptide-cream",
+          "cents": 2990
+        }
+      ]
+    },
+    "f37a7df8-203b-45c3-bbba-c8dc7393078a": {
+      "brand": "biodance",
+      "format": "50 ml",
+      "name": "Radiant Vita Niacinamide Cream",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/biodance-radiant-vita-niacinamide-cream",
+          "cents": 3190
+        }
+      ]
+    },
+    "6e300b46-fd0b-48fb-a010-80c5f9e07072": {
+      "brand": "biodance",
+      "format": "30 ml",
+      "name": "Refreshing Sea Kelp Serum",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/biodance-refreshing-sea-kelp-serum",
+          "cents": 2490
+        }
+      ]
+    },
+    "91df2dc4-3db5-4fad-9809-9153f7c6e117": {
+      "brand": "biodance",
+      "format": "50 ml",
+      "name": "Skin-Glow Essence Cream",
+      "quotes": [
+        {
+          "seller": "Holy Skin",
+          "url": "https://holyskin.fr/products/biodance-skin-glow-essence-cream",
+          "cents": 3890
         }
       ]
     }
