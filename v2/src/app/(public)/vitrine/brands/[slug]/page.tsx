@@ -63,7 +63,7 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
   {profile.site&&<a href={profile.site} target="_blank" rel="noopener noreferrer" className={styles.category}>Site officiel <ArrowUpRight size={14} aria-hidden="true"/></a>}
  </nav>
  <section id="assortiment" className={styles.sectionAnchor+" mt-8"}><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#a66a43]">Votre assortiment</p><h2 className={styles.sectionTitle+" mt-2"}>Découvrir la gamme</h2><p className="mt-2 text-sm text-[#64747c]">{products.length} références · {discoveryOnly.has(slug)?"Présentation produit ; disponibilité professionnelle sur demande.":"Composez votre assortiment librement."}</p></div></div>
- <BrandProductTable products={products} slug={slug}/></section>
+ <BrandProductTable brandName={brand.name} products={products} slug={slug}/></section>
  {editorial&&<section id="univers-marque" aria-labelledby="tr1-editorial-title" className={styles.sectionAnchor+" mt-8 rounded-[26px] border border-[#e2e6df] bg-white p-5 sm:p-8"}>
   <p className="text-xs font-bold uppercase tracking-widest text-[#7b523c]">Comprendre la gamme</p>
   <h2 id="tr1-editorial-title" className="mt-2 text-2xl font-semibold tracking-tight text-[#233d34] sm:text-3xl">{editorial.title}</h2>

@@ -2,16 +2,22 @@ import {formatRecommendedRetailPrice,type ObservedRetailPrice} from "@/lib/publi
 import styles from "./catalogue-design.module.css";
 
 type PriceFields={recommended_retail_ttc?:number|null;observed_retail?:ObservedRetailPrice|null};
+export function RecommendedRetail({product,detail=false}:{product:PriceFields;detail?:boolean}){
+ const shown=formatRecommendedRetailPrice(product.recommended_retail_ttc);
+ if(!shown)return null;
+ return <div className={detail?styles.shopRetailDetail:styles.shopRetail} data-price-kind="recommended-retail">
+   <strong>{shown} <small>TTC</small></strong><span>Prix de vente conseillé</span>
+ </div>;
+}
 export function ObservedRetail({product,detail=false}:{product:PriceFields;detail?:boolean}){
  if(product.recommended_retail_ttc!=null||!product.observed_retail)return null;
  const {value,observedOn,sellers}=product.observed_retail;
  const shown=formatRecommendedRetailPrice(value);
  if(!shown)return null;
  const date=new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(observedOn));
- return <div className={detail?"mt-4 inline-grid gap-1 rounded-xl border border-[#d9e2d2] bg-[#ecf0e6] px-4 py-3 text-[#335145]":styles.shopRetail} data-price-kind="observed-retail">
-   <span>PVC observé sur internet</span>
+ return <div className={detail?styles.shopRetailDetail:styles.shopRetail} data-price-kind="observed-retail">
    <strong>{shown} <small>TTC</small></strong>
-   <time dateTime={observedOn}>{date}</time>
-   {detail&&<p className="text-xs leading-5">{sellers===1?"Prix public hors promotion relevé auprès d’une enseigne.":"Moyenne des prix publics hors promotion de "+sellers+" enseignes."} Ce n’est pas un prix conseillé communiqué par la marque.</p>}
+   <span>PVC observé sur internet</span>
+   {detail&&<><time dateTime={observedOn}>{date}</time><p>{sellers===1?"Prix public hors promotion relevé auprès d’une enseigne.":"Moyenne des prix publics hors promotion de "+sellers+" enseignes."} Ce n’est pas un prix conseillé communiqué par la marque.</p></>}
  </div>;
 }

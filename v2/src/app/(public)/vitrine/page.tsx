@@ -19,6 +19,7 @@ import type {ShopProduct} from "./shop-header";
 import {sanitizePublicProduct} from "@/lib/public-catalogue";
 import {catalogueUniverses,catalogueUniverseFor,profiles} from "./catalogue-universes";
 import {ShopProductGrid} from "./produits/products-grid";
+import {storefrontFeatured,storefrontName} from "./storefront-products";
 import styles from "./catalogue-design.module.css";
 
 export const metadata:Metadata={
@@ -61,18 +62,13 @@ export default async function Vitrine({
     if(range)range.push(product);
     else productsByBrand.set(product.brand_slug,[product]);
   }
-  const shelfOrder=["beauty-of-joseon","vitalora","biodance","mel-uniq","medicube","mayilor","bloomster","vk-swiss"];
-  const shelf=[...new Set([...shelfOrder,...brands.map(brand=>brand.slug)])].flatMap(slug=>{
-    const candidates=(productsByBrand.get(slug)??[]).filter(product=>product.image_url);
-    const candidate=candidates.find(product=>slug==="beauty-of-joseon"&&product.ean==="8809782555508")??candidates.find(product=>product.requestable!==false)??candidates[0];
-    return candidate?[candidate]:[];
-  }).slice(0,8);
+  const shelf=storefrontFeatured(products).filter(product=>product.image_url).slice(0,8);
   const brandNames=Object.fromEntries(brands.map(brand=>[brand.slug,brand.name]));
   const initialShareCode=typeof params.lien==="string"&&shareCodePattern.test(params.lien)?params.lien:"";
   const requestedReferences=typeof params.references==="string"?params.references.slice(0,800).split(",").slice(0,20):[];
   const validReferences=[...new Set(requestedReferences)].filter(id=>products.some(product=>product.id===id));
   const initialSlugs=[...new Set([...requestedSlugs,...products.filter(product=>validReferences.includes(product.id)).map(product=>product.brand_slug)])].filter(slug=>brands.some(b=>b.slug===slug));
-  const referenceOptions=products.map(product=>({id:product.id,name:product.name,brand:product.brand_slug,format:product.format,ean:product.ean}));
+  const referenceOptions=products.map(product=>({id:product.id,name:storefrontName(product.name,product.ean,product.format),brand:product.brand_slug,format:product.format,ean:product.ean}));
 
   const universeLinks=[{value:"",label:"Toutes les marques",kind:undefined},...catalogueUniverses];
   return <main id="contenu" className={styles.page}>
@@ -82,11 +78,12 @@ export default async function Vitrine({
           <div className={styles.shopHeroCopy}>
             <p className={styles.heroKicker}>TR1 PHARMA · Catalogue officinal</p>
             <h1 id="tr1-catalogue-title" className={styles.shopHeroTitle}>Les gammes qui ont leur place <em>dans votre officine.</em></h1>
-            <p className={styles.shopHeroDescription}>Découvrez les produits sans compte. Demandez les conditions d’implantation des gammes qui vous intéressent.</p>
+            <p className={styles.shopHeroDescription}>Explorez les gammes sans compte. On vous aide à choisir celles qui vous conviennent, à les mettre en rayon et à les faire tourner.</p>
             <div className={styles.shopHeroActions}>
               <Link href="/vitrine/produits" className={styles.primary}>Voir tous les produits <ArrowRight size={16} aria-hidden="true"/></Link>
               <a href="#marques" className={styles.secondary}>Explorer les marques</a>
             </div>
+            <a href="#accompagnement" className={styles.shopHeroService}><BadgeCheck size={16} aria-hidden="true"/> Du sell-in au sell-out, un partenaire qui reste.</a>
           </div>
           <div className={styles.shopHeroVisual}>
             <BrandHero slug="beauty-of-joseon" name="Beauty of Joseon" priority/>
@@ -143,7 +140,7 @@ export default async function Vitrine({
                   <ul className="grid gap-1">
                     {preview.map(product=><li key={product.id} className="flex min-w-0 items-center gap-1.5">
                       <span aria-hidden="true" className="block h-8 w-8 shrink-0 overflow-hidden rounded-md bg-[#f5f3ee]"><ProductImage src={product.image_url} name={product.name} compact className="h-full w-full object-contain p-0.5"/></span>
-                      <span className="line-clamp-2 min-w-0 break-words text-[11px] leading-tight text-[#3d574a]">{product.name}</span>
+                      <span className="line-clamp-2 min-w-0 break-words text-[11px] leading-tight text-[#3d574a]">{storefrontName(product.name,product.ean,product.format)}</span>
                     </li>)}
                   </ul>
                 </div>}
@@ -154,7 +151,7 @@ export default async function Vitrine({
         </div>
         {!filteredBrands.length&&<p className="rounded-xl border bg-white p-5 text-sm">Aucune marque dans cet univers. Choisissez un autre filtre.</p>}
       </section>
-      <section className="mt-10 mb-8 grid items-center gap-4 rounded-2xl border border-[#dce3d6] bg-[#edf1e8] p-5 sm:grid-cols-[1fr_auto] sm:p-8" aria-labelledby="tr1-service">
+      <section id="accompagnement" className={styles.sectionAnchor+" mt-10 mb-8 grid items-center gap-4 rounded-2xl border border-[#dce3d6] bg-[#edf1e8] p-5 sm:grid-cols-[1fr_auto] sm:p-8"} aria-labelledby="tr1-service">
         <div>
           <p className={styles.brandTag}>Accompagnement officinal</p>
           <h2 id="tr1-service" className="mt-2 font-serif text-2xl text-[#1b3a31] sm:text-3xl">Du sell-in au sell-out, un partenaire qui reste.</h2>
