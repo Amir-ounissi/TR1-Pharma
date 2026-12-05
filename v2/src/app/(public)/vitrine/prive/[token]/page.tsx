@@ -1,6 +1,9 @@
 import {z} from "zod";
 import type {Metadata} from "next";
 import Link from "next/link";
+import {headers} from "next/headers";
+import {redirect} from "next/navigation";
+import {publicCatalogueUrl} from "@/lib/public-catalogue-links";
 import {createServerSupabase} from "@/lib/supabase/server";
 import {PublicCatalogueClient,type PublicCatalogueData} from "@/components/catalogue/public-catalogue";
 import {SupplierEstimates,type SupplierEstimate} from "@/components/catalogue/supplier-estimates";
@@ -9,8 +12,14 @@ export const dynamic="force-dynamic";
 export const metadata:Metadata={title:"Catalogue professionnel privé | TR1 PHARMA",robots:{index:false,follow:false,nocache:true},referrer:"no-referrer"};
 export default async function PrivateCatalogue({params,searchParams}:{params:Promise<{token:string}>;searchParams:Promise<{erreur?:string;devis?:string}>}){
  const {token}=await params;const qs=await searchParams;
- const db=await createServerSupabase();if(!db)throw new Error("Catalogue indisponible.");
  const valid=/^[a-f0-9]{64}$/.test(token);
+ if(valid&&(await headers()).get("host")==="catalogue.tr1pharma.com"){
+   const target=new URL("/vitrine/prive/"+token,publicCatalogueUrl);
+   if(typeof qs.erreur==="string")target.searchParams.set("erreur",qs.erreur);
+   if(typeof qs.devis==="string")target.searchParams.set("devis",qs.devis);
+   redirect(target.href);
+ }
+ const db=await createServerSupabase();if(!db)throw new Error("Catalogue indisponible.");
  const [result,state,auth]=await Promise.all([valid?db.rpc("catalogue_link_data",{p_token:token}):Promise.resolve({data:null,error:null}),valid?db.rpc("catalogue_invitation_status",{p_token:token}):Promise.resolve({data:null,error:null}),db.auth.getUser()]);
  if(result.error||state.error)throw new Error("Impossible de charger le catalogue privé.");
  const user=auth.data.user,activated=state.data==="activated";
