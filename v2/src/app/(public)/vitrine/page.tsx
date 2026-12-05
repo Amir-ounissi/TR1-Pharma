@@ -8,7 +8,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import {createServerSupabase} from "@/lib/supabase/server";
-import {submitBrandInterest} from "./actions";
+import {ImplantationRequestForm} from "./implantation-request-form";
 import {BrandMultiSelect} from "./brand-multi-select";
 import {implantationLabel} from "./implantation-link";
 import {PublicShareSource} from "./public-share-source";
@@ -39,7 +39,7 @@ function BrandIcon({kind}:{kind:"beauty"|"nutrition"|"wellness"}){
 export default async function Vitrine({
   searchParams,
 }:{
-  searchParams:Promise<{marque?:string;marques?:string;envoye?:string;erreur?:string;projet?:string;univers?:string;selection?:string;references?:string;lien?:string}>
+  searchParams:Promise<{marque?:string;marques?:string;envoye?:string;erreur?:string;univers?:string;references?:string;lien?:string}>
 }){
   const db=await createServerSupabase();
   if(!db)throw new Error("Vitrine indisponible.");
@@ -172,64 +172,58 @@ export default async function Vitrine({
         <Link href="/partenaires" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#f3e7d7] px-5 py-3 text-sm font-bold text-[#284639]">Découvrir TR1 Partner <ArrowRight size={17} aria-hidden="true" /></Link>
       </section>
 
-      <section id="contact" className={styles.sectionAnchor+" overflow-hidden rounded-[28px] border border-[#e0e3df] bg-white shadow-[0_16px_48px_rgba(20,41,65,0.07)]"}>
-        <div className="relative overflow-hidden bg-[#142941] px-6 py-8 text-white sm:px-10 sm:py-10">
-          <div aria-hidden="true" className="absolute -right-10 -top-24 h-64 w-64 rounded-full border border-white/10"/>
-          <div className="relative flex flex-wrap items-end justify-between gap-5">
-            <div className="max-w-2xl">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#efc39b]">On en parle ?</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">Demandez vos conditions d’implantation.</h2>
-              <p className="mt-3 max-w-xl text-sm leading-7 text-white/75">Indiquez les marques ou références qui vous intéressent. TR1 vous communiquera les conditions applicables et le lien pro de votre officine. Aucun achat n’est engagé.</p>
-            </div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white/85"><BadgeCheck size={15} className="text-[#efc39b]"/> Demande sans engagement</span>
+      <section id="contact" aria-labelledby="tr1-implantation" className={styles.sectionAnchor+" overflow-hidden rounded-[24px] border border-[#dce3db] bg-white shadow-sm"}>
+        {params.envoye==="1"?<>
+          <PublicShareSource initialCode={initialShareCode} completed/>
+          <div className="max-w-2xl px-5 py-7 sm:px-9 sm:py-10" role="status">
+            <BadgeCheck size={30} className="mb-3 text-[#315d47]" aria-hidden="true"/>
+            <h2 id="tr1-implantation" className="text-2xl font-bold text-[#1b3a31] sm:text-3xl">Demande d’implantation reçue</h2>
+            <p className="mt-3 text-sm leading-6 text-[#43574f]">TR1 va étudier votre demande et vous envoyer par e-mail un lien vers votre catalogue professionnel. Vous pourrez consulter vos conditions d’achat, retrouver les références demandées et choisir vos quantités.</p>
+            <p className="mt-2 text-sm font-semibold text-[#43574f]">Aucune commande n’a été passée.</p>
+            <Link href="/vitrine/produits" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#264b3a]">Continuer à explorer <ArrowRight size={16} aria-hidden="true"/></Link>
           </div>
-        </div>
-
-        <form action={submitBrandInterest} className="p-6 sm:p-10">
-          <PublicShareSource initialCode={initialShareCode} completed={params.envoye==="1"}/>
-          {params.envoye&&<p role="status" className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-semibold text-green-800">Votre demande a bien été enregistrée. TR1 reprendra contact avec vous.</p>}
-          {params.erreur&&<p role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">La demande n’a pas pu être enregistrée. Vérifiez les marques sélectionnées et les coordonnées saisies.</p>}
-
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#a66a43]">Étape 1</p>
-              <h3 className="mt-1 text-xl font-extrabold text-[#142941]">Quelles marques souhaitez-vous développer ?</h3>
-            </div>
-            <span className="rounded-full bg-[#f4f2ec] px-3 py-1.5 text-[10px] font-bold text-[#6c7c82]">Plusieurs choix possibles</span>
+        </>:<>
+          <div className="bg-[#1b3a31] px-4 py-4 text-white sm:px-8 sm:py-6">
+            <h2 id="tr1-implantation" className="text-xl font-bold tracking-tight sm:text-3xl">Vos conditions d’implantation</h2>
+            <p className="mt-1 text-sm leading-5 text-[#edf1e8]">Recevez votre lien pro par e-mail, sans engagement.</p>
           </div>
-          <p className="mt-3 text-sm leading-6 text-[#536b79]">Choisissez une ou plusieurs marques. Vous pouvez préciser les références qui vous intéressent, sans fixer de quantités.</p>
-          <BrandMultiSelect key={initialSlugs.join(",")+":"+validReferences.join(",")} brands={brands} initialSlugs={initialSlugs} products={referenceOptions} initialProductIds={validReferences}/>
 
-          <div className="mt-9 border-t border-[#eceeea] pt-7">
-            <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#a66a43]">Étape 2</p>
-              <h3 className="mt-1 text-xl font-extrabold text-[#142941]">Vos coordonnées professionnelles</h3>
-              <p className="mt-2 text-xs leading-5 text-[#7a888e]">Pour que nous puissions vous recontacter et préparer un échange utile.</p>
-            </div>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              {[
-                ["pharmacy_name","Nom de la pharmacie","organization"],
-                ["city","Ville","address-level2"],
-                ["contact_name","Votre nom","name"],
-                ["email","E-mail professionnel","email"],
-              ].map(([name,label,auto])=><label key={name} className="grid gap-2 text-xs font-bold text-[#536b79]">
-                {label}
-                <input name={name} type={name==="email"?"email":"text"} autoComplete={auto} minLength={2} maxLength={name==="email"?254:180} required placeholder={name==="pharmacy_name"?"Ex. : Pharmacie du Centre":name==="city"?"Ex. : Aix-en-Provence":name==="contact_name"?"Prénom et nom":"nom@pharmacie.fr"} className="min-h-12 rounded-xl border border-[#d9e0df] bg-[#fdfdfb] px-4 text-sm font-medium text-[#142941] outline-none transition placeholder:text-[#aab2b2] focus:border-[#587c89] focus:bg-white focus:ring-4 focus:ring-[#587c89]/10"/>
-              </label>)}
-              <label className="grid gap-2 text-xs font-bold text-[#536b79] sm:col-span-2">
-                Votre projet <span className="font-normal text-[#87949b]">(facultatif)</span>
-                <textarea name="note" rows={4} defaultValue={typeof params.projet==="string"?params.projet.slice(0,40000):""} maxLength={40000} placeholder="Ex. : premières gammes, extension du rayon, demande de rendez-vous…" className="rounded-xl border border-[#d9e0df] bg-[#fdfdfb] px-4 py-3 text-sm font-medium text-[#142941] focus:border-[#587c89] focus:bg-white"/>
+          <ImplantationRequestForm className="px-4 py-4 sm:px-8 sm:py-6">
+            <PublicShareSource initialCode={initialShareCode} completed={false}/>
+            {params.erreur&&<p role="alert" className="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">La demande n’a pas pu être enregistrée. Vérifiez vos coordonnées et les marques choisies.</p>}
+
+            <BrandMultiSelect key={initialSlugs.join(",")+":"+validReferences.join(",")} brands={brands} initialSlugs={initialSlugs} products={referenceOptions} initialProductIds={validReferences}>
+              <fieldset className="mt-3">
+                <legend className="mb-2 text-sm font-bold text-[#264b3a]">Vos coordonnées professionnelles</legend>
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                  {[
+                    ["pharmacy_name","Nom de la pharmacie","organization","Ex. : Pharmacie du Centre"],
+                    ["city","Ville","address-level2","Ex. : Aix-en-Provence"],
+                    ["contact_name","Votre nom","name","Prénom et nom"],
+                    ["email","E-mail professionnel","email","nom@pharmacie.fr"],
+                  ].map(([name,label,auto,placeholder])=><label key={name} className={"grid min-w-0 gap-1 text-xs font-bold text-[#43574f] "+(name==="pharmacy_name"||name==="email"?"col-span-2 sm:col-span-1":"")}>
+                    {label}
+                    <input id={"implantation-"+name} name={name} type={name==="email"?"email":"text"} autoComplete={auto} minLength={2} maxLength={name==="email"?254:name==="contact_name"||name==="city"?120:180} required placeholder={placeholder} className="min-h-11 w-full min-w-0 rounded-lg border border-[#cbd6ca] bg-[#fdfdfb] px-3 text-base font-medium text-[#142941] placeholder:text-[#687b72] sm:text-sm"/>
+                  </label>)}
+                </div>
+              </fieldset>
+            </BrandMultiSelect>
+            <details className="mt-2 rounded-lg border border-[#dce3db] px-3">
+              <summary className="min-h-10 cursor-pointer py-2.5 text-sm font-semibold text-[#264b3a]">Préciser votre projet (facultatif)</summary>
+              <label className="mb-3 grid gap-1 text-xs font-bold text-[#43574f]">
+                Votre projet
+                <textarea name="note" rows={3} maxLength={40000} placeholder="Ex. : première implantation, extension du rayon…" className="rounded-lg border border-[#cbd6ca] bg-[#fdfdfb] px-3 py-2 text-base font-medium text-[#142941] sm:text-sm"/>
               </label>
-            </div>
+            </details>
             <div aria-hidden="true" className="absolute -left-[10000px]"><input name="website" tabIndex={-1} autoComplete="off"/></div>
-            <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
-              <p className="max-w-lg text-[11px] leading-5 text-[#7a8990]">Vos coordonnées sont utilisées pour traiter votre demande. Si vous êtes passé par un lien de présentation, la demande peut être rattachée à ce lien. Aucun engagement de commande n’est créé. <Link href="/politique-de-confidentialite" className="font-semibold underline underline-offset-2">Confidentialité</Link>.</p>
-              <button className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#e9bd94] px-7 py-3 text-sm font-extrabold text-[#142941] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#f1cda9]">
-                {implantationLabel} <ArrowRight size={17} aria-hidden="true"/>
+            <div className="mt-3">
+              <button type="submit" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#254638] px-5 py-2.5 text-center text-sm font-bold text-white transition hover:bg-[#345847] disabled:opacity-60 sm:w-auto">
+                {implantationLabel} <ArrowRight size={16} aria-hidden="true"/>
               </button>
+              <p className="mt-2 text-[11px] leading-5 text-[#52675a]">Aucun engagement de commande. Si vous avez utilisé un lien de présentation, la demande peut y être rattachée. <Link href="/politique-de-confidentialite" className="font-semibold underline underline-offset-2">Confidentialité</Link>.</p>
             </div>
-          </div>
-        </form>
+          </ImplantationRequestForm>
+        </>}
       </section>
 
       <section className="mt-8 flex flex-col gap-4 border-t border-[#e4e3dc] pt-7 sm:flex-row sm:items-start sm:justify-between">
