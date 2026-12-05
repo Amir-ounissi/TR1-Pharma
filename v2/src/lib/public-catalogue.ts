@@ -2,11 +2,11 @@ import mediaByEan from "./brand-product-media.json";
 import observedPrices from "./public-observed-retail.json";
 
 export type ObservedRetailPrice={value:number;observedOn:string;sellers:number};
-type InternetPriceEntry={brand:string;format:string;quotes:{cents:number}[]};
+type InternetPriceEntry={brand:string;format:string;name?:string;quotes:{cents:number}[]};
 const publicObservations:Record<string,InternetPriceEntry>=observedPrices.products;
-function findObservedPrice(ean:string|null,brand:unknown,format:string|null):ObservedRetailPrice|null{
- const entry=ean?publicObservations[ean]:undefined;
- if(!entry||entry.brand!==brand||entry.format!==format||!entry.quotes.length)return null;
+function findObservedPrice(ean:string|null,brand:unknown,format:string|null,id:string,name:string):ObservedRetailPrice|null{
+ const entry=publicObservations[ean||id];
+ if(!entry||entry.brand!==brand||entry.format!==format||!entry.quotes.length||(!ean&&entry.name!==name))return null;
  const sum=entry.quotes.reduce((total,row)=>total+row.cents,0);
  return {value:Math.round(sum/entry.quotes.length)/100,observedOn:observedPrices.observed_on,sellers:entry.quotes.length};
 }
@@ -77,6 +77,6 @@ export function sanitizePublicProduct(value:unknown):PublicCatalogueProduct{
   image_url:nullable("image_url")??getOfficialProductMedia(ean,String(p.id??""))?.photos[0]??null,editorial_source_url:getOfficialProductMedia(ean,String(p.id??""))?.source??null,description:text("description"),benefits:text("benefits"),
   actives:text("actives"),inci:text("inci"),usage_advice:text("usage_advice"),precautions:text("precautions"),
   requestable,recommended_retail_ttc:recommendedRetail,
-  observed_retail:requestable&&recommendedRetail===null?findObservedPrice(ean,p.brand_slug,nullable("format")):null,
+  observed_retail:requestable&&recommendedRetail===null?findObservedPrice(ean,p.brand_slug,nullable("format"),String(p.id??""),String(p.name??"")):null,
  };
 }
