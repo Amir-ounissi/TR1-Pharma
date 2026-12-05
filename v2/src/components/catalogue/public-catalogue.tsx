@@ -5,7 +5,7 @@ import { submitPublicCatalogueRequestAction } from "@/app/(public)/vitrine/actio
 import { useFormStatus } from "react-dom";
 import { InvitationLogin } from "@/components/auth/invitation-login";
 import { getQuantities } from "@/app/(public)/vitrine/shop-storage";
-import type {SelectionItem} from "@/app/(public)/vitrine/selection-draft";
+type SelectionItem={product_id:string;quantity:number|null};
 import { ArrowRight, BadgeCheck, Check, ChevronDown, PackageOpen, Search, ShoppingBag, ShieldCheck, Trash2 } from "lucide-react";
 
 type PriceTier = { min_qty: number; price_ht: number | string };
@@ -93,26 +93,29 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
   }, [products,token]);
 
   const restored = useMemo(() => {
-    const quantities:Record<string,number>={};let adjusted=0,unavailable=0;
+    const quantities:Record<string,number>={},interests:Record<string,number>={};let adjusted=0,unavailable=0;
     for(const item of savedSelection??[]){
       const product=products.find(p=>p.id===item.product_id);
       if(!product){unavailable++;continue;}
+      if(item.quantity===null){interests[product.id]=Math.max(1,Number(product.min_qty));continue;}
       const quantity=clampQuantity(product,item.quantity);
       quantities[product.id]=quantity;
       if(quantity!==item.quantity)adjusted++;
     }
-    return {quantities,adjusted,unavailable};
+    return {quantities,interests,adjusted,unavailable};
   },[products,savedSelection]);
   const publicRemaining = Object.entries(savedSelection?restored.quantities:publicSelection).filter(([id]) => !cart[id]);
 
-  function importPublicSelection() {
-    if (!publicRemaining.length || Object.keys(cart).length+publicRemaining.length>100) return;
+  const interestedRemaining=Object.entries(restored.interests).filter(([id])=>!cart[id]);
+
+  function importPublicSelection(lines:[string,number][]) {
+    if (!lines.length || Object.keys(cart).length+lines.length>100) return;
     setCart(current => {
       const next = {...current};
-      for (const [id, quantity] of publicRemaining) if (!next[id]) next[id] = quantity;
+      for (const [id, quantity] of lines) if (!next[id]) next[id] = quantity;
       return next;
     });
-    setImportedCount(publicRemaining.length);
+    setImportedCount(lines.length);
   }
 
   useEffect(() => {
@@ -198,7 +201,12 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
       {cartReady&&publicRemaining.length>0&&<section aria-label="Reprendre votre sélection publique" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#d8e2d4] bg-[#edf3e9] px-4 py-3">
         <div><p className="text-sm font-bold text-[#254237]">{savedSelection?"Votre sélection envoyée à TR1 est disponible":"Votre sélection précédente est disponible"}</p><p className="mt-1 text-xs leading-5 text-[#52675a]">Votre panier actuel est conservé. {(!savedSelection||restored.adjusted>0)&&"Les quantités peuvent être ajustées aux minimums et multiples du catalogue pro. "}Rien n’est envoyé automatiquement.</p></div>
         {Object.keys(cart).length+publicRemaining.length>100&&<p role="status" className="text-xs text-[#52675a]">Le panier pro accepte 100 références. Retirez des lignes du panier avant de reprendre cette sélection.</p>}
-        <button type="button" onClick={importPublicSelection} disabled={Object.keys(cart).length+publicRemaining.length>100} className="disabled:opacity-50 min-h-11 rounded-lg bg-[#254237] px-3 py-2 text-sm font-bold text-white hover:bg-[#365447]">Reprendre ma sélection ({publicRemaining.length})</button>
+        <button type="button" onClick={()=>importPublicSelection(publicRemaining)} disabled={Object.keys(cart).length+publicRemaining.length>100} className="disabled:opacity-50 min-h-11 rounded-lg bg-[#254237] px-3 py-2 text-sm font-bold text-white hover:bg-[#365447]">Reprendre ma sélection ({publicRemaining.length})</button>
+      </section>}
+      {cartReady&&interestedRemaining.length>0&&<section aria-label="Reprendre les références repérées" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#d8e2d4] bg-[#edf3e9] px-4 py-3">
+        <div><p className="text-sm font-bold text-[#254237]">Retrouvez les références repérées dans la vitrine</p><p className="mt-1 text-xs leading-5 text-[#52675a]">Aucune quantité n’a été choisie dans la vitrine. Si vous ajoutez ces références, le panier démarre au minimum pro pour chacune. Vous pourrez modifier les quantités avant toute transmission. Les lignes déjà au panier restent intactes.</p></div>
+        {Object.keys(cart).length+interestedRemaining.length>100&&<p role="status" className="text-xs text-[#52675a]">Le panier pro accepte 100 références. Retirez des lignes du panier avant de reprendre ces références.</p>}
+        <button type="button" onClick={()=>importPublicSelection(interestedRemaining)} disabled={Object.keys(cart).length+interestedRemaining.length>100} className="min-h-11 rounded-lg bg-[#254237] px-3 py-2 text-sm font-bold text-white hover:bg-[#365447] disabled:opacity-50">Ajouter au minimum pro ({interestedRemaining.length})</button>
       </section>}
       {importedCount>0&&<p role="status" className="rounded-lg bg-[#edf3e9] px-4 py-3 text-sm font-bold text-[#254237]">{importedCount} {importedCount===1?"référence ajoutée":"références ajoutées"} à votre sélection pro.</p>}
       <details className="rounded-xl border border-[#dce5e9] bg-white p-5 sm:p-6">
