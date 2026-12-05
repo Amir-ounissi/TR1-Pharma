@@ -56,7 +56,18 @@ export async function submitBrandInterest(form:FormData){
   p_note:p.data.note||null,
   p_honeypot:"",
  };
- const {error}=shareCode
+ let selectionItems:null|{product_id:string;quantity:number}[]=null;
+ const rawItems=form.get("selection_items");
+ if(fromSelection&&typeof rawItems==="string"&&rawItems){
+   if(rawItems.length>16000)redirect("/vitrine?erreur=contact"+selectionQuery+"#contact");
+   let decoded:unknown;try{decoded=JSON.parse(rawItems);}catch{redirect("/vitrine?erreur=contact"+selectionQuery+"#contact");}
+   const parsed=z.array(z.object({product_id:z.uuid(),quantity:z.number().int().min(1).max(5000)})).min(1).max(100).safeParse(decoded);
+   if(!parsed.success||new Set(parsed.data.map(item=>item.product_id)).size!==parsed.data.length)redirect("/vitrine?erreur=contact"+selectionQuery+"#contact");
+   selectionItems=parsed.data;
+ }
+ const {error}=selectionItems
+  ?await db.rpc("submit_public_brand_selection",{...params,p_share_code:shareCode,p_selection:selectionItems})
+  :shareCode
   ?await db.rpc("submit_public_brand_interest_with_share",{...params,p_share_code:shareCode})
   :await db.rpc("submit_public_brand_interests",params);
  if(error)redirect("/vitrine?erreur=contact"+selectionQuery+"#contact");
