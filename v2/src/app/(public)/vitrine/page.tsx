@@ -105,6 +105,10 @@ export default async function Vitrine({
           <ShopProductGrid products={shelf} brandNames={brandNames}/>
         </section>}
       </>}
+      <aside className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dce3d6] bg-[#edf1e8] px-4 py-3 sm:px-5" aria-label="Catalogue fournisseur Vog Protect">
+        <div><p className={styles.brandTag}>Fournitures pour l’officine</p><p className="mt-1 font-bold text-[#1b3a31]">Vog Protect / VP Santé</p></div>
+        <Link href="/vitrine/vog-protect" className={styles.category}>Voir les conditions et tarifs HT <ArrowRight size={15} aria-hidden="true"/></Link>
+      </aside>
       <section id="marques" className={styles.sectionAnchor+" pt-5 sm:pt-8"} aria-labelledby="tr1-marques-title">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
