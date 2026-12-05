@@ -24,7 +24,13 @@ export async function submitPublicCatalogueRequestAction(form:FormData){
 export async function submitBrandInterest(form:FormData){
  const submittedSlugs=form.getAll("brand_slugs").filter((value):value is string=>typeof value==="string").slice(0,20);
  const fromSelection=form.get("selection")==="1";
- const selectionQuery=(submittedSlugs.length?"&marques="+encodeURIComponent(submittedSlugs.join(",")):"")+(fromSelection?"&selection=1":"");
+ const submittedProducts=form.getAll("implantation_product_id");
+ const productIds=z.array(z.uuid()).max(20).safeParse(submittedProducts);
+ const publicProductIds=[...new Set(submittedProducts.flatMap(value=>{
+   const parsed=z.uuid().safeParse(value);
+   return parsed.success?[parsed.data]:[];
+ }))].slice(0,20);
+ const selectionQuery=(publicProductIds.length?"&references="+encodeURIComponent(publicProductIds.join(",")):"")+(submittedSlugs.length?"&marques="+encodeURIComponent(submittedSlugs.join(",")):"")+(fromSelection?"&selection=1":"");
  const p=z.object({
   brand_slugs:z.array(z.string().min(1).max(100)).min(1).max(20).refine(values=>new Set(values).size===values.length),
   pharmacy_name:z.string().trim().min(2).max(180),
@@ -44,7 +50,7 @@ export async function submitBrandInterest(form:FormData){
  });
  if(!p.success||(fromSelection&&!p.data.note))redirect("/vitrine?erreur=contact"+selectionQuery+"#contact");
  if(p.data.website)redirect("/vitrine?envoye=1#contact");
- const db=await createServerSupabase();if(!db)redirect("/vitrine?erreur=contact#contact");
+ const db=await createServerSupabase();if(!db)redirect("/vitrine?erreur=contact"+selectionQuery+"#contact");
  const rawShareCode=form.get("public_share_code");
  const shareCode=typeof rawShareCode==="string"&&shareCodePattern.test(rawShareCode)?rawShareCode:null;
  const params={
@@ -56,7 +62,24 @@ export async function submitBrandInterest(form:FormData){
   p_note:p.data.note||null,
   p_honeypot:"",
  };
- const {error}=shareCode
+ let selectionItems:{product_id:string;quantity:number|null}[]=[];
+ if(!productIds.success)redirect("/vitrine?erreur=contact"+selectionQuery+"#contact");
+ const rawItems=form.get("selection_items");
+ if(fromSelection&&typeof rawItems==="string"&&rawItems){
+   if(rawItems.length>16000)redirect("/vitrine?erreur=contact"+selectionQuery+"#contact");
+   let decoded:unknown;try{decoded=JSON.parse(rawItems);}catch{redirect("/vitrine?erreur=contact"+selectionQuery+"#contact");}
+   const parsed=z.array(z.object({product_id:z.uuid(),quantity:z.number().int().min(1).max(5000)})).min(1).max(100).safeParse(decoded);
+   if(!parsed.success||new Set(parsed.data.map(item=>item.product_id)).size!==parsed.data.length)redirect("/vitrine?erreur=contact"+selectionQuery+"#contact");
+   selectionItems=parsed.data;
+ }
+ const withQuantity=new Set(selectionItems.map(item=>item.product_id));
+ for(const product_id of new Set(productIds.data)){
+   if(!withQuantity.has(product_id))selectionItems.push({product_id,quantity:null});
+ }
+ if(selectionItems.length>100)redirect("/vitrine?erreur=contact"+selectionQuery+"#contact");
+ const {error}=selectionItems.length>0
+  ?await db.rpc("submit_public_brand_selection",{...params,p_share_code:shareCode,p_selection:selectionItems})
+  :shareCode
   ?await db.rpc("submit_public_brand_interest_with_share",{...params,p_share_code:shareCode})
   :await db.rpc("submit_public_brand_interests",params);
  if(error)redirect("/vitrine?erreur=contact"+selectionQuery+"#contact");

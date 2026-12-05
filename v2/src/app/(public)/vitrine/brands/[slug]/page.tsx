@@ -5,6 +5,7 @@ import {notFound} from "next/navigation";
 import {ArrowLeft,ArrowRight,ArrowUpRight} from "lucide-react";
 import {createServerSupabase} from "@/lib/supabase/server";
 import {BrandHero} from "../../brand-visuals";
+import {ImplantationLink} from "../../implantation-link";
 import {BrandProductTable,type CatalogueProduct} from "./brand-product-table";
 import {sanitizePublicProduct} from "@/lib/public-catalogue";
 import {brandEditorial} from "@/lib/brand-editorial";
@@ -50,7 +51,7 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
     <p className="mt-3 max-w-xl text-sm leading-6 text-[#43574f]">{profile.story}</p>
     <div className="mt-4 flex flex-wrap items-center gap-2.5">
       <a href="#assortiment" className={styles.category+" "+styles.brandAction}>Voir les {products.length} références <ArrowRight size={15} aria-hidden="true"/></a>
-      <Link href={"/vitrine?marque="+encodeURIComponent(slug)+"#contact"} className={styles.category}>Demander mes conditions</Link>
+      <ImplantationLink slug={slug} className={styles.category}/>
     </div>
     {discoveryOnly.has(slug)&&<p className="mt-3 text-xs font-semibold text-[#43574f]">Présentation de gamme · disponibilité professionnelle sur demande</p>}
   </div>
@@ -62,7 +63,7 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
   {profile.site&&<a href={profile.site} target="_blank" rel="noopener noreferrer" className={styles.category}>Site officiel <ArrowUpRight size={14} aria-hidden="true"/></a>}
  </nav>
  <section id="assortiment" className={styles.sectionAnchor+" mt-8"}><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[#a66a43]">Votre assortiment</p><h2 className={styles.sectionTitle+" mt-2"}>Découvrir la gamme</h2><p className="mt-2 text-sm text-[#64747c]">{products.length} références · {discoveryOnly.has(slug)?"Présentation produit ; disponibilité professionnelle sur demande.":"Composez votre assortiment librement."}</p></div></div>
- <BrandProductTable products={products} slug={slug} presentationOnly={discoveryOnly.has(slug)}/></section>
+ <BrandProductTable products={products} slug={slug}/></section>
  {editorial&&<section id="univers-marque" aria-labelledby="tr1-editorial-title" className={styles.sectionAnchor+" mt-8 rounded-[26px] border border-[#e2e6df] bg-white p-5 sm:p-8"}>
   <p className="text-xs font-bold uppercase tracking-widest text-[#7b523c]">Comprendre la gamme</p>
   <h2 id="tr1-editorial-title" className="mt-2 text-2xl font-semibold tracking-tight text-[#233d34] sm:text-3xl">{editorial.title}</h2>
@@ -74,6 +75,6 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
  </section>}
  <details className="mt-8 rounded-2xl border border-[#e0e4df] bg-white p-5"><summary className="cursor-pointer text-base font-semibold">À propos de la marque</summary><section className="mt-5 rounded-2xl bg-white"><h2 className="text-lg font-extrabold">Pourquoi référencer cette marque ?</h2><p className="mt-2 text-sm leading-6 text-[#64747c]">{profile.interest}</p>{families.length>0&&<div className="mt-4"><p className="text-xs font-bold text-[#536b79]">Familles de produits ({families.length})</p><div className="mt-2 flex flex-wrap gap-2">{families.map(f=><span key={f} className="rounded-lg bg-[#eef2ee] px-3 py-1.5 text-xs text-[#31576a]">{f}</span>)}</div></div>}<p className="mt-3 text-xs leading-5 text-[#64747c]">TR1 PHARMA vous accompagne dans le choix de l’assortiment et les conditions de référencement. La marque confirme les tarifs, la disponibilité, la facturation et la livraison.</p></section></details>
  <TikTokVisibility slug={slug} brandName={brand.name}/>
- <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#e9eee9] p-6"><div><h2 className="text-lg font-bold">Besoin d’un assortiment adapté à votre officine ?</h2><p className="mt-2 text-sm text-[#64747c]">Demandez une étude sans engagement, même sans sélection de produits.</p></div><Link href={"/vitrine?marque="+encodeURIComponent(slug)+"#contact"} className="rounded-full bg-[#142941] px-5 py-3 text-sm font-bold text-white">Être accompagné <ArrowRight className="ml-1 inline" size={16}/></Link></section>
+ <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#e9eee9] p-6"><div><h2 className="text-lg font-bold">Besoin d’un assortiment adapté à votre officine ?</h2><p className="mt-2 text-sm text-[#64747c]">Demandez une étude sans engagement, même sans sélection de produits.</p></div><ImplantationLink slug={slug} className="inline-flex min-h-11 items-center rounded-full bg-[#254638] px-5 py-3 text-sm font-bold text-white"/></section>
  </div></main>;
 }

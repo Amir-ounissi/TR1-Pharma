@@ -3,11 +3,12 @@ import Link from "next/link";
 import {Heart,Search} from "lucide-react";
 import {useMemo,useState} from "react";
 import {useFavorites} from "../shop-storage";
-import {ProductQuickActions,productHref,type ShopBrand,type ShopProduct} from "../shop-header";
+import {productHref,type ShopBrand,type ShopProduct} from "../shop-header";
 import {normalize} from "../brands/[slug]/brand-product-table";
 import {ProductImage} from "../product-image";
 import {formatRecommendedRetailPrice} from "@/lib/public-catalogue";
 import styles from "../catalogue-design.module.css";
+import {ImplantationLink} from "../implantation-link";
 export function AllProductsGrid({products,brands,initialQuery}:{products:ShopProduct[];brands:ShopBrand[];initialQuery:string}){
  const [query,setQuery]=useState(initialQuery),[brand,setBrand]=useState(""),[category,setCategory]=useState(""),[sort,setSort]=useState("featured"),[onlyFav,setOnlyFav]=useState(false),[limit,setLimit]=useState(24);
  const {ids}=useFavorites();
@@ -40,7 +41,7 @@ export function ShopProductGrid({products,brandNames}:{products:ShopProduct[];br
         <h3 className={styles.shopProductName}><Link href={href}>{product.name}</Link></h3>
         {(product.format||product.category)&&<p className={styles.shopProductFormat}>{product.format||product.category}</p>}
         {product.recommended_retail_ttc!=null&&<p className={styles.shopRetail}><span>Prix de vente conseillé</span><strong>{formatRecommendedRetailPrice(product.recommended_retail_ttc)} <small>TTC</small></strong></p>}
-        <div className={styles.shopProductAction}><ProductQuickActions product={product} slug={product.brand_slug} compact/></div>
+        <div className={styles.shopProductAction}><ImplantationLink slug={product.brand_slug} productId={product.id}/></div>
       </div>
     </article>;
   })}

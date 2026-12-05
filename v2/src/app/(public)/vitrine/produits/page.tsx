@@ -20,7 +20,7 @@ export default async function AllProducts({searchParams}:{searchParams:Promise<{
    <div className={styles.shopListingIntro}>
      <p className={styles.brandTag}>Catalogue professionnel · Consultation libre</p>
      <h1 className={styles.sectionTitle+" mt-2"}>{universeName||"Tous les produits"}</h1>
-     <p className="mt-2 text-sm leading-6 text-[#43574f]">Ajoutez vos références à une sélection multimarque. Les tarifs d’achat sont accessibles via votre lien privé officine.</p>
+     <p className="mt-2 text-sm leading-6 text-[#43574f]">Découvrez les références librement. Demandez les conditions d’implantation pour votre officine, sans engagement.</p>
    </div>
    <nav className={styles.categories+" mt-4"} aria-label="Filtrer les produits par univers">
      {[{value:"",label:"Tous les produits"},...catalogueUniverses].map(item=><Link className={styles.category} key={item.value} href={"/vitrine/produits"+(item.value?"?univers="+item.value:"")} aria-current={universe===item.value?"true":undefined}>{item.label}</Link>)}
