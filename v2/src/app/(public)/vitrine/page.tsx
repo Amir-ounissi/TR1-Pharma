@@ -10,7 +10,7 @@ import {
 import {createServerSupabase} from "@/lib/supabase/server";
 import {submitBrandInterest} from "./actions";
 import {BrandMultiSelect} from "./brand-multi-select";
-import {SelectionNote} from "./selection-draft";
+import {implantationLabel} from "./implantation-link";
 import {PublicShareSource} from "./public-share-source";
 import {publicCatalogueUrl,shareCodePattern} from "@/lib/public-catalogue-links";
 import {BrandHero} from "./brand-visuals";
@@ -39,7 +39,7 @@ function BrandIcon({kind}:{kind:"beauty"|"nutrition"|"wellness"}){
 export default async function Vitrine({
   searchParams,
 }:{
-  searchParams:Promise<{marque?:string;marques?:string;envoye?:string;erreur?:string;projet?:string;univers?:string;selection?:string;lien?:string}>
+  searchParams:Promise<{marque?:string;marques?:string;envoye?:string;erreur?:string;projet?:string;univers?:string;selection?:string;references?:string;lien?:string}>
 }){
   const db=await createServerSupabase();
   if(!db)throw new Error("Vitrine indisponible.");
@@ -52,7 +52,8 @@ export default async function Vitrine({
   const brands:Brand[]=rawBrands.map(b=>({id:b.id,name:b.name,slug:b.slug,description:b.description}));
   const rawProducts=((data as {products?:RawShopProduct[]}|null)?.products??[]);
   const products:ShopProduct[]=rawProducts.map(sanitizePublicProduct);
-  const requestedSlugs=(params.marques??params.marque??"").split(",").map(slug=>slug.trim()).filter(Boolean);
+  const rawSlugList=params.marques??params.marque;
+  const requestedSlugs=typeof rawSlugList==="string"?rawSlugList.slice(0,2000).split(",").slice(0,20).map(slug=>slug.trim()).filter(Boolean):[];
   const filteredBrands=brands.filter(b=>!params.univers||catalogueUniverseFor(b.slug)===params.univers);
   const productsByBrand=new Map<string,ShopProduct[]>();
   for(const product of products){
@@ -68,7 +69,10 @@ export default async function Vitrine({
   }).slice(0,8);
   const brandNames=Object.fromEntries(brands.map(brand=>[brand.slug,brand.name]));
   const initialShareCode=typeof params.lien==="string"&&shareCodePattern.test(params.lien)?params.lien:"";
-  const initialSlugs=[...new Set(requestedSlugs)].filter(slug=>brands.some(b=>b.slug===slug));
+  const requestedReferences=typeof params.references==="string"?params.references.slice(0,800).split(",").slice(0,20):[];
+  const validReferences=[...new Set(requestedReferences)].filter(id=>products.some(product=>product.id===id));
+  const initialSlugs=[...new Set([...requestedSlugs,...products.filter(product=>validReferences.includes(product.id)).map(product=>product.brand_slug)])].filter(slug=>brands.some(b=>b.slug===slug));
+  const referenceOptions=products.map(product=>({id:product.id,name:product.name,brand:product.brand_slug,format:product.format,ean:product.ean}));
 
   const universeLinks=[{value:"",label:"Toutes les marques",kind:undefined},...catalogueUniverses];
   return <main id="contenu" className={styles.page}>
@@ -78,7 +82,7 @@ export default async function Vitrine({
           <div className={styles.shopHeroCopy}>
             <p className={styles.heroKicker}>TR1 PHARMA · Catalogue officinal</p>
             <h1 id="tr1-catalogue-title" className={styles.shopHeroTitle}>Les gammes qui ont leur place <em>dans votre officine.</em></h1>
-            <p className={styles.shopHeroDescription}>Découvrez les produits sans compte, composez votre sélection et demandez les conditions de votre officine.</p>
+            <p className={styles.shopHeroDescription}>Découvrez les produits sans compte. Demandez les conditions d’implantation des gammes qui vous intéressent.</p>
             <div className={styles.shopHeroActions}>
               <Link href="/vitrine/produits" className={styles.primary}>Voir tous les produits <ArrowRight size={16} aria-hidden="true"/></Link>
               <a href="#marques" className={styles.secondary}>Explorer les marques</a>
@@ -156,7 +160,7 @@ export default async function Vitrine({
           <h2 id="tr1-service" className="mt-2 font-serif text-2xl text-[#1b3a31] sm:text-3xl">Du sell-in au sell-out, un partenaire qui reste.</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[#43574f]">TR1 vous aide à choisir vos gammes et à les développer après l’implantation : formation d’équipe, mise en rayon et suivi des ventes.</p>
         </div>
-        <a href="#contact" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#264b3a]">Préparer mon implantation <ArrowRight size={16} aria-hidden="true"/></a>
+        <a href="#contact" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#264b3a]">{implantationLabel} <ArrowRight size={16} aria-hidden="true"/></a>
       </section>
 
       <section aria-labelledby="partner-vitrine" className="mb-8 grid items-center gap-5 rounded-[26px] bg-[#284639] p-6 text-white sm:grid-cols-[1fr_auto] sm:p-9">
@@ -174,8 +178,8 @@ export default async function Vitrine({
           <div className="relative flex flex-wrap items-end justify-between gap-5">
             <div className="max-w-2xl">
               <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#efc39b]">On en parle ?</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">Demandez les conditions pour votre officine.</h2>
-              <p className="mt-3 max-w-xl text-sm leading-7 text-white/75">Indiquez les marques qui vous intéressent. TR1 vérifie votre demande avant de vous communiquer les conditions et le lien pro de votre officine.</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">Demandez vos conditions d’implantation.</h2>
+              <p className="mt-3 max-w-xl text-sm leading-7 text-white/75">Indiquez les marques ou références qui vous intéressent. TR1 vous communiquera les conditions applicables et le lien pro de votre officine. Aucun achat n’est engagé.</p>
             </div>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white/85"><BadgeCheck size={15} className="text-[#efc39b]"/> Demande sans engagement</span>
           </div>
@@ -193,8 +197,8 @@ export default async function Vitrine({
             </div>
             <span className="rounded-full bg-[#f4f2ec] px-3 py-1.5 text-[10px] font-bold text-[#6c7c82]">Plusieurs choix possibles</span>
           </div>
-          <p className="mt-3 text-sm leading-6 text-[#536b79]">Consultez les catalogues produits librement, sans remplir ce formulaire. Les liens ci-dessous s’ouvrent dans un nouvel onglet pour conserver votre sélection.</p>
-          <BrandMultiSelect brands={brands} initialSlugs={initialSlugs}/>
+          <p className="mt-3 text-sm leading-6 text-[#536b79]">Choisissez une ou plusieurs marques. Vous pouvez préciser les références qui vous intéressent, sans fixer de quantités.</p>
+          <BrandMultiSelect key={initialSlugs.join(",")+":"+validReferences.join(",")} brands={brands} initialSlugs={initialSlugs} products={referenceOptions} initialProductIds={validReferences}/>
 
           <div className="mt-9 border-t border-[#eceeea] pt-7">
             <div>
@@ -214,14 +218,14 @@ export default async function Vitrine({
               </label>)}
               <label className="grid gap-2 text-xs font-bold text-[#536b79] sm:col-span-2">
                 Votre projet <span className="font-normal text-[#87949b]">(facultatif)</span>
-                <SelectionNote initialNote={(params.projet??"").slice(0,40000)} fromSelection={params.selection==="1"}/>
+                <textarea name="note" rows={4} defaultValue={typeof params.projet==="string"?params.projet.slice(0,40000):""} maxLength={40000} placeholder="Ex. : premières gammes, extension du rayon, demande de rendez-vous…" className="rounded-xl border border-[#d9e0df] bg-[#fdfdfb] px-4 py-3 text-sm font-medium text-[#142941] focus:border-[#587c89] focus:bg-white"/>
               </label>
             </div>
             <div aria-hidden="true" className="absolute -left-[10000px]"><input name="website" tabIndex={-1} autoComplete="off"/></div>
             <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
               <p className="max-w-lg text-[11px] leading-5 text-[#7a8990]">Vos coordonnées sont utilisées pour traiter votre demande. Si vous êtes passé par un lien de présentation, la demande peut être rattachée à ce lien. Aucun engagement de commande n’est créé. <Link href="/politique-de-confidentialite" className="font-semibold underline underline-offset-2">Confidentialité</Link>.</p>
               <button className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#e9bd94] px-7 py-3 text-sm font-extrabold text-[#142941] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#f1cda9]">
-                Demander mes conditions <ArrowRight size={17}/>
+                {implantationLabel} <ArrowRight size={17} aria-hidden="true"/>
               </button>
             </div>
           </div>
