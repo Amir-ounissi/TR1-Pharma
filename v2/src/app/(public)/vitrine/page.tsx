@@ -11,6 +11,7 @@ import {createServerSupabase} from "@/lib/supabase/server";
 import {ImplantationRequestForm} from "./implantation-request-form";
 import {BrandMultiSelect} from "./brand-multi-select";
 import {implantationLabel} from "./implantation-link";
+import {implantationObjectives} from "./implantation-objectives";
 import {PublicShareSource} from "./public-share-source";
 import {publicCatalogueUrl,shareCodePattern} from "@/lib/public-catalogue-links";
 import {BrandHero} from "./brand-visuals";
@@ -40,7 +41,7 @@ function BrandIcon({kind}:{kind:"beauty"|"nutrition"|"wellness"}){
 export default async function Vitrine({
   searchParams,
 }:{
-  searchParams:Promise<{marque?:string;marques?:string;envoye?:string;erreur?:string;univers?:string;references?:string;lien?:string}>
+  searchParams:Promise<{marque?:string;marques?:string;envoye?:string;erreur?:string;univers?:string;references?:string;lien?:string;objectif?:string}>
 }){
   const db=await createServerSupabase();
   if(!db)throw new Error("Vitrine indisponible.");
@@ -53,6 +54,7 @@ export default async function Vitrine({
   const brands:Brand[]=rawBrands.map(b=>({id:b.id,name:b.name,slug:b.slug,description:b.description}));
   const rawProducts=((data as {products?:RawShopProduct[]}|null)?.products??[]);
   const products:ShopProduct[]=rawProducts.map(sanitizePublicProduct);
+  const objective=implantationObjectives.find(item=>item.id===params.objectif);
   const rawSlugList=params.marques??params.marque;
   const requestedSlugs=typeof rawSlugList==="string"?rawSlugList.slice(0,2000).split(",").slice(0,20).map(slug=>slug.trim()).filter(Boolean):[];
   const filteredBrands=brands.filter(b=>!params.univers||catalogueUniverseFor(b.slug)===params.univers);
@@ -209,11 +211,11 @@ export default async function Vitrine({
                 </div>
               </fieldset>
             </BrandMultiSelect>
-            <details className="mt-2 rounded-lg border border-[#dce3db] px-3">
+            <details key={objective?.id??"libre"} open={objective?true:undefined} className="mt-2 rounded-lg border border-[#dce3db] px-3">
               <summary className="min-h-10 cursor-pointer py-2.5 text-sm font-semibold text-[#264b3a]">Préciser votre projet (facultatif)</summary>
               <label className="mb-3 grid gap-1 text-xs font-bold text-[#43574f]">
                 Votre projet
-                <textarea name="note" rows={3} maxLength={40000} placeholder="Ex. : première implantation, extension du rayon…" className="rounded-lg border border-[#cbd6ca] bg-[#fdfdfb] px-3 py-2 text-base font-medium text-[#142941] sm:text-sm"/>
+                <textarea name="note" defaultValue={objective?.note} rows={3} maxLength={40000} placeholder="Ex. : première implantation, extension du rayon…" className="rounded-lg border border-[#cbd6ca] bg-[#fdfdfb] px-3 py-2 text-base font-medium text-[#142941] sm:text-sm"/>
               </label>
             </details>
             <div aria-hidden="true" className="absolute -left-[10000px]"><input name="website" tabIndex={-1} autoComplete="off"/></div>
