@@ -49,6 +49,7 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
     <p className={styles.brandTag}>{[profile.origin,profile.segment].filter(Boolean).join(" · ")}</p>
     <h1 id="tr1-brand-title" className={styles.brandMastheadTitle}>{brand.name}</h1>
     <p className="mt-3 max-w-xl text-sm leading-6 text-[#43574f]">{profile.story}</p>
+    {(slug==="vitalora"||slug==="bloomster")&&<p className="mt-4 max-w-xl rounded-lg border border-[#dce6dd] bg-[#edf4eb] px-3 py-2 text-sm leading-5 text-[#264b3a]"><strong>Estimez la marge brute de la gamme selon le palier d’implantation.</strong> Simulation disponible dans votre espace pro.</p>}
     <div className="mt-4 flex flex-wrap items-center gap-2.5">
       <a href="#assortiment" className={styles.category+" "+styles.brandAction}>Voir les {products.length} références <ArrowRight size={15} aria-hidden="true"/></a>
       <ImplantationLink slug={slug} className={styles.category}/>
