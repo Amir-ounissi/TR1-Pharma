@@ -1,9 +1,12 @@
 import type {Metadata} from "next";
 import Link from "next/link";
+import Image from "next/image";
 import {ArrowDown, ArrowLeft, ArrowRight, FileText} from "lucide-react";
 import styles from "../catalogue-design.module.css";
 
-const pdf="/documents/vog-protect-bareme-ht-decembre-2026.pdf";
+const pdf="/documents/vog-protect-catalogue-illustre-decembre-2026.pdf";
+const textPdf="/documents/vog-protect-bareme-ht-decembre-2026.pdf";
+const images="/images/vog-protect/decembre-2026";
 
 export const metadata:Metadata={
  title:"Vog Protect / VP Santé · Tarifs professionnels HT | TR1 PHARMA",
@@ -38,10 +41,11 @@ export default function VogProtectSupplierTerms(){
    <h1 id="titre-vog" className={styles.shopHeroTitle+" !text-balance"}>Vog Protect <em>/ VP Santé</em></h1>
    <p className="mt-4 max-w-xl text-sm leading-6 text-[#edf1e8]">Consultez les prix d’achat professionnels HT, les paliers, les unités offertes et les conditions du catalogue fournisseur, sans compte.</p>
    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-    <a className={styles.primary} href={pdf}><FileText size={17} aria-hidden="true"/> Ouvrir le barème HT complet</a>
+    <a className={styles.primary} href={pdf}><FileText size={17} aria-hidden="true"/> Ouvrir le catalogue illustré</a>
+    <a className={styles.secondary} href="#produits-vog">Voir les produits en photo <ArrowDown size={16} aria-hidden="true"/></a>
     <a className={styles.secondary} href="#conditions-vog">Voir les conditions <ArrowDown size={16} aria-hidden="true"/></a>
    </div>
-   <p className="mt-4 text-xs font-medium text-[#d3dfd1]">Catalogue fournisseur · 16 rayons · Consultation sans commande</p>
+   <p className="mt-4 text-xs font-medium text-[#d3dfd1]">Catalogue fournisseur · 16 rayons · Prix d’achat HT · Consultation sans commande</p>
   </section>
 
   <section id="conditions-vog" className={styles.sectionAnchor+" mt-8"} aria-labelledby="titre-conditions">
@@ -63,14 +67,21 @@ export default function VogProtectSupplierTerms(){
    </details>
   </section>
 
-  <section className="mt-9" aria-labelledby="titre-paliers">
+  <section id="produits-vog" className={styles.sectionAnchor+" mt-9"} aria-labelledby="titre-paliers">
    <p className={styles.brandTag}>Exemples tirés du catalogue</p>
    <h2 id="titre-paliers" className={styles.sectionTitle+" mt-1"}>Prix d’achat et unités offertes</h2>
    <p className="mt-2 text-sm leading-6 text-[#43574f]">Les paliers ci-dessous indiquent la quantité payante et le prix d’achat unitaire HT. Le barème complet détaille les autres références et conditionnements.</p>
    <div className="mt-5 grid gap-4 md:grid-cols-2">
     {examples.map(item=><article key={item.ean} className="min-w-0 rounded-2xl border border-[#dce3d6] bg-[#fffefa] p-4 sm:p-5">
-     <h3 className="text-lg font-bold text-[#1b3a31]">{item.title}</h3>
-     <p className="mt-1 text-xs leading-5 text-[#52675a]">EAN {item.ean} · Conditionnement de commande : {item.pack} unités</p>
+     <div className="grid grid-cols-[5.5rem_1fr] items-center gap-3 sm:grid-cols-[7rem_1fr] sm:gap-4">
+      <div className="grid aspect-square place-items-center rounded-xl border border-[#e7e9e1] bg-white p-2">
+       <Image unoptimized src={images+"/"+item.ean+".webp"} alt={item.title} width={330} height={330} className="h-full w-full object-contain"/>
+      </div>
+      <div className="min-w-0">
+       <h3 className="text-base font-bold text-[#1b3a31] sm:text-lg">{item.title}</h3>
+       <p className="mt-1 text-xs leading-5 text-[#52675a]">EAN {item.ean} · Colis de {item.pack} unités</p>
+      </div>
+     </div>
      <table className="mt-3 w-full table-fixed border-collapse text-sm">
       <caption className="sr-only">Paliers de prix d’achat de {item.title}</caption>
       <thead><tr className="border-b border-[#dce3d6] text-[#52675a]"><th scope="col" className="py-2 text-left">Unités payantes</th><th scope="col" className="py-2 text-right">Prix unitaire HT</th></tr></thead>
@@ -85,12 +96,20 @@ export default function VogProtectSupplierTerms(){
   <section className="mt-9" aria-labelledby="titre-rayons">
    <div className="flex flex-wrap items-end justify-between gap-3">
     <div><p className={styles.brandTag}>Document fournisseur</p><h2 id="titre-rayons" className={styles.sectionTitle+" mt-1"}>Barème complet par rayon</h2></div>
-    <a className={styles.category} href={pdf}><FileText size={15} aria-hidden="true"/> Ouvrir le PDF · 121 pages</a>
+    <a className={styles.category} href={pdf}><FileText size={15} aria-hidden="true"/> PDF illustré · 121 pages · 12 Mo</a>
    </div>
-   <p className="mt-2 max-w-2xl text-sm leading-6 text-[#43574f]">Version texte, sans visuels, avec la pagination du catalogue de décembre 2026. Vérifiez la référence, le conditionnement, le palier et les conditions propres à chaque offre.</p>
-   <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-    {sections.map(([title,page])=><li key={page}><a href={sourcePage(page)} className="flex min-h-12 items-center justify-between gap-2 rounded-xl border border-[#dce3d6] bg-white px-3 py-2 text-sm font-semibold text-[#254638] hover:bg-[#edf1e8]"><span>{title}</span><span className="shrink-0 text-xs text-[#52675a]">p. {page}</span></a></li>)}
+   <p className="mt-2 max-w-2xl text-sm leading-6 text-[#43574f]">Chaque aperçu ouvre le rayon correspondant dans le catalogue illustré de décembre 2026. Les barèmes, références et photographies sont ceux du fournisseur.</p>
+   <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+    {sections.map(([title,page])=><li key={page} className="min-w-0">
+     <a href={sourcePage(page)} className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#dce3d6] bg-white text-sm font-semibold text-[#254638] hover:border-[#52675a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#254638]">
+      <div className="flex h-32 items-start justify-center overflow-hidden bg-[#edf1e8] px-3 pt-2 sm:h-40">
+       <Image unoptimized src={images+"/rayon-"+page+".webp"} width={298} height={422} className="h-auto w-full max-w-[10rem] rounded-sm shadow-sm" alt=""/>
+      </div>
+      <div className="flex flex-1 items-start justify-between gap-2 border-t border-[#dce3d6] px-3 py-3"><span>{title}</span><span className="shrink-0 text-xs text-[#52675a]">p. {page}</span></div>
+     </a>
+    </li>)}
    </ul>
+   <a className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-2" href={textPdf}><FileText size={15} aria-hidden="true"/> Ouvrir la version texte légère</a>
   </section>
 
   <footer className="mt-8 border-t border-[#dce3d6] pt-4">
