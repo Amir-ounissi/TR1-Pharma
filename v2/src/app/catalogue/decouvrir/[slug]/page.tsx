@@ -1,3 +1,4 @@
+import { hasAlthesiaRangeMargin } from "@/lib/althesia-range-margin";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {ArrowLeft,ArrowRight,BookOpen,ClipboardList,Headset,Layers3,ShieldCheck} from "lucide-react";
@@ -128,7 +129,7 @@ export default async function BrandImplantationDetails({params}:{
         </div>}
     </section>
 
-    {brand.showroom_available&&brand.real_access?<Link href={"/catalogue/althesia?marque="+brand.slug} className="inline-flex items-center gap-2 rounded-lg border border-[#d5e0e5] bg-white px-5 py-3 text-sm font-semibold text-[#214e6d]"><BookOpen size={17}/>Consulter les fiches documentaires fournisseur</Link>:null}
+    {brand.showroom_available&&brand.real_access?<Link href={"/catalogue/althesia?marque="+brand.slug+(hasAlthesiaRangeMargin(brand.slug)?"#marges-gammes":"")} className="inline-flex items-center gap-2 rounded-lg border border-[#d5e0e5] bg-white px-5 py-3 text-sm font-semibold text-[#214e6d]"><BookOpen size={17}/>{hasAlthesiaRangeMargin(brand.slug)?"Fiches et simulation de marge":"Consulter les fiches documentaires fournisseur"}</Link>:null}
 
     <section className="rounded-xl border border-[#e2e8ea] bg-[#f7f9f9] p-5">
       <p className="text-sm font-extrabold text-[#142941]">Votre relation commerciale avec TR1</p>

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Search, PackageOpen, ShieldAlert, ArrowUpRight, BookOpen, ClipboardList } from "lucide-react";
 import { loadAlthesiaShowroom, euro, althesiaPricing, formatMultiplicateur, isBlocked } from "@/lib/althesia-showroom";
 import { normalizedSearch } from "@/lib/demo-display";
+import { makeAlthesiaRangeMargins } from "@/lib/althesia-range-margin";
+import { AlthesiaRangeMargins } from "@/components/catalogue/range-margin";
 
 type Filters = { q?:string; marque?:string; rayon?:string };
 export default async function AlthesiaPreview({searchParams}:{searchParams:Promise<Filters>}) {
@@ -9,6 +11,7 @@ export default async function AlthesiaPreview({searchParams}:{searchParams:Promi
   const filter=await searchParams;
   const brandSlugs=["vitalora","bloomster","noto"];
   const selectedBrand=brandSlugs.includes(filter.marque??"")?filter.marque??"":"";
+  const margins=makeAlthesiaRangeMargins(products, selectedBrand);
   const search=(filter.q??"").trim().slice(0,100);
   const key=normalizedSearch(search);
   const categories=[...new Set(products.map(x=>x.category||"Non classé"))]
@@ -43,6 +46,8 @@ export default async function AlthesiaPreview({searchParams}:{searchParams:Promi
         </Link>)}
       </div>
     </header>
+
+    <AlthesiaRangeMargins ranges={margins}/>
 
     <section className="rounded-xl border border-[#eedcc3] bg-[#fff9ee] px-5 py-4">
       <div className="flex gap-3"><ShieldAlert className="mt-0.5 shrink-0 text-[#9c5923]" size={20}/>

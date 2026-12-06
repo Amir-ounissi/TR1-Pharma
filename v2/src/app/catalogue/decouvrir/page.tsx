@@ -1,3 +1,4 @@
+import { hasAlthesiaRangeMargin } from "@/lib/althesia-range-margin";
 import Link from "next/link";
 import {ArrowRight,Compass,FileText,Headset,Layers3,PackageCheck,Store} from "lucide-react";
 import {loadPharmacyBrandDirectory} from "@/lib/pharmacy-brands";
@@ -66,7 +67,7 @@ export default async function PharmacyDiscovery({searchParams}:{
 
           <div className="mt-auto space-y-3 border-t border-[#edf0f1] pt-4">
             {b.showroom_available&&b.real_access
-              ?<Link href={"/catalogue/althesia?marque="+b.slug} className="flex items-center gap-2 text-sm font-semibold text-[#1a5572] hover:underline"><FileText size={16}/>Fiches documentaires fournisseur<ArrowRight size={14}/></Link>
+              ?<Link href={"/catalogue/althesia?marque="+b.slug+(hasAlthesiaRangeMargin(b.slug)?"#marges-gammes":"")} className="flex items-center gap-2 text-sm font-semibold text-[#1a5572] hover:underline"><FileText size={16}/>{hasAlthesiaRangeMargin(b.slug)?"Fiches et simulation de marge":"Fiches documentaires fournisseur"}<ArrowRight size={14}/></Link>
               :null}
             {b.interest_status
               ?<p className="rounded-lg bg-[#edf5f0] px-4 py-3 text-xs font-semibold text-[#2b6847]">Demande déjà enregistrée auprès de TR1</p>
