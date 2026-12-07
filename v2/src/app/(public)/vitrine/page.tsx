@@ -33,8 +33,7 @@ export const metadata:Metadata={
 type Brand={id:string;name:string;slug:string;description:string|null};
 type RawShopProduct=ShopProduct&{retail_ttc?:number|string|null};
 
-// Sélection éditoriale, pas un classement des ventes. La variable Vercel
-// permet de changer de marque sans modifier le composant de la vitrine.
+// Sélection éditoriale, pas un classement des ventes. La liste tourne chaque lundi.
 const spotlightEditorial:Record<string,{description:string;selection:string}>={
   "beauty-of-joseon":{
     description:"Découvrez une gamme de soins coréens qui associe des ingrédients traditionnels comme le riz et le ginseng à des routines simples à conseiller.",
@@ -51,6 +50,12 @@ const spotlightEditorial:Record<string,{description:string;selection:string}>={
 };
 
 
+function editorialWeek(date:Date){
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
+  const number=(type:"year"|"month"|"day")=>Number(parts.find(part=>part.type===type)?.value);
+  return Math.floor((Date.UTC(number("year"),number("month")-1,number("day"))-Date.UTC(2026,11,7))/604800000);
+}
+
 function BrandIcon({kind}:{kind:"beauty"|"nutrition"|"wellness"}){
   if(kind==="beauty")return <Sparkles size={18} strokeWidth={1.8}/>;
   if(kind==="wellness")return <Leaf size={18} strokeWidth={1.8}/>;
@@ -60,7 +65,7 @@ function BrandIcon({kind}:{kind:"beauty"|"nutrition"|"wellness"}){
 export default async function Vitrine({
   searchParams,
 }:{
-  searchParams:Promise<{marque?:string;marques?:string;envoye?:string;erreur?:string;univers?:string;references?:string;lien?:string;objectif?:string}>
+  searchParams:Promise<{marque?:string;marques?:string;envoye?:string;erreur?:string;univers?:string;references?:string;lien?:string;objectif?:string;vedette?:string}>
 }){
   const db=await createServerSupabase();
   if(!db)throw new Error("Vitrine indisponible.");
@@ -83,14 +88,31 @@ export default async function Vitrine({
     if(range)range.push(product);
     else productsByBrand.set(product.brand_slug,[product]);
   }
-  const shelf=storefrontFeatured(products).filter(product=>product.image_url).slice(0,8);
   const brandNames=Object.fromEntries(brands.map(brand=>[brand.slug,brand.name]));
   const initialShareCode=typeof params.lien==="string"&&shareCodePattern.test(params.lien)?params.lien:"";
-  const spotlightSlug=process.env.TR1_CATALOGUE_FEATURED_BRAND?.trim()||"beauty-of-joseon";
-  const spotlightBrand=brands.find(b=>b.slug===spotlightSlug&&Object.hasOwn(spotlightEditorial,b.slug))
-    ?? brands.find(b=>b.slug==="beauty-of-joseon");
+  const spotlightBrands=Object.keys(spotlightEditorial).flatMap(slug=>{
+    const brand=brands.find(b=>b.slug===slug);
+    return brand&&(productsByBrand.get(slug)?.length??0)>0?[brand]:[];
+  });
+  const featuredIndex=spotlightBrands.length?(editorialWeek(new Date())%spotlightBrands.length+spotlightBrands.length)%spotlightBrands.length:0;
+  const weeklyBrand=spotlightBrands.find(b=>b.slug===process.env.TR1_CATALOGUE_FEATURED_BRAND?.trim())??spotlightBrands[featuredIndex];
+  const spotlightBrand=spotlightBrands.find(b=>b.slug===params.vedette)??weeklyBrand;
+  const shelfAll=storefrontFeatured(products).filter(product=>product.image_url);
+  const shelfSpotlight=spotlightBrand?shelfAll.filter(product=>product.brand_slug===spotlightBrand.slug).slice(0,4):[];
+  const featuredIds=new Set(shelfSpotlight.map(product=>product.id));
+  const shelf=[...shelfSpotlight,...shelfAll.filter(product=>!featuredIds.has(product.id))].slice(0,8);
   const spotlight=spotlightBrand?spotlightEditorial[spotlightBrand.slug]:null;
   const spotlightHref=spotlightBrand?"/vitrine/brands/"+spotlightBrand.slug+(initialShareCode?"?lien="+encodeURIComponent(initialShareCode):""):null;
+  function spotlightChoiceHref(slug:string){
+    const query=new URLSearchParams();
+    for(const key of ["marque","marques","references","objectif","envoye","erreur"] as const){
+      const value=params[key];
+      if(typeof value==="string"&&value)query.set(key,value);
+    }
+    if(initialShareCode)query.set("lien",initialShareCode);
+    query.set("vedette",slug);
+    return "/vitrine?"+query.toString();
+  }
   const requestedReferences=typeof params.references==="string"?params.references.slice(0,800).split(",").slice(0,20):[];
   const validReferences=[...new Set(requestedReferences)].filter(id=>products.some(product=>product.id===id));
   const initialSlugs=[...new Set([...requestedSlugs,...products.filter(product=>validReferences.includes(product.id)).map(product=>product.brand_slug)])].filter(slug=>brands.some(b=>b.slug===slug));
@@ -102,7 +124,8 @@ export default async function Vitrine({
       {!params.univers&&<>
         {spotlightBrand&&spotlight&&spotlightHref?<section className={styles.shopHero} aria-labelledby="tr1-catalogue-title">
           <div className={styles.shopHeroCopy}>
-            <p className={styles.heroKicker}>La marque à découvrir</p>
+            <div key={spotlightBrand.slug} className={styles.spotlightCopy}>
+            <p className={styles.heroKicker}>{spotlightBrand.slug===weeklyBrand?.slug?"À la une cette semaine":"La marque à découvrir"}</p>
             <h1 id="tr1-catalogue-title" className={styles.shopHeroTitle}>{spotlightBrand.name}</h1>
             <p className="mt-2 text-xs font-semibold tracking-wide text-[var(--catalogue-on-ink-accent)]">{spotlight.selection}</p>
             <p className={styles.shopHeroDescription}>{spotlight.description}</p>
@@ -111,8 +134,12 @@ export default async function Vitrine({
               <Link href="/vitrine/produits" className={styles.secondary}>Voir tous les produits</Link>
             </div>
             <p className="mt-2 text-xs leading-5 text-[var(--catalogue-on-ink)]">Catalogue consultable sans compte</p>
+            </div>
+            {spotlightBrands.length>1&&<nav aria-label="Marques à découvrir" className={styles.spotlightChoices}>
+              {spotlightBrands.map(brand=><Link key={brand.slug} scroll={false} href={spotlightChoiceHref(brand.slug)} aria-current={brand.slug===spotlightBrand.slug?"true":undefined} className={styles.spotlightChoice}>{brand.name}</Link>)}
+            </nav>}
           </div>
-          <div className="relative min-h-[155px] overflow-hidden bg-[var(--catalogue-media)] sm:min-h-[250px] md:min-h-full">
+          <div key={spotlightBrand.slug} className={styles.spotlightMedia+" relative min-h-[155px] overflow-hidden bg-[var(--catalogue-media)] sm:min-h-[250px] md:min-h-full"}>
             <BrandHero slug={spotlightBrand.slug} name={spotlightBrand.name} priority/>
           </div>
         </section>:
@@ -131,7 +158,7 @@ export default async function Vitrine({
         </section>
         }
         <nav className={styles.shopUniverses} aria-label="Explorer les produits par univers">
-          {catalogueUniverses.map(universe=><Link className={styles.shopUniverse} key={universe.value} href={"/vitrine/produits?univers="+universe.value}>
+          {catalogueUniverses.map(universe=><Link className={styles.shopUniverse+" "+styles.livelyControl} key={universe.value} href={"/vitrine/produits?univers="+universe.value}>
             <span className={styles.shopUniverseIcon} aria-hidden="true"><BrandIcon kind={universe.kind}/></span>
             <span><strong>{universe.label}</strong><small>{universe.hint}</small></span>
             <ArrowRight className={styles.shopUniverseArrow} size={16} aria-hidden="true"/>
@@ -144,7 +171,7 @@ export default async function Vitrine({
           </div>
           <a href="#marques" className="inline-flex min-h-11 items-center gap-2 text-xs font-bold text-[var(--catalogue-ink)] sm:text-sm">Explorer les marques <ArrowRight size={15} aria-hidden="true"/></a>
         </section>}
-        {shelf.length>0&&<section id="produits" className={styles.sectionAnchor+" mb-12 sm:mb-16"} aria-labelledby="tr1-shelf-title">
+        {shelf.length>0&&<section id="produits" className={styles.sectionAnchor+" "+styles.livelyShelf+" mb-12 sm:mb-16"} aria-labelledby="tr1-shelf-title">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-2 sm:mb-5">
             <div><p className={styles.brandTag}>À découvrir en rayon</p><h2 id="tr1-shelf-title" className={styles.sectionTitle+" mt-1"}>La sélection TR1</h2></div>
             <Link href="/vitrine/produits" className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-[var(--catalogue-ink)] sm:text-sm">Tous les produits <ArrowRight size={15} aria-hidden="true"/></Link>
@@ -176,7 +203,7 @@ export default async function Vitrine({
               if(preview.length===2)break;
             }
             const profile=profiles[brand.slug]??{segment:"Sélection officinale",focus:"Marque présentée par TR1 PHARMA",tone:"from-[#dce4e3] to-[#f7f5ef]"};
-            return <Link key={brand.id} href={"/vitrine/brands/"+brand.slug} aria-label={"Voir la gamme "+brand.name} aria-describedby={preview.length?"apercu-"+brand.slug:undefined} className={"group "+styles.brandCard}>
+            return <Link key={brand.id} href={"/vitrine/brands/"+brand.slug} aria-label={"Voir la gamme "+brand.name} aria-describedby={preview.length?"apercu-"+brand.slug:undefined} className={"group "+styles.brandCard+" "+styles.livelyCard}>
               <div className={styles.brandPicture+" bg-gradient-to-br "+profile.tone}><BrandHero slug={brand.slug} name={brand.name}/></div>
               <div className={styles.brandCardCopy}>
                 <p className={styles.brandTag}>{profile.segment.split(" · ")[0]}</p>
