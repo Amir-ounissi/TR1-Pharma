@@ -52,7 +52,7 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
     {(slug==="vitalora"||slug==="bloomster")&&<p className="mt-4 max-w-xl rounded-lg border border-[#dce6dd] bg-[#edf4eb] px-3 py-2 text-sm leading-5 text-[#264b3a]"><strong>Estimez la marge brute de la gamme selon le palier d’implantation.</strong> Simulation disponible dans votre espace pro.</p>}
     <div className="mt-4 flex flex-wrap items-center gap-2.5">
       <a href="#assortiment" className={styles.category+" "+styles.brandAction}>Voir les {products.length} références <ArrowRight size={15} aria-hidden="true"/></a>
-      <ImplantationLink slug={slug} className={styles.category}/>
+      <ImplantationLink slug={slug} className={styles.primary}/>
     </div>
     {discoveryOnly.has(slug)&&<p className="mt-3 text-xs font-semibold text-[#43574f]">Présentation de gamme · disponibilité professionnelle sur demande</p>}
   </div>
@@ -76,6 +76,6 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
  </section>}
  <details className="mt-8 rounded-2xl border border-[#e0e4df] bg-white p-5"><summary className="cursor-pointer text-base font-semibold">À propos de la marque</summary><section className="mt-5 rounded-2xl bg-white"><h2 className="text-lg font-extrabold">Pourquoi référencer cette marque ?</h2><p className="mt-2 text-sm leading-6 text-[#64747c]">{profile.interest}</p>{families.length>0&&<div className="mt-4"><p className="text-xs font-bold text-[#536b79]">Familles de produits ({families.length})</p><div className="mt-2 flex flex-wrap gap-2">{families.map(f=><span key={f} className="rounded-lg bg-[#eef2ee] px-3 py-1.5 text-xs text-[#31576a]">{f}</span>)}</div></div>}<p className="mt-3 text-xs leading-5 text-[#64747c]">TR1 PHARMA vous accompagne dans le choix de l’assortiment et les conditions de référencement. La marque confirme les tarifs, la disponibilité, la facturation et la livraison.</p></section></details>
  <TikTokVisibility slug={slug} brandName={brand.name}/>
- <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#e9eee9] p-6"><div><h2 className="text-lg font-bold">Besoin d’un assortiment adapté à votre officine ?</h2><p className="mt-2 text-sm text-[#64747c]">Demandez une étude sans engagement, même sans sélection de produits.</p></div><ImplantationLink slug={slug} className="inline-flex min-h-11 items-center rounded-full bg-[#254638] px-5 py-3 text-sm font-bold text-white"/></section>
+ <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#e9eee9] p-6"><div><h2 className="text-lg font-bold">Besoin d’un assortiment adapté à votre officine ?</h2><p className="mt-2 text-sm text-[#64747c]">Demandez une étude sans engagement, même sans sélection de produits.</p></div><ImplantationLink slug={slug} className={styles.primary}/></section>
  </div></main>;
 }
