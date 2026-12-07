@@ -33,6 +33,24 @@ export const metadata:Metadata={
 type Brand={id:string;name:string;slug:string;description:string|null};
 type RawShopProduct=ShopProduct&{retail_ttc?:number|string|null};
 
+// Sélection éditoriale, pas un classement des ventes. La variable Vercel
+// permet de changer de marque sans modifier le composant de la vitrine.
+const spotlightEditorial:Record<string,{description:string;selection:string}>={
+  "beauty-of-joseon":{
+    description:"Découvrez une gamme de soins coréens qui associe des ingrédients traditionnels comme le riz et le ginseng à des routines simples à conseiller.",
+    selection:"K-beauty · Soins du visage",
+  },
+  "mel-uniq":{
+    description:"Une routine visage pensée pour les peaux riches en mélanine, du nettoyage aux soins ciblés pour l’éclat et l’uniformité du teint.",
+    selection:"Soins du visage · Éclat",
+  },
+  mayilor:{
+    description:"Des soins capillaires solides et rechargeables pour les cheveux texturés, du shampoing à la crème coiffante.",
+    selection:"Soins capillaires · Cheveux texturés",
+  },
+};
+
+
 function BrandIcon({kind}:{kind:"beauty"|"nutrition"|"wellness"}){
   if(kind==="beauty")return <Sparkles size={18} strokeWidth={1.8}/>;
   if(kind==="wellness")return <Leaf size={18} strokeWidth={1.8}/>;
@@ -68,6 +86,11 @@ export default async function Vitrine({
   const shelf=storefrontFeatured(products).filter(product=>product.image_url).slice(0,8);
   const brandNames=Object.fromEntries(brands.map(brand=>[brand.slug,brand.name]));
   const initialShareCode=typeof params.lien==="string"&&shareCodePattern.test(params.lien)?params.lien:"";
+  const spotlightSlug=process.env.TR1_CATALOGUE_FEATURED_BRAND?.trim()||"beauty-of-joseon";
+  const spotlightBrand=brands.find(b=>b.slug===spotlightSlug&&Object.hasOwn(spotlightEditorial,b.slug))
+    ?? brands.find(b=>b.slug==="beauty-of-joseon");
+  const spotlight=spotlightBrand?spotlightEditorial[spotlightBrand.slug]:null;
+  const spotlightHref=spotlightBrand?"/vitrine/brands/"+spotlightBrand.slug+(initialShareCode?"?lien="+encodeURIComponent(initialShareCode):""):null;
   const requestedReferences=typeof params.references==="string"?params.references.slice(0,800).split(",").slice(0,20):[];
   const validReferences=[...new Set(requestedReferences)].filter(id=>products.some(product=>product.id===id));
   const initialSlugs=[...new Set([...requestedSlugs,...products.filter(product=>validReferences.includes(product.id)).map(product=>product.brand_slug)])].filter(slug=>brands.some(b=>b.slug===slug));
@@ -77,6 +100,22 @@ export default async function Vitrine({
   return <main id="contenu" className={styles.page}>
     <div className={styles.shell}>
       {!params.univers&&<>
+        {spotlightBrand&&spotlight&&spotlightHref?<section className={styles.shopHero} aria-labelledby="tr1-catalogue-title">
+          <div className={styles.shopHeroCopy}>
+            <p className={styles.heroKicker}>La marque à découvrir</p>
+            <h1 id="tr1-catalogue-title" className={styles.shopHeroTitle}>{spotlightBrand.name}</h1>
+            <p className="mt-2 text-xs font-semibold tracking-wide text-[var(--catalogue-on-ink-accent)]">{spotlight.selection}</p>
+            <p className={styles.shopHeroDescription}>{spotlight.description}</p>
+            <div className={styles.shopHeroActions}>
+              <Link href={spotlightHref} className={styles.primary}>Découvrir la gamme <ArrowRight size={16} aria-hidden="true"/></Link>
+              <Link href="/vitrine/produits" className={styles.secondary}>Voir tous les produits</Link>
+            </div>
+            <p className="mt-2 text-xs leading-5 text-[var(--catalogue-on-ink)]">Catalogue consultable sans compte</p>
+          </div>
+          <div className="relative min-h-[155px] overflow-hidden bg-[var(--catalogue-media)] sm:min-h-[250px] md:min-h-full">
+            <BrandHero slug={spotlightBrand.slug} name={spotlightBrand.name} priority/>
+          </div>
+        </section>:
         <section className={styles.shopHero} aria-labelledby="tr1-catalogue-title">
           <div className={styles.shopHeroCopy}>
             <p className={styles.heroKicker}>TR1 PHARMA · Catalogue officinal</p>
@@ -89,11 +128,8 @@ export default async function Vitrine({
             <p className="mt-2 text-xs leading-5 text-[var(--catalogue-on-ink)]">Catalogue consultable sans compte</p>
             <a href="#accompagnement" className={styles.shopHeroService}><BadgeCheck size={16} aria-hidden="true"/> Du sell-in au sell-out, un partenaire qui reste.</a>
           </div>
-          <div className={styles.shopHeroVisual}>
-            <BrandHero slug="beauty-of-joseon" name="Beauty of Joseon" priority/>
-            <Link className={styles.imageLabel} href="/vitrine/brands/beauty-of-joseon">Beauty of Joseon <ArrowRight size={15} aria-hidden="true"/></Link>
-          </div>
         </section>
+        }
         <nav className={styles.shopUniverses} aria-label="Explorer les produits par univers">
           {catalogueUniverses.map(universe=><Link className={styles.shopUniverse} key={universe.value} href={"/vitrine/produits?univers="+universe.value}>
             <span className={styles.shopUniverseIcon} aria-hidden="true"><BrandIcon kind={universe.kind}/></span>
@@ -101,6 +137,13 @@ export default async function Vitrine({
             <ArrowRight className={styles.shopUniverseArrow} size={16} aria-hidden="true"/>
           </Link>)}
         </nav>
+        {spotlight&&<section aria-labelledby="tr1-catalogue-guide" className="mb-6 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-b border-[var(--catalogue-line)] pb-4 sm:mb-8">
+          <div className="max-w-3xl">
+            <h2 id="tr1-catalogue-guide" className="text-sm font-bold text-[var(--catalogue-ink)]">Les gammes qui ont leur place dans votre officine.</h2>
+            <p className="mt-1 text-xs leading-5 text-[var(--catalogue-muted)] sm:text-sm">Repérez les références qui répondent aux besoins de votre clientèle. Une fois la gamme en rayon, on reste à vos côtés pour former votre équipe et suivre les ventes.</p>
+          </div>
+          <a href="#marques" className="inline-flex min-h-11 items-center gap-2 text-xs font-bold text-[var(--catalogue-ink)] sm:text-sm">Explorer les marques <ArrowRight size={15} aria-hidden="true"/></a>
+        </section>}
         {shelf.length>0&&<section id="produits" className={styles.sectionAnchor+" mb-12 sm:mb-16"} aria-labelledby="tr1-shelf-title">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-2 sm:mb-5">
             <div><p className={styles.brandTag}>À découvrir en rayon</p><h2 id="tr1-shelf-title" className={styles.sectionTitle+" mt-1"}>La sélection TR1</h2></div>
