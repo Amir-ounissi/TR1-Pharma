@@ -63,7 +63,7 @@ export function BrandLogo({slug,name,compact=false}:{slug:string;name:string;com
     />;
     return compact?mark:<a href={href} title={`Consulter le catalogue ${name}`} aria-label={`Consulter le catalogue ${name}`} className="inline-flex shrink-0 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#31576a]">{mark}</a>;
   }
-  const wordmark=<span className={`flex ${box} shrink-0 items-center justify-center rounded-lg bg-white px-2 font-serif text-sm font-semibold tracking-wide text-[#234d3a]`}>{name}</span>;
+  const wordmark=<span className={`flex ${box} shrink-0 items-center justify-center rounded-lg bg-white px-2 font-serif text-sm font-semibold tracking-wide text-[var(--catalogue-ink)]`}>{name}</span>;
   return compact?wordmark:<a href={href} title={`Consulter le catalogue ${name}`} aria-label={`Consulter le catalogue ${name}`} className="inline-flex shrink-0 rounded-lg">{wordmark}</a>;
 }
 

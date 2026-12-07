@@ -35,31 +35,31 @@ const sourcePage=(page:number)=>pdf+"#page="+page;
 
 export default function VogProtectSupplierTerms(){
  return <main id="contenu" className={styles.page}><div className={styles.shell}>
-  <nav aria-label="Fil d’Ariane" className="mb-4 text-xs font-semibold text-[#52675a]"><Link href="/vitrine">Catalogue</Link> / Vog Protect</nav>
-  <section className="rounded-3xl bg-[#1b3a31] p-5 text-[#fffdf6] sm:p-9 lg:p-12" aria-labelledby="titre-vog">
+  <nav aria-label="Fil d’Ariane" className="mb-4 text-xs font-semibold text-[var(--catalogue-muted)]"><Link href="/vitrine">Catalogue</Link> / Vog Protect</nav>
+  <section className="rounded-3xl bg-[var(--catalogue-ink)] p-5 text-[var(--catalogue-on-ink)] sm:p-9 lg:p-12" aria-labelledby="titre-vog">
    <p className={styles.heroKicker}>Officine · Édition décembre 2026</p>
    <h1 id="titre-vog" className={styles.shopHeroTitle+" !text-balance"}>Vog Protect <em>/ VP Santé</em></h1>
-   <p className="mt-4 max-w-xl text-sm leading-6 text-[#edf1e8]">Consultez les prix d’achat professionnels HT, les paliers, les unités offertes et les conditions du catalogue fournisseur, sans compte.</p>
+   <p className="mt-4 max-w-xl text-sm leading-6 text-[var(--catalogue-on-ink)]">Consultez les prix d’achat professionnels HT, les paliers, les unités offertes et les conditions du catalogue fournisseur, sans compte.</p>
    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
     <a className={styles.primary} href={pdf}><FileText size={17} aria-hidden="true"/> Ouvrir le catalogue illustré</a>
     <a className={styles.secondary} href="#produits-vog">Voir les produits en photo <ArrowDown size={16} aria-hidden="true"/></a>
     <a className={styles.secondary} href="#conditions-vog">Voir les conditions <ArrowDown size={16} aria-hidden="true"/></a>
    </div>
-   <p className="mt-4 text-xs font-medium text-[#d3dfd1]">Catalogue fournisseur · 16 rayons · Prix d’achat HT · Consultation sans commande</p>
+   <p className="mt-4 text-xs font-medium text-[var(--catalogue-on-ink)]">Catalogue fournisseur · 16 rayons · Prix d’achat HT · Consultation sans commande</p>
   </section>
 
   <section id="conditions-vog" className={styles.sectionAnchor+" mt-8"} aria-labelledby="titre-conditions">
    <p className={styles.brandTag}>Transport et paliers</p>
    <h2 id="titre-conditions" className={styles.sectionTitle+" mt-1"}>Conditions commerciales</h2>
    <dl className="mt-4 grid gap-3 md:grid-cols-3">
-    <div className="rounded-2xl border border-[#dce3d6] bg-white p-4 sm:p-5"><dt className="text-sm font-bold text-[#264b3a]">Franco général</dt><dd className="mt-1 text-2xl font-bold text-[#183d30]">150 € HT</dd><dd className="mt-1 text-sm leading-6 text-[#43574f]">Hors commande exclusive.</dd></div>
-    <div className="rounded-2xl border border-[#dce3d6] bg-white p-4 sm:p-5"><dt className="text-sm font-bold text-[#264b3a]">Franco sérum physiologique</dt><dd className="mt-1 text-2xl font-bold text-[#183d30]">199 € HT</dd><dd className="mt-1 text-sm leading-6 text-[#43574f]">Pour les flacons de 500 ml et 1 L.</dd></div>
-    <div className="rounded-2xl border border-[#dce3d6] bg-white p-4 sm:p-5"><dt className="text-sm font-bold text-[#264b3a]">Livraison annoncée</dt><dd className="mt-1 text-2xl font-bold text-[#183d30]">24 h</dd><dd className="mt-1 text-sm leading-6 text-[#43574f]">Au départ de Paris. Délai à confirmer avec le fournisseur.</dd></div>
+    <div className="rounded-2xl border border-[var(--catalogue-line)] bg-white p-4 sm:p-5"><dt className="text-sm font-bold text-[var(--catalogue-ink)]">Franco général</dt><dd className="mt-1 text-2xl font-bold text-[var(--catalogue-ink)]">150 € HT</dd><dd className="mt-1 text-sm leading-6 text-[var(--catalogue-muted)]">Hors commande exclusive.</dd></div>
+    <div className="rounded-2xl border border-[var(--catalogue-line)] bg-white p-4 sm:p-5"><dt className="text-sm font-bold text-[var(--catalogue-ink)]">Franco sérum physiologique</dt><dd className="mt-1 text-2xl font-bold text-[var(--catalogue-ink)]">199 € HT</dd><dd className="mt-1 text-sm leading-6 text-[var(--catalogue-muted)]">Pour les flacons de 500 ml et 1 L.</dd></div>
+    <div className="rounded-2xl border border-[var(--catalogue-line)] bg-white p-4 sm:p-5"><dt className="text-sm font-bold text-[var(--catalogue-ink)]">Livraison annoncée</dt><dd className="mt-1 text-2xl font-bold text-[var(--catalogue-ink)]">24 h</dd><dd className="mt-1 text-sm leading-6 text-[var(--catalogue-muted)]">Au départ de Paris. Délai à confirmer avec le fournisseur.</dd></div>
    </dl>
-   <p className="mt-3 text-xs leading-5 text-[#52675a]">Source : <a className="font-semibold underline underline-offset-2" href={sourcePage(3)}>catalogue fournisseur, p. 3</a>. Le franco est un seuil de livraison offerte, pas un minimum de commande.</p>
-   <details className="mt-4 rounded-xl border border-[#dce3d6] bg-[#edf1e8] px-4 py-2">
-    <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold text-[#264b3a]">Exceptions sur certaines précommandes d’été</summary>
-    <ul className="mb-3 space-y-2 text-sm leading-6 text-[#43574f]">
+   <p className="mt-3 text-xs leading-5 text-[var(--catalogue-muted)]">Source : <a className="font-semibold underline underline-offset-2" href={sourcePage(3)}>catalogue fournisseur, p. 3</a>. Le franco est un seuil de livraison offerte, pas un minimum de commande.</p>
+   <details className="mt-4 rounded-xl border border-[var(--catalogue-line)] bg-[var(--catalogue-surface)] px-4 py-2">
+    <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold text-[var(--catalogue-ink)]">Exceptions sur certaines précommandes d’été</summary>
+    <ul className="mb-3 space-y-2 text-sm leading-6 text-[var(--catalogue-muted)]">
      <li>Brumisateurs : franco de 175 € HT pour l’offre <a className="underline" href={sourcePage(112)}>p. 112</a>.</li>
      <li>Ventilateurs et gourde brumisateur : franco de 150 € HT pour l’offre <a className="underline" href={sourcePage(113)}>p. 113</a>.</li>
      <li>Ces deux offres excluent le sérum physiologique, les sacs et les cotons. Elles sont proposées en précommande, dans la limite des stocks disponibles.</li>
@@ -70,24 +70,24 @@ export default function VogProtectSupplierTerms(){
   <section id="produits-vog" className={styles.sectionAnchor+" mt-9"} aria-labelledby="titre-paliers">
    <p className={styles.brandTag}>Exemples tirés du catalogue</p>
    <h2 id="titre-paliers" className={styles.sectionTitle+" mt-1"}>Prix d’achat et unités offertes</h2>
-   <p className="mt-2 text-sm leading-6 text-[#43574f]">Les paliers ci-dessous indiquent la quantité payante et le prix d’achat unitaire HT. Le barème complet détaille les autres références et conditionnements.</p>
+   <p className="mt-2 text-sm leading-6 text-[var(--catalogue-muted)]">Les paliers ci-dessous indiquent la quantité payante et le prix d’achat unitaire HT. Le barème complet détaille les autres références et conditionnements.</p>
    <div className="mt-5 grid gap-4 md:grid-cols-2">
-    {examples.map(item=><article key={item.ean} className="min-w-0 rounded-2xl border border-[#dce3d6] bg-[#fffefa] p-4 sm:p-5">
+    {examples.map(item=><article key={item.ean} className="min-w-0 rounded-2xl border border-[var(--catalogue-line)] bg-[var(--catalogue-white)] p-4 sm:p-5">
      <div className="grid grid-cols-[5.5rem_1fr] items-center gap-3 sm:grid-cols-[7rem_1fr] sm:gap-4">
-      <div className="grid aspect-square place-items-center rounded-xl border border-[#e7e9e1] bg-white p-2">
+      <div className="grid aspect-square place-items-center rounded-xl border border-[var(--catalogue-line)] bg-white p-2">
        <Image unoptimized src={images+"/"+item.ean+".webp"} alt={item.title} width={330} height={330} className="h-full w-full object-contain"/>
       </div>
       <div className="min-w-0">
-       <h3 className="text-base font-bold text-[#1b3a31] sm:text-lg">{item.title}</h3>
-       <p className="mt-1 text-xs leading-5 text-[#52675a]">EAN {item.ean} · Colis de {item.pack} unités</p>
+       <h3 className="text-base font-bold text-[var(--catalogue-ink)] sm:text-lg">{item.title}</h3>
+       <p className="mt-1 text-xs leading-5 text-[var(--catalogue-muted)]">EAN {item.ean} · Colis de {item.pack} unités</p>
       </div>
      </div>
      <table className="mt-3 w-full table-fixed border-collapse text-sm">
       <caption className="sr-only">Paliers de prix d’achat de {item.title}</caption>
-      <thead><tr className="border-b border-[#dce3d6] text-[#52675a]"><th scope="col" className="py-2 text-left">Unités payantes</th><th scope="col" className="py-2 text-right">Prix unitaire HT</th></tr></thead>
-      <tbody>{item.tiers.map(([qty,cents])=><tr key={qty} className="border-b border-[#e7e9e1]"><th scope="row" className="py-2 text-left font-medium">{units.format(qty)}</th><td className="py-2 text-right font-bold text-[#183d30]">{currency.format(cents/100)}</td></tr>)}</tbody>
+      <thead><tr className="border-b border-[var(--catalogue-line)] text-[var(--catalogue-muted)]"><th scope="col" className="py-2 text-left">Unités payantes</th><th scope="col" className="py-2 text-right">Prix unitaire HT</th></tr></thead>
+      <tbody>{item.tiers.map(([qty,cents])=><tr key={qty} className="border-b border-[var(--catalogue-line)]"><th scope="row" className="py-2 text-left font-medium">{units.format(qty)}</th><td className="py-2 text-right font-bold text-[var(--catalogue-ink)]">{currency.format(cents/100)}</td></tr>)}</tbody>
      </table>
-     {item.bonus&&<p className="mt-3 rounded-lg bg-[#edf1e8] px-3 py-2 text-sm font-semibold text-[#254638]">{item.bonus}</p>}
+     {item.bonus&&<p className="mt-3 rounded-lg bg-[var(--catalogue-surface)] px-3 py-2 text-sm font-semibold text-[var(--catalogue-ink)]">{item.bonus}</p>}
      <a className="mt-2 inline-flex min-h-11 items-center gap-1 text-xs font-semibold underline underline-offset-2" href={sourcePage(item.page)}>Voir la page {item.page} du barème <ArrowRight size={13} aria-hidden="true"/></a>
     </article>)}
    </div>
@@ -98,23 +98,23 @@ export default function VogProtectSupplierTerms(){
     <div><p className={styles.brandTag}>Document fournisseur</p><h2 id="titre-rayons" className={styles.sectionTitle+" mt-1"}>Barème complet par rayon</h2></div>
     <a className={styles.category} href={pdf}><FileText size={15} aria-hidden="true"/> PDF illustré · 121 pages · 12 Mo</a>
    </div>
-   <p className="mt-2 max-w-2xl text-sm leading-6 text-[#43574f]">Chaque aperçu ouvre le rayon correspondant dans le catalogue illustré de décembre 2026. Les barèmes, références et photographies sont ceux du fournisseur.</p>
+   <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--catalogue-muted)]">Chaque aperçu ouvre le rayon correspondant dans le catalogue illustré de décembre 2026. Les barèmes, références et photographies sont ceux du fournisseur.</p>
    <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
     {sections.map(([title,page])=><li key={page} className="min-w-0">
-     <a href={sourcePage(page)} className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#dce3d6] bg-white text-sm font-semibold text-[#254638] hover:border-[#52675a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#254638]">
-      <div className="flex h-32 items-start justify-center overflow-hidden bg-[#edf1e8] px-3 pt-2 sm:h-40">
+     <a href={sourcePage(page)} className="group flex h-full flex-col overflow-hidden rounded-xl border border-[var(--catalogue-line)] bg-white text-sm font-semibold text-[var(--catalogue-ink)] hover:border-[#52675a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#254638]">
+      <div className="flex h-32 items-start justify-center overflow-hidden bg-[var(--catalogue-surface)] px-3 pt-2 sm:h-40">
        <Image unoptimized src={images+"/rayon-"+page+".webp"} width={298} height={422} className="h-auto w-full max-w-[10rem] rounded-sm shadow-sm" alt=""/>
       </div>
-      <div className="flex flex-1 items-start justify-between gap-2 border-t border-[#dce3d6] px-3 py-3"><span>{title}</span><span className="shrink-0 text-xs text-[#52675a]">p. {page}</span></div>
+      <div className="flex flex-1 items-start justify-between gap-2 border-t border-[var(--catalogue-line)] px-3 py-3"><span>{title}</span><span className="shrink-0 text-xs text-[var(--catalogue-muted)]">p. {page}</span></div>
      </a>
     </li>)}
    </ul>
    <a className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-2" href={textPdf}><FileText size={15} aria-hidden="true"/> Ouvrir la version texte légère</a>
   </section>
 
-  <footer className="mt-8 border-t border-[#dce3d6] pt-4">
-   <p className="max-w-3xl text-sm leading-6 text-[#43574f]">Ces montants sont des prix de barème fournisseur HT destinés aux officines, pas des prix publics conseillés ni des conditions négociées propres à TR1. Vérifiez prix, quantités, disponibilité et frais applicables avec le fournisseur avant toute commande. Aucune commande ne peut être passée depuis cette page.</p>
-   <Link href="/vitrine" className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#264b3a]"><ArrowLeft size={16} aria-hidden="true"/> Retour au catalogue TR1</Link>
+  <footer className="mt-8 border-t border-[var(--catalogue-line)] pt-4">
+   <p className="max-w-3xl text-sm leading-6 text-[var(--catalogue-muted)]">Ces montants sont des prix de barème fournisseur HT destinés aux officines, pas des prix publics conseillés ni des conditions négociées propres à TR1. Vérifiez prix, quantités, disponibilité et frais applicables avec le fournisseur avant toute commande. Aucune commande ne peut être passée depuis cette page.</p>
+   <Link href="/vitrine" className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--catalogue-ink)]"><ArrowLeft size={16} aria-hidden="true"/> Retour au catalogue TR1</Link>
   </footer>
  </div></main>;
 }

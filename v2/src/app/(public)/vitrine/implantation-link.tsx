@@ -1,4 +1,5 @@
 import Link from "next/link";
+import styles from "./catalogue-design.module.css";
 
 export const implantationLabel="Demander les conditions d’implantation";
 
@@ -10,5 +11,5 @@ export function implantationHref(slug?:string,productId?:string){
 }
 
 export function ImplantationLink({slug,productId,className}:{slug?:string;productId?:string;className?:string}){
- return <Link href={implantationHref(slug,productId)} className={className??"flex min-h-11 w-full items-center justify-center rounded-xl bg-[#254638] px-2 py-2 text-center text-xs font-bold leading-tight text-white hover:bg-[#345847]"}>{implantationLabel}</Link>;
+ return <Link href={implantationHref(slug,productId)} className={className??styles.primary}>{implantationLabel}</Link>;
 }

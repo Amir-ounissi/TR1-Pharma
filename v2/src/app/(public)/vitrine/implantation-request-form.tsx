@@ -58,7 +58,7 @@ export function ImplantationRequestForm({children,className}:{children:ReactNode
  }
 
  return <form ref={form} onSubmit={submit} action={submitBrandInterest} noValidate className={className}>
-   <p role="status" className={pending?"mb-4 text-sm font-medium text-[#31576a]":"sr-only"}>{pending?"Envoi de la demande…":""}</p>
+   <p role="status" className={pending?"mb-4 text-sm font-medium text-[var(--catalogue-link)]":"sr-only"}>{pending?"Envoi de la demande…":""}</p>
    {state.message&&<div ref={summary} tabIndex={-1} role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
      <p className="font-semibold">{state.message}</p>
      {fields.length>0&&<ul className="mt-2 list-disc space-y-1 ps-4">{fields.map(([name,message])=><li id={errorId+"-"+name} key={name}>
