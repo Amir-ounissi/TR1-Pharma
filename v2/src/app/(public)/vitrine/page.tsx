@@ -102,22 +102,22 @@ export default async function Vitrine({
         {shelf.length>0&&<section id="produits" className={styles.sectionAnchor+" mb-12 sm:mb-16"} aria-labelledby="tr1-shelf-title">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-2 sm:mb-5">
             <div><p className={styles.brandTag}>À découvrir en rayon</p><h2 id="tr1-shelf-title" className={styles.sectionTitle+" mt-1"}>La sélection TR1</h2></div>
-            <Link href="/vitrine/produits" className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-[#264b3a] sm:text-sm">Tous les produits <ArrowRight size={15} aria-hidden="true"/></Link>
+            <Link href="/vitrine/produits" className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-[var(--catalogue-ink)] sm:text-sm">Tous les produits <ArrowRight size={15} aria-hidden="true"/></Link>
           </div>
           <ShopProductGrid products={shelf} brandNames={brandNames}/>
         </section>}
       </>}
-      <aside className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dce3d6] bg-[#edf1e8] px-4 py-3 sm:px-5" aria-label="Catalogue fournisseur Vog Protect">
-        <div><p className={styles.brandTag}>Fournitures pour l’officine</p><p className="mt-1 font-bold text-[#1b3a31]">Vog Protect / VP Santé</p></div>
+      <aside className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--catalogue-line)] bg-[var(--catalogue-surface)] px-4 py-3 sm:px-5" aria-label="Catalogue fournisseur Vog Protect">
+        <div><p className={styles.brandTag}>Fournitures pour l’officine</p><p className="mt-1 font-bold text-[var(--catalogue-ink)]">Vog Protect / VP Santé</p></div>
         <Link href="/vitrine/vog-protect" className={styles.category}>Voir les conditions et tarifs HT <ArrowRight size={15} aria-hidden="true"/></Link>
       </aside>
       <section id="marques" className={styles.sectionAnchor+" pt-5 sm:pt-8"} aria-labelledby="tr1-marques-title">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#7b523c]">Catalogue multimarque</p>
+            <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--catalogue-accent-text)]">Catalogue multimarque</p>
             {params.univers?<h1 id="tr1-marques-title" className={styles.sectionTitle}>{universeLinks.find(u=>u.value===params.univers)?.label??"Les marques"}</h1>:<h2 id="tr1-marques-title" className={styles.sectionTitle}>Les marques</h2>}
           </div>
-          <span className="text-xs font-semibold text-[#52675a]">{filteredBrands.length} {filteredBrands.length===1?"marque":"marques"}</span>
+          <span className="text-xs font-semibold text-[var(--catalogue-muted)]">{filteredBrands.length} {filteredBrands.length===1?"marque":"marques"}</span>
         </div>
         <nav className={styles.categories+" mb-5 mt-4"} aria-label="Filtrer les marques">
           {universeLinks.map(({value,label,kind})=><Link key={value} aria-current={(params.univers||"")===value?"true":undefined} href={"/vitrine"+(value?"?univers="+value:"")+"#marques"} className={styles.category}>{kind&&<BrandIcon kind={kind}/>}{label}</Link>)}
@@ -141,12 +141,12 @@ export default async function Vitrine({
                 <p className={styles.brandTag}>{profile.segment.split(" · ")[0]}</p>
                 <h3 className={styles.brandName}>{brand.name}</h3>
                 <p className={styles.brandDescription}>{profile.focus}</p>
-                {preview.length>0&&<div id={"apercu-"+brand.slug} className="mt-3 mb-2 border-t border-[#e9e9df] pt-2">
-                  <p className="mb-1.5 text-[10px] font-semibold text-[#52675a]">Dans cette gamme</p>
+                {preview.length>0&&<div id={"apercu-"+brand.slug} className="mt-3 mb-2 border-t border-[var(--catalogue-line)] pt-2">
+                  <p className="mb-1.5 text-[10px] font-semibold text-[var(--catalogue-muted)]">Dans cette gamme</p>
                   <ul className="grid gap-1">
                     {preview.map(product=><li key={product.id} className="flex min-w-0 items-center gap-1.5">
-                      <span aria-hidden="true" className="block h-8 w-8 shrink-0 overflow-hidden rounded-md bg-[#f5f3ee]"><ProductImage src={product.image_url} name={product.name} compact className="h-full w-full object-contain p-0.5"/></span>
-                      <span className="line-clamp-2 min-w-0 break-words text-[11px] leading-tight text-[#3d574a]">{storefrontName(product.name,product.ean,product.format)}</span>
+                      <span aria-hidden="true" className="block h-8 w-8 shrink-0 overflow-hidden rounded-md bg-[var(--catalogue-media)]"><ProductImage src={product.image_url} name={product.name} compact className="h-full w-full object-contain p-0.5"/></span>
+                      <span className="line-clamp-2 min-w-0 break-words text-[11px] leading-tight text-[var(--catalogue-muted)]">{storefrontName(product.name,product.ean,product.format)}</span>
                     </li>)}
                   </ul>
                 </div>}
@@ -157,38 +157,38 @@ export default async function Vitrine({
         </div>
         {!filteredBrands.length&&<p className="rounded-xl border bg-white p-5 text-sm">Aucune marque dans cet univers. Choisissez un autre filtre.</p>}
       </section>
-      <section id="accompagnement" className={styles.sectionAnchor+" mt-10 mb-8 grid items-center gap-4 rounded-2xl border border-[#dce3d6] bg-[#edf1e8] p-5 sm:grid-cols-[1fr_auto] sm:p-8"} aria-labelledby="tr1-service">
+      <section id="accompagnement" className={styles.sectionAnchor+" mt-10 mb-8 grid items-center gap-4 rounded-2xl border border-[var(--catalogue-line)] bg-[var(--catalogue-surface)] p-5 sm:grid-cols-[1fr_auto] sm:p-8"} aria-labelledby="tr1-service">
         <div>
           <p className={styles.brandTag}>Accompagnement officinal</p>
-          <h2 id="tr1-service" className="mt-2 font-serif text-2xl text-[#1b3a31] sm:text-3xl">Du sell-in au sell-out, un partenaire qui reste.</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#43574f]">TR1 vous aide à choisir vos gammes et à les développer après l’implantation : formation d’équipe, mise en rayon et suivi des ventes.</p>
+          <h2 id="tr1-service" className={styles.panelTitle+" mt-2 text-2xl text-[var(--catalogue-ink)] sm:text-3xl"}>Du sell-in au sell-out, un partenaire qui reste.</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--catalogue-muted)]">TR1 vous aide à choisir vos gammes et à les développer après l’implantation : formation d’équipe, mise en rayon et suivi des ventes.</p>
         </div>
-        <a href="#contact" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#264b3a]">{implantationLabel} <ArrowRight size={16} aria-hidden="true"/></a>
+        <a href="#contact" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--catalogue-ink)]">{implantationLabel} <ArrowRight size={16} aria-hidden="true"/></a>
       </section>
 
-      <section aria-labelledby="partner-vitrine" className="mb-8 grid items-center gap-5 rounded-[26px] bg-[#284639] p-6 text-white sm:grid-cols-[1fr_auto] sm:p-9">
+      <section aria-labelledby="partner-vitrine" className="mb-8 grid items-center gap-5 rounded-[26px] bg-[var(--catalogue-ink)] p-6 text-white sm:grid-cols-[1fr_auto] sm:p-9">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#e7c9a4]">TR1 Partner · Programme pilote</p>
-          <h2 id="partner-vitrine" className="mt-2 font-serif text-3xl">L’implantation n’est que le début.</h2>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-[#edf1ea]">Un point sur les premières ventes, une formation chaque trimestre et des avantages réservés aux gammes réellement travaillées, selon le plan convenu.</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--catalogue-on-ink-accent)]">TR1 Partner · Programme pilote</p>
+          <h2 id="partner-vitrine" className={styles.panelTitle+" mt-2 text-3xl"}>L’implantation n’est que le début.</h2>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--catalogue-on-ink)]">Un point sur les premières ventes, une formation chaque trimestre et des avantages réservés aux gammes réellement travaillées, selon le plan convenu.</p>
         </div>
-        <Link href="/partenaires" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#f3e7d7] px-5 py-3 text-sm font-bold text-[#284639]">Découvrir TR1 Partner <ArrowRight size={17} aria-hidden="true" /></Link>
+        <Link href="/partenaires" className={styles.primary+" min-h-12 justify-self-start"}>Découvrir TR1 Partner <ArrowRight size={17} aria-hidden="true" /></Link>
       </section>
 
-      <section id="contact" aria-labelledby="tr1-implantation" className={styles.sectionAnchor+" overflow-hidden rounded-[24px] border border-[#dce3db] bg-white shadow-sm"}>
+      <section id="contact" aria-labelledby="tr1-implantation" className={styles.sectionAnchor+" overflow-hidden rounded-[24px] border border-[var(--catalogue-line)] bg-white shadow-sm"}>
         {params.envoye==="1"?<>
           <PublicShareSource initialCode={initialShareCode} completed/>
           <div className="max-w-2xl px-5 py-7 sm:px-9 sm:py-10" role="status">
-            <BadgeCheck size={30} className="mb-3 text-[#315d47]" aria-hidden="true"/>
-            <h2 id="tr1-implantation" className="text-2xl font-bold text-[#1b3a31] sm:text-3xl">Demande d’implantation reçue</h2>
-            <p className="mt-3 text-sm leading-6 text-[#43574f]">TR1 va étudier votre demande et vous envoyer par e-mail un lien vers votre catalogue professionnel. Vous pourrez consulter vos conditions d’achat, retrouver les références demandées et choisir vos quantités.</p>
-            <p className="mt-2 text-sm font-semibold text-[#43574f]">Aucune commande n’a été passée.</p>
-            <Link href="/vitrine/produits" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#264b3a]">Continuer à explorer <ArrowRight size={16} aria-hidden="true"/></Link>
+            <BadgeCheck size={30} className="mb-3 text-[var(--catalogue-success)]" aria-hidden="true"/>
+            <h2 id="tr1-implantation" className="text-2xl font-bold text-[var(--catalogue-ink)] sm:text-3xl">Demande d’implantation reçue</h2>
+            <p className="mt-3 text-sm leading-6 text-[var(--catalogue-muted)]">TR1 va étudier votre demande et vous envoyer par e-mail un lien vers votre catalogue professionnel. Vous pourrez consulter vos conditions d’achat, retrouver les références demandées et choisir vos quantités.</p>
+            <p className="mt-2 text-sm font-semibold text-[var(--catalogue-muted)]">Aucune commande n’a été passée.</p>
+            <Link href="/vitrine/produits" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--catalogue-ink)]">Continuer à explorer <ArrowRight size={16} aria-hidden="true"/></Link>
           </div>
         </>:<>
           <div className="bg-[var(--tr1-navy)] px-4 py-4 text-white sm:px-8 sm:py-6">
             <h2 id="tr1-implantation" className="text-xl font-bold tracking-tight sm:text-3xl">Vos conditions d’implantation</h2>
-            <p className="mt-1 text-sm leading-5 text-[#edf1e8]">Recevez votre lien pro par e-mail, sans engagement.</p>
+            <p className="mt-1 text-sm leading-5 text-[var(--catalogue-on-ink)]">Recevez votre lien pro par e-mail, sans engagement.</p>
           </div>
 
           <ImplantationRequestForm className="px-4 py-4 sm:px-8 sm:py-6">
@@ -197,25 +197,25 @@ export default async function Vitrine({
 
             <BrandMultiSelect key={initialSlugs.join(",")+":"+validReferences.join(",")} brands={brands} initialSlugs={initialSlugs} products={referenceOptions} initialProductIds={validReferences}>
               <fieldset className="mt-3">
-                <legend className="mb-2 text-sm font-bold text-[#264b3a]">Vos coordonnées professionnelles</legend>
+                <legend className="mb-2 text-sm font-bold text-[var(--catalogue-ink)]">Vos coordonnées professionnelles</legend>
                 <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                   {[
                     ["pharmacy_name","Nom de la pharmacie","organization","Ex. : Pharmacie du Centre"],
                     ["city","Ville","address-level2","Ex. : Aix-en-Provence"],
                     ["contact_name","Votre nom","name","Prénom et nom"],
                     ["email","E-mail professionnel","email","nom@pharmacie.fr"],
-                  ].map(([name,label,auto,placeholder])=><label key={name} className={"grid min-w-0 gap-1 text-xs font-bold text-[#43574f] "+(name==="pharmacy_name"||name==="email"?"col-span-2 sm:col-span-1":"")}>
+                  ].map(([name,label,auto,placeholder])=><label key={name} className={"grid min-w-0 gap-1 text-xs font-bold text-[var(--catalogue-muted)] "+(name==="pharmacy_name"||name==="email"?"col-span-2 sm:col-span-1":"")}>
                     {label}
-                    <input id={"implantation-"+name} name={name} type={name==="email"?"email":"text"} autoComplete={auto} minLength={2} maxLength={name==="email"?254:name==="contact_name"||name==="city"?120:180} required placeholder={placeholder} className="min-h-11 w-full min-w-0 rounded-lg border border-[#cbd6ca] bg-[#fdfdfb] px-3 text-base font-medium text-[#142941] placeholder:text-[#687b72] sm:text-sm"/>
+                    <input id={"implantation-"+name} name={name} type={name==="email"?"email":"text"} autoComplete={auto} minLength={2} maxLength={name==="email"?254:name==="contact_name"||name==="city"?120:180} required placeholder={placeholder} className="min-h-11 w-full min-w-0 rounded-lg border border-[var(--catalogue-control)] bg-[var(--catalogue-white)] px-3 text-base font-medium text-[var(--catalogue-ink)] placeholder:text-[var(--catalogue-muted)] sm:text-sm"/>
                   </label>)}
                 </div>
               </fieldset>
             </BrandMultiSelect>
-            <details key={objective?.id??"libre"} open={objective?true:undefined} className="mt-2 rounded-lg border border-[#dce3db] px-3">
-              <summary className="min-h-10 cursor-pointer py-2.5 text-sm font-semibold text-[#264b3a]">Préciser votre projet (facultatif)</summary>
-              <label className="mb-3 grid gap-1 text-xs font-bold text-[#43574f]">
+            <details key={objective?.id??"libre"} open={objective?true:undefined} className="mt-2 rounded-lg border border-[var(--catalogue-line)] px-3">
+              <summary className="min-h-10 cursor-pointer py-2.5 text-sm font-semibold text-[var(--catalogue-ink)]">Préciser votre projet (facultatif)</summary>
+              <label className="mb-3 grid gap-1 text-xs font-bold text-[var(--catalogue-muted)]">
                 Votre projet
-                <textarea name="note" defaultValue={objective?.note} rows={3} maxLength={40000} placeholder="Ex. : première implantation, extension du rayon…" className="rounded-lg border border-[#cbd6ca] bg-[#fdfdfb] px-3 py-2 text-base font-medium text-[#142941] sm:text-sm"/>
+                <textarea name="note" defaultValue={objective?.note} rows={3} maxLength={40000} placeholder="Ex. : première implantation, extension du rayon…" className="rounded-lg border border-[var(--catalogue-control)] bg-[var(--catalogue-white)] px-3 py-2 text-base font-medium text-[var(--catalogue-ink)] sm:text-sm"/>
               </label>
             </details>
             <div aria-hidden="true" className="absolute -left-[10000px]"><input name="website" tabIndex={-1} autoComplete="off"/></div>
@@ -223,18 +223,18 @@ export default async function Vitrine({
               <button type="submit" className={styles.primary+" min-h-12 w-full px-5 py-2.5 disabled:opacity-60 sm:w-auto"}>
                 {implantationLabel} <ArrowRight size={16} aria-hidden="true"/>
               </button>
-              <p className="mt-2 text-[11px] leading-5 text-[#52675a]">Aucun engagement de commande. Si vous avez utilisé un lien de présentation, la demande peut y être rattachée. <Link href="/politique-de-confidentialite" className="font-semibold underline underline-offset-2">Confidentialité</Link>.</p>
+              <p className="mt-2 text-[11px] leading-5 text-[var(--catalogue-muted)]">Aucun engagement de commande. Si vous avez utilisé un lien de présentation, la demande peut y être rattachée. <Link href="/politique-de-confidentialite" className="font-semibold underline underline-offset-2">Confidentialité</Link>.</p>
             </div>
           </ImplantationRequestForm>
         </>}
       </section>
 
-      <section className="mt-8 flex flex-col gap-4 border-t border-[#e4e3dc] pt-7 sm:flex-row sm:items-start sm:justify-between">
+      <section className="mt-8 flex flex-col gap-4 border-t border-[var(--catalogue-line)] pt-7 sm:flex-row sm:items-start sm:justify-between">
         <div className="max-w-2xl">
-          <p className="text-xs font-extrabold text-[#142941]">Le rôle de TR1 PHARMA</p>
-          <p className="mt-2 text-xs leading-6 text-[#77848a]">TR1 PHARMA est votre interlocuteur commercial et votre partenaire terrain. La marque concernée confirme les conditions définitives, la disponibilité, la facturation et la livraison des produits. Une demande de présentation ou d’étude d’implantation n’est pas une commande.</p>
+          <p className="text-xs font-extrabold text-[var(--catalogue-ink)]">Le rôle de TR1 PHARMA</p>
+          <p className="mt-2 text-xs leading-6 text-[var(--catalogue-muted)]">TR1 PHARMA est votre interlocuteur commercial et votre partenaire terrain. La marque concernée confirme les conditions définitives, la disponibilité, la facturation et la livraison des produits. Une demande de présentation ou d’étude d’implantation n’est pas une commande.</p>
         </div>
-        <span className="shrink-0 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#a66a43]">TR1 PHARMA · Officine & terrain</span>
+        <span className="shrink-0 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[var(--catalogue-accent-text)]">TR1 PHARMA · Officine & terrain</span>
       </section>
     </div>
   </main>;
