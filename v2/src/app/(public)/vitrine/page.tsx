@@ -81,11 +81,12 @@ export default async function Vitrine({
           <div className={styles.shopHeroCopy}>
             <p className={styles.heroKicker}>TR1 PHARMA · Catalogue officinal</p>
             <h1 id="tr1-catalogue-title" className={styles.shopHeroTitle}>Les gammes qui ont leur place <em>dans votre officine.</em></h1>
-            <p className={styles.shopHeroDescription}>Explorez les gammes sans compte. On vous aide à choisir celles qui vous conviennent, à les mettre en rayon et à les faire tourner.</p>
+            <p className={styles.shopHeroDescription}>Repérez les références qui répondent aux besoins de votre clientèle. Une fois la gamme en rayon, on reste à vos côtés pour former votre équipe et suivre les ventes.</p>
             <div className={styles.shopHeroActions}>
               <Link href="/vitrine/produits" className={styles.primary}>Voir tous les produits <ArrowRight size={16} aria-hidden="true"/></Link>
               <a href="#marques" className={styles.secondary}>Explorer les marques</a>
             </div>
+            <p className="mt-2 text-xs leading-5 text-[var(--catalogue-on-ink)]">Catalogue consultable sans compte</p>
             <a href="#accompagnement" className={styles.shopHeroService}><BadgeCheck size={16} aria-hidden="true"/> Du sell-in au sell-out, un partenaire qui reste.</a>
           </div>
           <div className={styles.shopHeroVisual}>
