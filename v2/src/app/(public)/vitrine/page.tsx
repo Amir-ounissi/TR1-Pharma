@@ -16,6 +16,7 @@ import {PublicShareSource} from "./public-share-source";
 import {publicCatalogueUrl,shareCodePattern} from "@/lib/public-catalogue-links";
 import {BrandHero} from "./brand-visuals";
 import {ProductImage} from "./product-image";
+import {VogBrandCard} from "./vog-protect/vog-brand-card";
 import type {ShopProduct} from "./shop-header";
 import {sanitizePublicProduct} from "@/lib/public-catalogue";
 import {catalogueUniverses,catalogueUniverseFor,profiles} from "./catalogue-universes";
@@ -107,10 +108,6 @@ export default async function Vitrine({
           <ShopProductGrid products={shelf} brandNames={brandNames}/>
         </section>}
       </>}
-      <aside className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--catalogue-line)] bg-[var(--catalogue-surface)] px-4 py-3 sm:px-5" aria-label="Catalogue fournisseur Vog Protect">
-        <div><p className={styles.brandTag}>Fournitures pour l’officine</p><p className="mt-1 font-bold text-[var(--catalogue-ink)]">Vog Protect / VP Santé</p></div>
-        <Link href="/vitrine/vog-protect" className={styles.category}>Voir les conditions et tarifs HT <ArrowRight size={15} aria-hidden="true"/></Link>
-      </aside>
       <section id="marques" className={styles.sectionAnchor+" pt-5 sm:pt-8"} aria-labelledby="tr1-marques-title">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -154,6 +151,7 @@ export default async function Vitrine({
               </div>
             </Link>;
           })}
+          {!params.univers&&<VogBrandCard/>}
         </div>
         {!filteredBrands.length&&<p className="rounded-xl border bg-white p-5 text-sm">Aucune marque dans cet univers. Choisissez un autre filtre.</p>}
       </section>
