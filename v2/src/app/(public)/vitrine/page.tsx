@@ -186,7 +186,7 @@ export default async function Vitrine({
             <Link href="/vitrine/produits" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#264b3a]">Continuer à explorer <ArrowRight size={16} aria-hidden="true"/></Link>
           </div>
         </>:<>
-          <div className="bg-[#1b3a31] px-4 py-4 text-white sm:px-8 sm:py-6">
+          <div className="bg-[var(--tr1-navy)] px-4 py-4 text-white sm:px-8 sm:py-6">
             <h2 id="tr1-implantation" className="text-xl font-bold tracking-tight sm:text-3xl">Vos conditions d’implantation</h2>
             <p className="mt-1 text-sm leading-5 text-[#edf1e8]">Recevez votre lien pro par e-mail, sans engagement.</p>
           </div>
@@ -220,7 +220,7 @@ export default async function Vitrine({
             </details>
             <div aria-hidden="true" className="absolute -left-[10000px]"><input name="website" tabIndex={-1} autoComplete="off"/></div>
             <div className="mt-3">
-              <button type="submit" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#254638] px-5 py-2.5 text-center text-sm font-bold text-white transition hover:bg-[#345847] disabled:opacity-60 sm:w-auto">
+              <button type="submit" className={styles.primary+" min-h-12 w-full px-5 py-2.5 disabled:opacity-60 sm:w-auto"}>
                 {implantationLabel} <ArrowRight size={16} aria-hidden="true"/>
               </button>
               <p className="mt-2 text-[11px] leading-5 text-[#52675a]">Aucun engagement de commande. Si vous avez utilisé un lien de présentation, la demande peut y être rattachée. <Link href="/politique-de-confidentialite" className="font-semibold underline underline-offset-2">Confidentialité</Link>.</p>
