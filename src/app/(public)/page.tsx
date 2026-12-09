@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { LeadForm } from "@/components/marketing/lead-form";
 import { FieldReferences } from "@/components/marketing/field-references";
@@ -36,20 +35,20 @@ const businessStructuredData = {
 
 const services = [
   {
-    number: "01", label: "SELL-IN", title: "Développer la distribution",
-    description: "Cibler, prospecter et ouvrir les comptes qui correspondent à votre marque.",
+    key: "distribution", title: "Ouvrir les bons comptes",
+    description: "On présente votre gamme aux officines où elle répond à un besoin du rayon.",
   },
   {
-    number: "02", label: "FORMATION", title: "Donner les clés du conseil",
-    description: "Former les équipes pour qu’elles connaissent vos produits et sachent les recommander.",
+    key: "formation", title: "Former au comptoir",
+    description: "On donne à l’équipe des repères pour savoir quels produits conseiller et dans quelles situations.",
   },
   {
-    number: "03", label: "ANIMATION", title: "Faire vivre la marque en officine",
-    description: "Créer des temps forts, des mises en avant et des rencontres avec les consommateurs.",
+    key: "animation", title: "Organiser les mises en avant",
+    description: "On prépare les temps forts avec l’officine selon la gamme et la place disponible en rayon.",
   },
   {
-    number: "04", label: "PILOTAGE TERRAIN", title: "Faire progresser les ventes",
-    description: "Suivre commandes, réassorts et retours terrain pour définir les prochaines actions.",
+    key: "terrain", title: "Suivre les ventes et les réassorts",
+    description: "On regarde ce qui se vend et ce que l’équipe remonte avant d’ajuster le prochain réassort.",
   },
 ];
 
@@ -62,14 +61,14 @@ export default function LandingPage() {
       <section className={styles.hero} aria-labelledby="hero-title">
         <div className={`${styles.container} ${styles.heroGrid}`}>
           <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}>POUR LES PHARMACIES ET PARAPHARMACIES</p>
+            <p className={styles.eyebrow}>Pour les pharmacies et parapharmacies</p>
             <h1 id="hero-title">Du premier référencement aux ventes au comptoir, <span>un partenaire qui reste.</span></h1>
             <p className={styles.heroIntro}>On choisit avec vous les gammes adaptées à votre clientèle. Une fois en rayon, on forme votre équipe, on organise les mises en avant et on suit les ventes avec vous pour ajuster les réassorts.</p>
             <div className={styles.heroActions}>
               <MarketingTrackedLink event="primary_cta_click" href="#contact-pharmacie" properties={{ placement: "hero_pharmacy" }} className={styles.primaryCta}>Échanger pour mon officine</MarketingTrackedLink>
               <a className={styles.secondaryCta} href="#pharmacies">Voir comment on vous accompagne</a>
             </div>
-            <p className={styles.heroTerritory}>ACCOMPAGNEMENT TERRAIN · SUD-EST</p>
+            <p className={styles.heroTerritory}>En PACA, dans le Gard et l’Hérault.</p>
           </div>
           <figure className={styles.heroVisual}>
             <Image
@@ -81,7 +80,7 @@ export default function LandingPage() {
               fetchPriority="high"
               loading="eager"
             />
-            <figcaption><span>APRÈS L’IMPLANTATION</span>Une équipe qui sait quoi conseiller, à qui et pourquoi.</figcaption>
+            <figcaption>Illustration : une formation au comptoir après l’implantation.</figcaption>
           </figure>
         </div>
       </section>
@@ -89,8 +88,8 @@ export default function LandingPage() {
       <section id="pharmacies" className={styles.pharmacies} aria-labelledby="pharmacy-title">
         <div className={styles.container}>
           <div className={styles.sectionIntro}>
-            <div><p className={styles.eyebrow}>DU SELL-IN AU SELL-OUT</p><h2 id="pharmacy-title">La première commande, <span>c’est le début.</span></h2></div>
-            <p>Voilà ce qu’on fait concrètement avec votre équipe, du choix de la gamme au prochain réassort.</p>
+            <h2 id="pharmacy-title">Du choix de la gamme au réassort</h2>
+            <p>Choisissez une étape pour voir ce qu’on fait avec votre équipe.</p>
           </div>
           <PharmacyJourney />
         </div>
@@ -99,15 +98,14 @@ export default function LandingPage() {
       <section className={styles.followUp} aria-labelledby="follow-up-title">
         <div className={`${styles.container} ${styles.followUpGrid}`}>
           <div>
-            <p className={styles.eyebrow}>EXEMPLE DE SUIVI</p>
-            <h2 id="follow-up-title">On regarde ce qui sort. <span>Puis on ajuste.</span></h2>
-            <p className={styles.bodyCopy}>La valeur du suivi, c’est la décision qu’on prend ensemble au prochain passage.</p>
+            <h2 id="follow-up-title">Le réassort part des ventes</h2>
+            <p className={styles.bodyCopy}>Au prochain passage, on regarde avec vous ce qui tourne et ce qui reste en rayon.</p>
           </div>
           <div className={styles.scenario}>
             <dl>
-              <div><dt>En rayon</dt><dd>Deux références tournent bien. Une troisième reste peu conseillée.</dd></div>
-              <div><dt>Au comptoir</dt><dd>On demande à l’équipe ce qui freine le conseil et on revoit le repère à donner aux clients.</dd></div>
-              <div><dt>Au réassort</dt><dd>On privilégie les références qui se vendent et on attend avant de recommander le reste.</dd></div>
+              <div><dt>En rayon</dt><dd>Une référence reste en rayon alors que le reste de la gamme se vend.</dd></div>
+              <div><dt>Au comptoir</dt><dd>On demande à l’équipe ce qui bloque et on revoit avec elle comment conseiller le produit.</dd></div>
+              <div><dt>Au réassort</dt><dd>On recommande ce qui se vend et on attend d’avoir du recul sur cette référence.</dd></div>
             </dl>
             <small>Exemple illustratif.</small>
           </div>
@@ -117,9 +115,8 @@ export default function LandingPage() {
       <section id="contact" className={styles.pharmacyFormSection} aria-labelledby="pharmacy-contact-title">
         <div id="contact-pharmacie" className={`${styles.container} ${styles.pharmacyFormGrid}`}>
           <div>
-            <p className={styles.eyebrow}>LE PREMIER ÉCHANGE</p>
             <h2 id="pharmacy-contact-title">Parlons de vos rayons.</h2>
-            <p>Vous cherchez une nouvelle gamme ou voulez mieux faire vivre un rayon ? Dites-nous ce que vous voulez développer. On part de là.</p>
+            <p>Vous cherchez une nouvelle gamme ou voulez relancer un rayon ? Dites-nous ce que vous souhaitez travailler dans votre officine.</p>
           </div>
           <div className={styles.contactCard}><LeadForm audience="pharmacy" /></div>
         </div>
@@ -128,18 +125,23 @@ export default function LandingPage() {
       <section id="marques" className={styles.missions} aria-labelledby="missions-title">
         <div className={styles.container}>
           <div className={styles.sectionIntro}>
-            <div><p className={styles.eyebrow}>POUR LES MARQUES ET LABORATOIRES</p><h2 id="missions-title">Développez votre marque <span>en officine.</span></h2></div>
-            <div><p className={styles.bodyCopy}>On ouvre les bons comptes pour votre gamme et on accompagne les équipes en officine après l’implantation.</p><MarketingTrackedLink className={styles.textCta} event="primary_cta_click" href="#contact-marque" properties={{ placement: "brand_section" }}>Échanger pour ma marque <ArrowUpRight size={17} aria-hidden="true" /></MarketingTrackedLink></div>
+            <div>
+              <p className={styles.eyebrow}>Pour les marques et laboratoires</p>
+              <h2 id="missions-title">Développez votre marque en officine</h2>
+            </div>
+            <div>
+              <p className={styles.bodyCopy}>On présente votre gamme aux officines et on accompagne les équipes après l’implantation.</p>
+              <MarketingTrackedLink className={styles.textCta} event="primary_cta_click" href="#contact-marque" properties={{ placement: "brand_section" }}>Échanger pour ma marque</MarketingTrackedLink>
+            </div>
           </div>
-          <div id="methode" className={styles.serviceGrid}>
+          <ul id="methode" className={styles.serviceList}>
             {services.map((service) => (
-              <article id={service.number === "04" ? "terrain" : undefined} className={styles.service} key={service.number}>
-                <p className={styles.serviceStep}><span>{service.number}</span> {service.label}</p>
+              <li id={service.key === "terrain" ? "terrain" : undefined} key={service.key}>
                 <h3>{service.title}</h3>
-                <p className={styles.serviceDescription}>{service.description}</p>
-              </article>
+                <p>{service.description}</p>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
@@ -148,35 +150,34 @@ export default function LandingPage() {
       <section id="reseau" className={styles.network} aria-labelledby="network-title">
         <div className={styles.container}>
           <div className={styles.sectionIntro}>
-            <div><p className={styles.eyebrow}>LE RÉSEAU TR1 PHARMA</p><h2 id="network-title">Les bonnes expertises, <span>au bon moment.</span></h2></div>
-            <p>Agents commerciaux, formateurs et animateurs interviennent en coordination autour d’un même objectif : faire progresser votre marque en officine.</p>
+            <h2 id="network-title">Qui intervient dans votre officine après le référencement ?</h2>
+            <p>Amir coordonne les interventions selon les besoins de l’officine.</p>
           </div>
-          <div className={styles.networkRoles}>
-            <article><p className={styles.networkLabel}>DÉVELOPPER</p><h3>Agents commerciaux</h3><p>Prospection, implantation et relation avec les officines.</p></article>
-            <article><p className={styles.networkLabel}>TRANSMETTRE</p><h3>Formateurs</h3><p>Connaissance produit et maîtrise des arguments de conseil.</p></article>
-            <article><p className={styles.networkLabel}>ACTIVER</p><h3>Animateurs</h3><p>Mise en avant des gammes et temps forts en point de vente.</p></article>
-          </div>
+          <dl className={styles.networkRoles}>
+            <div><dt>Les agents commerciaux</dt><dd>Ils gardent le contact avec l’officine et font le point sur le rayon et les réassorts.</dd></div>
+            <div><dt>Les formateurs</dt><dd>Ils aident l’équipe à connaître les produits et à les conseiller au comptoir.</dd></div>
+            <div><dt>Les animateurs</dt><dd>Ils présentent la gamme pendant les temps forts organisés avec l’officine.</dd></div>
+          </dl>
         </div>
       </section>
 
       <section id="amir" className={styles.founder} aria-labelledby="founder-title">
         <div className={`${styles.container} ${styles.founderGrid}`}>
-          <div><p className={styles.eyebrow}>UNE RELATION DIRECTE</p><h2 id="founder-title">Un accompagnement <span>ancré dans le terrain.</span></h2></div>
+          <h2 id="founder-title">Votre interlocuteur : Amir Ounissi</h2>
           <div>
-            <p className={styles.founderRole}>Amir Ounissi · Fondateur de TR1 PHARMA</p>
-            <p className={styles.bodyCopy}>Mon expérience du développement en pharmacie guide une approche concrète : comprendre les réalités de l’officine, agir sur le terrain et suivre les résultats.</p>
-            <a href="https://fr.linkedin.com/in/amirounissi" target="_blank" rel="noopener noreferrer" className={styles.textCta}>Découvrir mon parcours <ArrowUpRight size={18} aria-hidden="true"/></a>
+            <p className={styles.founderRole}>Fondateur de TR1 PHARMA</p>
+            <p className={styles.bodyCopy}>Je suis votre interlocuteur pour choisir les gammes, organiser les actions en officine et faire le point après leur mise en rayon.</p>
+            <a href="https://fr.linkedin.com/in/amirounissi" target="_blank" rel="noopener noreferrer" className={styles.textCta}>Découvrir mon parcours sur LinkedIn</a>
           </div>
         </div>
       </section>
 
       <section id="contact-marque" className={styles.contact} aria-labelledby="contact-title">
         <div className={styles.container}>
-          <div className={styles.contactIntro}><p className={styles.eyebrow}>MARQUES ET LABORATOIRES</p><h2 id="contact-title">Parlons de votre <span>développement en pharmacie.</span></h2></div>
+          <div className={styles.contactIntro}><h2 id="contact-title">Parlons de votre développement en pharmacie</h2></div>
           <div className={styles.contactGrid}>
             <div className={styles.contactCard}>
-              <h3>Présentez-nous votre projet.</h3>
-              <p className={styles.cardDescription}>Votre gamme, votre territoire et vos objectifs : faisons le point.</p>
+              <p className={styles.cardDescription}>Présentez-nous votre gamme, votre territoire et vos objectifs.</p>
               <LeadForm audience="brand" />
             </div>
           </div>
