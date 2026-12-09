@@ -53,7 +53,7 @@ export default async function PhotoQuality({searchParams}:{searchParams:Promise<
      <h1 className="mt-2 text-3xl font-extrabold text-[#142941]">Photos et visuels produits</h1>
      <p className="mt-2 max-w-3xl text-sm leading-6 text-[#697b89]">
        Vérifie les photos récupérées depuis les sites des marques. Comparer visuellement le produit,
-       le format et l'EAN avant d'approuver. Une URL fonctionnelle ne prouve pas que l'emballage photographié correspond.
+       le format et l’EAN avant d’approuver. Une URL fonctionnelle ne prouve pas que l’emballage photographié correspond.
      </p>
    </header>
    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -74,8 +74,8 @@ export default async function PhotoQuality({searchParams}:{searchParams:Promise<
    {filters.confirmation==="1"||filters.refus==="1"?<p role="status" className="rounded-lg bg-[#eff7f1] p-4 text-sm font-semibold text-[#286d47]">{filters.confirmation==="1"?"Photo validée avec son justificatif.":"Photo écartée ; la fiche reste non publiée."}</p>:null}
    <div className="rounded-xl border border-[#eadfc9] bg-[#fffbf3] p-4 text-xs leading-6 text-[#785735]">
     <ShieldCheck className="mb-1" size={17}/>
-    Les visuels préremplis restent en attente de validation par TR1. Aucune confirmation d'EAN n'a été automatisée.
-    Les photos d'origine antérieures à cet audit sont indiquées « contrôle non documenté ».
+    Les visuels préremplis restent en attente de validation par TR1. Aucune confirmation d’EAN n’a été automatisée.
+    Les photos d’origine antérieures à cet audit sont indiquées « contrôle non documenté ».
    </div>
    <div className="flex flex-wrap gap-2">
     {[
@@ -155,6 +155,6 @@ export default async function PhotoQuality({searchParams}:{searchParams:Promise<
       </article>;
     })}
    </div>:<div className="rounded-xl border bg-white p-8 text-sm text-[#6b7d89]">Aucun produit correspondant à cette sélection.</div>}
-   <p className="text-xs text-[#7c8a95]">Aucune action sur cet écran ne publie commercialement un produit. L'approbation du visuel ne remplace pas la vérification du tarif ni la conformité française.</p>
+   <p className="text-xs text-[#7c8a95]">Aucune action sur cet écran ne publie commercialement un produit. L’approbation du visuel ne remplace pas la vérification du tarif ni la conformité française.</p>
  </div>;
 }

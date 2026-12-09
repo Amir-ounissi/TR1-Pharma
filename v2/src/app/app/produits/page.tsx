@@ -66,7 +66,7 @@ export default async function ProductsPage({searchParams}:{searchParams:Promise<
     </div>
     <section className="rounded-xl border bg-white p-5">
       <h2 className="text-lg font-bold">Ajouter un nouveau produit</h2>
-      <p className="mt-1 text-xs text-[#69717d]">La fiche reste en brouillon tant qu'elle n'a pas été complétée et vérifiée.</p>
+      <p className="mt-1 text-xs text-[#69717d]">La fiche reste en brouillon tant qu’elle n’a pas été complétée et vérifiée.</p>
       <form action={createProductAction} className="mt-4 grid gap-3 md:grid-cols-3">
         <select name="brand_id" required className="rounded-lg border p-3 text-sm">
           <option value="">Marque</option>{brands.map(x=><option value={x.id} key={x.id}>{x.name}</option>)}

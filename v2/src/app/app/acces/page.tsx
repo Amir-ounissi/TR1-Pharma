@@ -24,7 +24,7 @@ export default async function AccessPage({searchParams}:{searchParams:Promise<{c
     <section className="rounded-xl border bg-white p-5">
       <h2 className="text-xl font-bold">1. Relier un compte à une pharmacie</h2>
       <p className="mt-3 text-sm"><Link href="/app/acces/compte-test" className="inline-block rounded-lg bg-[#142941] px-4 py-3 font-semibold text-white">Créer / rattacher le compte pharmacie test Plein Sud</Link></p>
-      <p className="mt-2 text-sm text-[#69717d]">Créer d'abord l'utilisateur et confirmer son email dans <Link href="https://supabase.com/dashboard/project/evkvbjnftffstcqxgard/auth/users" target="_blank" className="font-semibold underline">Supabase Auth V2</Link>, puis associer ici son adresse professionnelle. Aucun compte n'est créé automatiquement.</p>
+      <p className="mt-2 text-sm text-[#69717d]">Créer d’abord l’utilisateur et confirmer son email dans <Link href="https://supabase.com/dashboard/project/evkvbjnftffstcqxgard/auth/users" target="_blank" className="font-semibold underline">Supabase Auth V2</Link>, puis associer ici son adresse professionnelle. Aucun compte n’est créé automatiquement.</p>
       <form action={linkPharmacyAccountAction} className="mt-4 grid gap-3 md:grid-cols-[1fr_1fr_auto]">
         <select name="pharmacy_id" required className="rounded-lg border p-3 text-sm">
           <option value="">Choisir la pharmacie</option>{phs.map(x=><option value={x.id} key={x.id}>{x.name}</option>)}
@@ -70,8 +70,8 @@ export default async function AccessPage({searchParams}:{searchParams:Promise<{c
       </div>
     </section>
     <section className="rounded-xl border bg-white p-5">
-      <h2 className="text-xl font-bold">3. Conditions particulières d'une pharmacie</h2>
-      <p className="mt-2 text-sm text-[#69717d]">Un prix contractuel propre à l'officine est prioritaire sur les paliers généraux. Ne l'ajoute qu'après confirmation des conditions réelles.</p>
+      <h2 className="text-xl font-bold">3. Conditions particulières d’une pharmacie</h2>
+      <p className="mt-2 text-sm text-[#69717d]">Un prix contractuel propre à l’officine est prioritaire sur les paliers généraux. Ne l’ajoute qu’après confirmation des conditions réelles.</p>
       {qs.tarif==="enregistre"?<p role="status" className="mt-3 rounded-lg bg-green-50 p-3 text-sm font-bold text-green-800">Tarif officinal enregistré.</p>:null}
       {qs.tarif==="supprime"?<p role="status" className="mt-3 rounded-lg bg-green-50 p-3 text-sm font-bold text-green-800">Tarif officinal supprimé.</p>:null}
       <form action={savePharmacyPriceAction} className="mt-5 grid gap-3 md:grid-cols-2">

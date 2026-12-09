@@ -98,7 +98,7 @@ export default async function BrandSettingsPage({params,searchParams}:{
   </nav>
   {tab==="apercu"?<div className="space-y-5">
    <section className="rounded-xl border bg-white p-6">
-    <h2 className="text-lg font-bold">Ce qu'il reste à préparer</h2>
+    <h2 className="text-lg font-bold">Ce qu’il reste à préparer</h2>
     <p className="mt-2 text-sm text-[#71818c]">Les trois circuits restent séparés : présentation aux pharmacies, conditions fournisseur et rémunération de TR1.</p>
     <div className="mt-5 divide-y">
      {[
@@ -120,7 +120,7 @@ export default async function BrandSettingsPage({params,searchParams}:{
    </section>
    <div className="rounded-xl border border-[#e8decf] bg-[#fffbf4] p-5 text-xs leading-6 text-[#7b5b38]">
     <ShieldAlert size={18} className="mb-2"/>
-    <p><strong>Important :</strong> rendre une marque visible dans « Découvrir » ne la déclare pas implantée, ne publie pas ses produits et n'active pas les commandes. Les taux de commission ne sont jamais visibles côté pharmacie.</p>
+    <p><strong>Important :</strong> rendre une marque visible dans « Découvrir » ne la déclare pas implantée, ne publie pas ses produits et n’active pas les commandes. Les taux de commission ne sont jamais visibles côté pharmacie.</p>
    </div>
   </div>:null}
   {tab==="produits"?<section className="rounded-xl border bg-white p-6">
@@ -143,7 +143,7 @@ export default async function BrandSettingsPage({params,searchParams}:{
   </section>:null}
   {tab==="implantation"?<section className="rounded-xl border bg-white p-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><h2 className="text-xl font-bold">Packs et offres d'implantation</h2>
+      <div><h2 className="text-xl font-bold">Packs et offres d’implantation</h2>
         <p className="mt-2 text-sm text-[#768591]">Offres distinctes des réassorts et des primes de TR1.</p></div>
       <ActionLink href={offersLink}>Créer / modifier les offres</ActionLink>
     </div>
@@ -194,7 +194,7 @@ export default async function BrandSettingsPage({params,searchParams}:{
       <Metric name="Statut contractuel" value={commission?.review_status==="confirmed"?"Confirmé":"À confirmer"}/>
       <Metric name="Primes supplémentaires" value={bonuses.length}/>
     </div>
-    <p className="mt-4 text-sm leading-6 text-[#72818c]">Le taux ne suffit pas : l'assiette, le fait générateur et les justificatifs déterminent les commissions réellement acquises.</p>
+    <p className="mt-4 text-sm leading-6 text-[#72818c]">Le taux ne suffit pas : l’assiette, le fait générateur et les justificatifs déterminent les commissions réellement acquises.</p>
     {bonuses.length?<div className="mt-4 divide-y rounded-xl border">
       {bonuses.map(x=><div key={x.id} className="flex justify-between gap-3 p-4 text-sm">
         <span>{x.title}</span><strong>{x.amount} {x.bonus_type==="percent"?"%":"€"}</strong>
@@ -203,7 +203,7 @@ export default async function BrandSettingsPage({params,searchParams}:{
   </section>:null}
   {tab==="visibilite"?<section className="rounded-xl border bg-white p-6">
     <h2 className="text-xl font-bold">Présentation de la marque aux pharmacies</h2>
-    <p className="mt-2 text-sm text-[#72818c]">Définis son texte de présentation et son affichage dans « Découvrir ». Aucun catalogue commercial n'est activé par ce formulaire.</p>
+    <p className="mt-2 text-sm text-[#72818c]">Définis son texte de présentation et son affichage dans « Découvrir ». Aucun catalogue commercial n’est activé par ce formulaire.</p>
     {query.enregistre==="1"?<p role="status" className="mt-4 rounded-lg bg-[#eef6f0] p-3 text-sm font-semibold text-[#397353]">Présentation mise à jour.</p>:null}
     <form action={saveBrandPresentationAction} className="mt-5 space-y-4">
       <input type="hidden" name="brand_id" value={brand.id}/>
@@ -222,10 +222,10 @@ export default async function BrandSettingsPage({params,searchParams}:{
       <button className="rounded-lg bg-[#142941] px-5 py-3 text-sm font-bold text-white">Enregistrer la présentation</button>
     </form>
     <div className="mt-6 border-t pt-5">
-      <h3 className="text-base font-bold">Implantations et droits d'accès</h3>
+      <h3 className="text-base font-bold">Implantations et droits d’accès</h3>
       <p className="mt-2 text-sm text-[#72818c]">{implanted} pharmacie(s) signalée(s) comme implantée(s). Ces statuts se gèrent officine par officine ; les accès commerciaux se gèrent séparément.</p>
       <div className="mt-4 flex flex-wrap gap-3">
-        <Link href="/app/implantations" className="rounded-lg border px-4 py-3 text-xs font-bold">Statuts d'implantation</Link>
+        <Link href="/app/implantations" className="rounded-lg border px-4 py-3 text-xs font-bold">Statuts d’implantation</Link>
         <Link href="/app/acces" className="rounded-lg border px-4 py-3 text-xs font-bold">Autorisations B2B</Link>
       </div>
     </div>

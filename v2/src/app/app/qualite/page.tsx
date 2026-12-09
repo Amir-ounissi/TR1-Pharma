@@ -32,7 +32,7 @@ export default async function CatalogueQuality({searchParams}:{searchParams:Prom
     <div>
       <p className="text-xs font-bold uppercase tracking-widest text-[#ad4b08]">Qualité des données</p>
       <h1 className="mt-2 text-3xl font-bold">Mise en service commerciale</h1>
-      <p className="mt-2 text-sm text-[#69717d]">Audit avant publication : la conformité des allégations, l'étiquetage et le tarif contractuel nécessitent toujours une validation humaine.</p>
+      <p className="mt-2 text-sm text-[#69717d]">Audit avant publication : la conformité des allégations, l’étiquetage et le tarif contractuel nécessitent toujours une validation humaine.</p>
     </div>
     <div className="flex flex-wrap gap-2"><Link href="/app/catalogue-public/liens" className="rounded-lg bg-[#142941] px-4 py-3 text-sm font-bold text-white">Générer un lien pharmacie</Link><Link href="/app/medias" className="rounded-lg border bg-white px-4 py-3 text-sm font-bold">Contrôler les visuels</Link></div>
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -70,6 +70,6 @@ export default async function CatalogueQuality({searchParams}:{searchParams:Prom
         }):<p className="p-6 text-sm text-[#69717d]">Aucun produit dans cette marque.</p>}
       </div>
     </section>:null}
-    <p className="text-xs text-[#69717d]">Les prix importés ne sont pas réputés valables : la validation du fournisseur et de l'officine doit précéder toute activation.</p>
+    <p className="text-xs text-[#69717d]">Les prix importés ne sont pas réputés valables : la validation du fournisseur et de l’officine doit précéder toute activation.</p>
   </div>;
 }

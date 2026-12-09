@@ -33,7 +33,7 @@ export default async function VitaloraDemoDetail({params}:Params) {
       <Link href="/catalogue/demo/panier" className="text-sm font-semibold text-[#1b4864] underline underline-offset-2">Voir le panier test</Link>
     </div>
     <div className="rounded-xl border border-[#e8d9bd] bg-[#fff9ed] px-4 py-3 text-xs leading-5 text-[#875423]">
-      <strong>Produit de démonstration.</strong> Les prix sont fictifs. La composition provient d'un ancien catalogue,
+      <strong>Produit de démonstration.</strong> Les prix sont fictifs. La composition provient d’un ancien catalogue,
       sans validation réglementaire ni commerciale pour la France. Aucune commande fournisseur possible.
     </div>
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -57,7 +57,7 @@ export default async function VitaloraDemoDetail({params}:Params) {
 
         <section id="conseil" className="rounded-2xl border border-[#e2e7e9] bg-white p-6">
           <div className="flex items-center gap-2"><ClipboardCheck size={20} className="text-[#385d75]"/><h2 className="text-lg font-bold text-[#142941]">Composition et informations produit</h2></div>
-          <p className="mt-2 text-xs text-[#74828d]">Extrait du catalogue source, à confirmer sur l'étiquette et auprès de Vitalora.</p>
+          <p className="mt-2 text-xs text-[#74828d]">Extrait du catalogue source, à confirmer sur l’étiquette et auprès de Vitalora.</p>
           <div className="mt-4 rounded-xl bg-[#f6f8f9] p-5 text-sm leading-7 text-[#364d5e]">
             {x.description||"Les ingrédients et dosages n'ont pas été communiqués dans la fiche source."}
           </div>
@@ -93,7 +93,7 @@ export default async function VitaloraDemoDetail({params}:Params) {
 
       <aside className="space-y-5 lg:sticky lg:top-5">
         <section className="rounded-2xl border border-[#d7e1e6] bg-white p-6 shadow-[0_8px_32px_rgb(14_29_49/0.07)]">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9a5a2b]">Conditions d'achat fictives</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#9a5a2b]">Conditions d’achat fictives</p>
           <p className="mt-4 text-xs text-[#6c7e8a]">Prix de base HT / unité</p>
           <p className="mt-1 text-3xl font-extrabold tabular-nums text-[#142941]">{demoMoney(x.demo_price_ht)}</p>
           <div className="mt-5 grid grid-cols-3 gap-2">
@@ -125,7 +125,7 @@ export default async function VitaloraDemoDetail({params}:Params) {
         <section className="rounded-2xl border border-[#e2e7e9] bg-white p-5">
           <h2 className="flex items-center gap-2 text-sm font-bold text-[#142941]"><Truck size={17}/> Logistique</h2>
           <p className="mt-3 text-sm text-[#6d7c87]">Disponibilité, franco, frais de port et délai de livraison : <strong>non confirmés</strong>.</p>
-          <Link href="/catalogue/demo" className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1b4864] hover:underline">Comparer d'autres produits <ArrowUpRight size={14}/></Link>
+          <Link href="/catalogue/demo" className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1b4864] hover:underline">Comparer d’autres produits <ArrowUpRight size={14}/></Link>
         </section>
       </aside>
     </div>

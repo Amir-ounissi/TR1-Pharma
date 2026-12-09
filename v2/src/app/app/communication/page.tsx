@@ -15,7 +15,7 @@ export default async function CommunicationAdmin({searchParams}:{searchParams:Pr
  <section className="rounded-xl border bg-white p-5"><h2 className="text-xl font-bold">Créer une actualité ou une offre</h2><form action={createAnnouncement} className="mt-4 grid gap-3 md:grid-cols-2">
  <label className={label}>Titre<input name="title" required minLength={3} maxLength={180} className={field}/></label>
  <label className={label}>Type<select name="category" className={field}>{Object.entries(announcementCategories).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
- <label className={label+" md:col-span-2"}>Résumé visible dans l'aperçu<textarea name="summary" required minLength={3} maxLength={500} rows={2} className={field}/></label>
+ <label className={label+" md:col-span-2"}>Résumé visible dans l’aperçu<textarea name="summary" required minLength={3} maxLength={500} rows={2} className={field}/></label>
  <label className={label+" md:col-span-2"}>Contenu<textarea name="body" required minLength={3} maxLength={8000} rows={5} className={field}/></label>
  <label className={label}>Marque concernée<select name="brand_id" className={field}><option value="">TR1 / toutes marques</option>{bs.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
  <label className={label}>Ciblage<select name="audience_scope" className={field}>{audienceOptions}</select></label>

@@ -46,7 +46,7 @@ export default async function ProductDetails({
       <form action={setProductPublishedAction} className="rounded-lg border bg-white p-3">
         <input type="hidden" name="product_id" value={id}/>
         <input type="hidden" name="published" value={product.published?"false":"true"}/>
-        {!product.published&&<div className="mb-3 max-w-sm space-y-2 text-xs"><p className="font-bold">Dernier contrôle commercial</p><label className="grid gap-1 font-semibold">Justificatif fournisseur (date, e-mail, tarif ou dossier)<input name="supplier_reference" minLength={6} maxLength={400} required placeholder="Ex. confirmation ADV du …" className="rounded-lg border p-2 text-sm"/></label><label className="flex items-start gap-2"><input name="confirm_availability" type="checkbox" value="yes" required/>Je confirme que le fournisseur commercialise cette référence et les conditions affichées.</label>{!brand?.active&&<label className="flex items-start gap-2"><input name="activate_brand" type="checkbox" value="yes" required/>Je confirme le mandat et l'ouverture commerciale de cette marque.</label>}<p className="text-[#69717d]">La publication conserve le justificatif dans le journal TR1. Les références arrêtées et les blocages réglementaires spécifiques restent interdits.</p></div>}
+        {!product.published&&<div className="mb-3 max-w-sm space-y-2 text-xs"><p className="font-bold">Dernier contrôle commercial</p><label className="grid gap-1 font-semibold">Justificatif fournisseur (date, e-mail, tarif ou dossier)<input name="supplier_reference" minLength={6} maxLength={400} required placeholder="Ex. confirmation ADV du …" className="rounded-lg border p-2 text-sm"/></label><label className="flex items-start gap-2"><input name="confirm_availability" type="checkbox" value="yes" required/>Je confirme que le fournisseur commercialise cette référence et les conditions affichées.</label>{!brand?.active&&<label className="flex items-start gap-2"><input name="activate_brand" type="checkbox" value="yes" required/>Je confirme le mandat et l’ouverture commerciale de cette marque.</label>}<p className="text-[#69717d]">La publication conserve le justificatif dans le journal TR1. Les références arrêtées et les blocages réglementaires spécifiques restent interdits.</p></div>}
         <button disabled={!ready && !product.published}
           className="rounded-lg bg-[#142941] px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-[#d6d9dc] disabled:text-[#69717d]">
           {product.published?"Retirer du catalogue":"Publier la fiche"}
@@ -108,7 +108,7 @@ export default async function ProductDetails({
       </div>
       <section className="space-y-3 rounded-xl border border-[#eadcc2] bg-[#fffcf7] p-4">
         <h3 className="text-base font-bold">Contrôle réglementaire — marché français</h3>
-        <p className="text-sm text-[#69717d]">Pour les compléments alimentaires : vérifier la déclaration de mise sur le marché, les allégations autorisées et l'étiquette française. Pour les cosmétiques : vérifier les obligations applicables, notamment la personne responsable et la notification CPNP. Le site du fournisseur seul ne constitue pas un justificatif.</p>
+        <p className="text-sm text-[#69717d]">Pour les compléments alimentaires : vérifier la déclaration de mise sur le marché, les allégations autorisées et l’étiquette française. Pour les cosmétiques : vérifier les obligations applicables, notamment la personne responsable et la notification CPNP. Le site du fournisseur seul ne constitue pas un justificatif.</p>
         <label className="block text-xs font-semibold">Référence ou dossier justificatif contrôlé
           <input name="fr_market_document" defaultValue={product.fr_market_document||""} placeholder="Référence Compl'Alim, CPNP ou dossier réglementaire" className="mt-1 w-full rounded-lg border bg-white p-3 text-sm"/>
         </label>
@@ -118,9 +118,9 @@ export default async function ProductDetails({
         </label>
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" name="fr_label_checked" value="yes" defaultChecked={product.fr_label_checked} className="mt-1"/>
-          Je confirme avoir vérifié l'étiquetage destiné au marché français.
+          Je confirme avoir vérifié l’étiquetage destiné au marché français.
         </label>
-        <p className="text-xs text-[#ad4b08]">Aucun de ces contrôles n'est effectué automatiquement : une validation manuelle et documentée reste indispensable.</p>
+        <p className="text-xs text-[#ad4b08]">Aucun de ces contrôles n’est effectué automatiquement : une validation manuelle et documentée reste indispensable.</p>
       </section>
       <div className="space-y-3 border-t pt-5">
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" name="confirm_review" value="yes" className="mt-1"/>
@@ -133,7 +133,7 @@ export default async function ProductDetails({
     </form>
     <section className="rounded-xl border bg-white p-5">
       <h2 className="text-xl font-bold">Paliers de prix HT</h2>
-      <p className="mt-2 text-sm text-[#69717d]">Exemple : 6, 12, 18, 24, 48 unités selon les conditions réelles. La remise par quantité ne s'applique qu'après vérification explicite. Le prix spécifique d'une pharmacie reste prioritaire.</p>
+      <p className="mt-2 text-sm text-[#69717d]">Exemple : 6, 12, 18, 24, 48 unités selon les conditions réelles. La remise par quantité ne s’applique qu’après vérification explicite. Le prix spécifique d’une pharmacie reste prioritaire.</p>
       <div className="mt-5 divide-y rounded-lg border">
         {(t.data??[]).length ? t.data?.map(tier=><div key={tier.min_qty} className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm">
           <span><strong>Dès {tier.min_qty} unités</strong> · {Number(tier.price_ht).toFixed(2)} € HT/unité</span>
@@ -145,7 +145,7 @@ export default async function ProductDetails({
               <button className="rounded-md border px-3 py-2 text-xs">Supprimer</button>
             </form>
           </div>
-        </div>):<p className="p-4 text-sm text-[#69717d]">Aucun palier renseigné : le prix de base s'appliquera.</p>}
+        </div>):<p className="p-4 text-sm text-[#69717d]">Aucun palier renseigné : le prix de base s’appliquera.</p>}
       </div>
       <form action={saveQuantityTierAction} className="mt-5 grid gap-3 md:grid-cols-[1fr_1fr_auto]">
         <input type="hidden" name="product_id" value={id}/>

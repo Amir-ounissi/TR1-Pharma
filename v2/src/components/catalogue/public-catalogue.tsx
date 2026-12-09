@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { submitPublicCatalogueRequestAction } from "@/app/(public)/vitrine/actions";
 import { useFormStatus } from "react-dom";
 import { InvitationLogin } from "@/components/auth/invitation-login";
-import { getQuantities } from "@/app/(public)/vitrine/shop-storage";
+import { getQuantities, read, subscribe, type Quantities } from "@/app/(public)/vitrine/shop-storage";
 type SelectionItem={product_id:string;quantity:number|null};
 import { ArrowRight, BadgeCheck, Check, ChevronDown, PackageOpen, Search, ShoppingBag, ShieldCheck, Trash2 } from "lucide-react";
 
@@ -60,37 +60,41 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
   const [query, setQuery] = useState("");
   const [brandFilter, setBrandFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
-  const [cart, setCart] = useState<Record<string, number>>({});
-  const [draftQty, setDraftQty] = useState<Record<string, number>>({});
-  const [cartReady, setCartReady] = useState(false);
-  const [publicSelection, setPublicSelection] = useState<Record<string, number>>({});
+  const [cartOverride, setCartOverride] = useState<Quantities | null>(null);
+  const [draftQty, setDraftQty] = useState<Quantities>({});
   const [importedCount, setImportedCount] = useState(0);
-
-  useEffect(() => {
+  const privateCartKey = "tr1-private-cart-"+token;
+  const storedCart = useSyncExternalStore<string | null>(subscribe, () => read(privateCartKey) ?? "", () => null);
+  const cartReady = storedCart !== null;
+  const compatibleCart = useMemo(() => {
+    const valid: Quantities = {};
     try {
-      const raw = window.localStorage.getItem("tr1-private-cart-"+token);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Record<string, number>;
-        const valid: Record<string, number> = {};
-        for (const p of products) {
-          const qty = Number(parsed?.[p.id]);
-          if (Number.isFinite(qty) && qty >= p.min_qty) valid[p.id] = clampQuantity(p, qty);
-        }
-        setCart(valid);
+      const saved = storedCart ? JSON.parse(storedCart) as Quantities : {};
+      for (const product of products) {
+        const qty = Number(saved?.[product.id]);
+        if (Number.isFinite(qty) && qty >= product.min_qty) valid[product.id] = clampQuantity(product, qty);
       }
     } catch {
-      // A blocked session storage should not prevent browsing the catalogue.
+      // Invalid data in storage should not prevent browsing the catalogue.
     }
-    const savedByBrand = new Map<string, Record<string, number>>();
-    const compatible: Record<string, number> = {};
+    return valid;
+  }, [products, storedCart]);
+  const cart = cartOverride ?? compatibleCart;
+  function setCart(update: (current: Quantities) => Quantities) {
+    setCartOverride(current => update(current ?? compatibleCart));
+  }
+
+  const storedSelection = useSyncExternalStore(subscribe, () => {
+    const savedByBrand = new Map<string, Quantities>();
+    const compatible: Quantities = {};
     for (const product of products) {
       if (!savedByBrand.has(product.brand_slug)) savedByBrand.set(product.brand_slug, getQuantities(product.brand_slug));
       const saved = Number(savedByBrand.get(product.brand_slug)?.[product.id]);
       if (Number.isSafeInteger(saved) && saved > 0) compatible[product.id] = clampQuantity(product, saved);
     }
-    setPublicSelection(compatible);
-    setCartReady(true);
-  }, [products,token]);
+    return JSON.stringify(compatible);
+  }, () => "{}");
+  const publicSelection = useMemo(() => JSON.parse(storedSelection) as Quantities, [storedSelection]);
 
   const restored = useMemo(() => {
     const quantities:Record<string,number>={},interests:Record<string,number>={};let adjusted=0,unavailable=0;
@@ -119,10 +123,10 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
   }
 
   useEffect(() => {
-    if (!cartReady) return;
-    try { window.localStorage.setItem("tr1-private-cart-"+token, JSON.stringify(cart)); }
+    if (cartOverride === null) return;
+    try { window.localStorage.setItem(privateCartKey, JSON.stringify(cartOverride)); }
     catch { /* The basket remains usable in memory if storage is unavailable. */ }
-  }, [cart, cartReady,token]);
+  }, [cartOverride,privateCartKey]);
 
   const categories = useMemo(() =>
     [...new Set(products.map(p => p.category || "Autres"))].sort((a,b) => a.localeCompare(b,"fr")),
@@ -230,7 +234,7 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
               {brand.terms.free_shipping_from_ht ? <p>Franco à partir de : {money(brand.terms.free_shipping_from_ht)} HT</p> : null}
             </div> : <p className="mt-3 border-t pt-3 text-xs text-[#8a6a4a]">Conditions de marque à confirmer auprès de TR1.</p>}
             {brand.offers?.length ? <div className="mt-3 space-y-3 border-t pt-3">
-              <p className="text-xs font-bold text-[#142941]">Offres d'implantation publiées</p>
+              <p className="text-xs font-bold text-[#142941]">Offres d’implantation publiées</p>
               {brand.offers.map(offer => <div key={offer.id} className="rounded-lg bg-[#f7f8f7] p-3">
                 <p className="text-sm font-bold text-[#142941]">{offer.title}</p>
                 {offer.summary ? <p className="mt-1 text-xs leading-5 text-[#667884]">{offer.summary}</p> : null}
@@ -249,7 +253,7 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
                 {offer.plv_commitment ? <p className="mt-1 text-xs text-[#667884]">PLV : {offer.plv_commitment}</p> : null}
                 {offer.training_commitment ? <p className="mt-1 text-xs text-[#667884]">Formation : {offer.training_commitment}</p> : null}
                 {offer.shipping_terms ? <p className="mt-1 text-xs text-[#667884]">Livraison : {offer.shipping_terms}</p> : null}
-                {offer.valid_until ? <p className="mt-2 text-[11px] font-semibold text-[#8b572a]">Valable jusqu'au {new Date(offer.valid_until+"T12:00:00").toLocaleDateString("fr-FR")}</p> : null}
+                {offer.valid_until ? <p className="mt-2 text-[11px] font-semibold text-[#8b572a]">Valable jusqu’au {new Date(offer.valid_until+"T12:00:00").toLocaleDateString("fr-FR")}</p> : null}
               </div>)}
             </div> : null}
           </article>)}
@@ -292,7 +296,7 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
                 <p className="mt-1 text-[11px] leading-5 text-[#7a6c54]">{product.commercial_note}</p>
                 <div className="mt-4 border-t pt-4">
                   <div className="flex items-end justify-between gap-3">
-                    <div><p className="text-[11px] text-[#72818b]">Prix d'achat indicatif HT</p><p className="mt-1 text-xl font-extrabold text-[#142941]">{money(price)}</p></div>
+                    <div><p className="text-[11px] text-[#72818b]">Prix d’achat indicatif HT</p><p className="mt-1 text-xl font-extrabold text-[#142941]">{money(price)}</p></div>
                     <div className="text-right text-[11px] text-[#72818b]"><p>TVA : {Number(product.vat_rate)} %</p>{coefficient ? <p>Coeff. PVC TTC / PA HT : × {coefficient.toFixed(2).replace(".",",")}</p> : null}</div>
                   </div>
                   {product.tiers.length ? <p className="mt-2 text-[11px] text-[#526b7b]">Paliers indicatifs : {product.tiers.map(t=>t.min_qty + " u. · " + money(t.price_ht)).join("  |  ")}</p> : null}
@@ -347,7 +351,7 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
       {cartLines.length ? <section id="transmission" className="scroll-mt-24 rounded-2xl border border-[#dce5e9] bg-white p-5 sm:p-7">
         <p className="text-xs font-bold uppercase tracking-wider text-[#9b5d2e]">Dernière étape</p>
         <h2 className="mt-1 text-2xl font-extrabold text-[#142941]">Transmettre ma demande à TR1</h2>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-[#687b88]">Renseignez les coordonnées de l'officine. TR1 reprend contact si nécessaire, vérifie les conditions et transmet chaque demande à la marque concernée.</p>
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-[#687b88]">Renseignez les coordonnées de l’officine. TR1 reprend contact si nécessaire, vérifie les conditions et transmet chaque demande à la marque concernée.</p>
         {!authEmail?<div className="mt-5 rounded-xl border bg-[#f5f8f8] p-5"><h3 className="font-bold">Vérifiez votre e-mail professionnel</h3><p className="mt-2 text-sm text-[#69717d]">Votre sélection est conservée dans ce navigateur. Connectez-vous avec le lien reçu par e-mail puis validez votre demande. Votre compte sera activé sans mot de passe à la première demande acceptée par la plateforme.</p><InvitationLogin token={token} signedIn={signedIn}/></div>:<form action={submitPublicCatalogueRequestAction} className="mt-6 grid gap-4 md:grid-cols-2">
           <input type="hidden" name="items_json" value={itemsJson}/><input type="hidden" name="token" value={token}/>
           <div className="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true"><label>Ne pas remplir<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
@@ -367,7 +371,7 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
           <label className="grid gap-1.5 text-xs font-semibold text-[#4e6575] md:col-span-2">Précision ou demande particulière
             <textarea name="note" rows={3} maxLength={1500} className="rounded-lg border border-[#d5dfe4] p-3 text-sm"/>
           </label>
-          <div className="rounded-xl bg-[#f5f8f8] p-4 text-xs leading-5 text-[#566e7d] md:col-span-2"><p className="flex items-start gap-2"><ShieldCheck size={16} className="mt-0.5 shrink-0"/> Cette transmission n'est pas une commande ferme ni un paiement. TR1 est l'intermédiaire commercial ; chaque marque confirme la commande, la disponibilité, la livraison et la facturation.</p></div>
+          <div className="rounded-xl bg-[#f5f8f8] p-4 text-xs leading-5 text-[#566e7d] md:col-span-2"><p className="flex items-start gap-2"><ShieldCheck size={16} className="mt-0.5 shrink-0"/> Cette transmission n’est pas une commande ferme ni un paiement. TR1 est l’intermédiaire commercial ; chaque marque confirme la commande, la disponibilité, la livraison et la facturation.</p></div>
           <SendSelection disabled={!cartReady||cartLines.length===0} activated={activated}/>
           <p className="text-[11px] leading-5 text-[#788691] md:col-span-2">Les coordonnées transmises sont utilisées par TR1 pour traiter votre demande et peuvent être communiquées à la marque concernée uniquement pour son traitement. Consultez la <a href="/politique-de-confidentialite" className="underline">politique de confidentialité</a>.</p>
         </form>}

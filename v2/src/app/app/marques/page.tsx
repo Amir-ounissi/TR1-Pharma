@@ -32,7 +32,7 @@ export default async function BrandHub({searchParams}:{
       <p className="text-xs font-bold uppercase tracking-[0.17em] text-[#a35f2c]">TR1 PHARMA · Cockpit administrateur</p>
       <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#142941]">Gestion des marques</h1>
       <p className="mt-2 max-w-3xl text-sm leading-6 text-[#677a88]">
-        Un seul point d'entrée pour les produits, les packs d'implantation, les conditions fournisseur,
+        Un seul point d’entrée pour les produits, les packs d’implantation, les conditions fournisseur,
         les commissions et la visibilité des marques.
       </p>
     </header>

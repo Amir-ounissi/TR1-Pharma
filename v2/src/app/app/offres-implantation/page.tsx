@@ -53,7 +53,7 @@ function OfferEditor({offer,brands,selectedBrandId}: {offer?:Offer;brands:Brand[
      <input name="valid_from" type="date" defaultValue={offer?.valid_from??""}
        className="rounded-lg border p-2.5 text-sm"/>
    </label>
-   <label className="grid gap-1 text-xs font-semibold">Valable jusqu'au
+   <label className="grid gap-1 text-xs font-semibold">Valable jusqu’au
      <input name="valid_until" type="date" defaultValue={offer?.valid_until??""}
        className="rounded-lg border p-2.5 text-sm"/>
    </label>
@@ -103,12 +103,12 @@ export default async function OffersAdmin({searchParams}:{
  return <div className="space-y-7 pb-12">
    <header>
      <p className="text-xs font-bold uppercase tracking-widest text-[#a35c2c]">TR1 PHARMA · Conditions fournisseur</p>
-     <h1 className="mt-2 text-3xl font-extrabold">Offres et packs d'implantation</h1>
+     <h1 className="mt-2 text-3xl font-extrabold">Offres et packs d’implantation</h1>
      {slug?<Link href={"/app/marques/"+selectedId+"?onglet=implantation"}
        className="mt-3 inline-block text-sm font-bold text-[#225674] underline">Retour à la fiche {brands.find(b=>b.id===selectedId)?.name}</Link>:null}
      <p className="mt-2 max-w-4xl text-sm leading-6 text-[#697b88]">
        Gère séparément chaque proposition : packs libres ou imposés, minimum de références,
-       quantités, UG, prix, PLV, formations et franco. Le statut d'implantation d'une pharmacie
+       quantités, UG, prix, PLV, formations et franco. Le statut d’implantation d’une pharmacie
        et la rémunération de TR1 sont indépendants de ces offres.
      </p>
    </header>
@@ -124,14 +124,14 @@ export default async function OffersAdmin({searchParams}:{
      </div>)}
    </div>
    <section className="rounded-xl border border-[#eadfc9] bg-[#fff9ee] p-5 text-sm leading-6 text-[#82562c]">
-     <strong>Règle métier :</strong> un palier de réassort (3, 6, 12, 24 unités) n'est pas
-     automatiquement un pack d'implantation. Les 8 offres historiques préremplies sont des
-     scénarios de test ; le nombre minimum de références reste à confirmer lorsqu'il n'est pas documenté.
-     Aucune offre n'est publiée commercialement sans preuve de confirmation fournisseur.
+     <strong>Règle métier :</strong> un palier de réassort (3, 6, 12, 24 unités) n’est pas
+     automatiquement un pack d’implantation. Les 8 offres historiques préremplies sont des
+     scénarios de test ; le nombre minimum de références reste à confirmer lorsqu’il n’est pas documenté.
+     Aucune offre n’est publiée commercialement sans preuve de confirmation fournisseur.
    </section>
    <section className="rounded-xl border bg-white p-6">
      <h2 className="text-xl font-bold">Ajouter une nouvelle offre de marque</h2>
-     <p className="my-3 text-sm text-[#6a7b87]">Utilise « Pack fixe » lorsqu'une sélection précise de références est imposée. Tu ajouteras ensuite chaque ligne du pack.</p>
+     <p className="my-3 text-sm text-[#6a7b87]">Utilise « Pack fixe » lorsqu’une sélection précise de références est imposée. Tu ajouteras ensuite chaque ligne du pack.</p>
      <OfferEditor brands={brands} selectedBrandId={selectedId}/>
    </section>
    <div className="flex flex-wrap items-center justify-between gap-3">
@@ -156,7 +156,7 @@ export default async function OffersAdmin({searchParams}:{
          </span>
        </div>
        <details className="p-5" open={false}>
-         <summary className="cursor-pointer text-sm font-bold text-[#244c68]">Modifier l'offre et ses conditions</summary>
+         <summary className="cursor-pointer text-sm font-bold text-[#244c68]">Modifier l’offre et ses conditions</summary>
          <div className="mt-5"><OfferEditor offer={o} brands={brands}/></div>
        </details>
        <div className="border-t p-5">
@@ -188,7 +188,7 @@ export default async function OffersAdmin({searchParams}:{
        </div>
        <div className="border-t bg-[#fbfcfc] p-5">
          <h4 className="text-sm font-bold">Confirmer avec le fournisseur</h4>
-         <p className="mt-2 text-xs text-[#71818c]">La publication demande un justificatif, une source et les composants d'un pack fixe. Les prix non vérifiés ne doivent pas être présentés comme définitifs.</p>
+         <p className="mt-2 text-xs text-[#71818c]">La publication demande un justificatif, une source et les composants d’un pack fixe. Les prix non vérifiés ne doivent pas être présentés comme définitifs.</p>
          <form action={confirmImplantationOfferAction} className="mt-3 flex flex-wrap items-end gap-3">
            <input type="hidden" name="offer_id" value={o.id}/>
            <label className="min-w-48 flex-1 text-xs font-semibold">Confirmation écrite
@@ -196,13 +196,13 @@ export default async function OffersAdmin({searchParams}:{
                placeholder="Contrat, email, devis signé…" required minLength={6}
                className="mt-1 w-full rounded-lg border bg-white p-3 text-sm"/></label>
            <label className="flex items-center gap-2 text-xs font-semibold">
-             <input type="checkbox" name="publish" value="yes" defaultChecked={o.published}/> Publier l'offre validée
+             <input type="checkbox" name="publish" value="yes" defaultChecked={o.published}/> Publier l’offre validée
            </label>
            <button className="rounded-lg bg-[#142941] px-5 py-3 text-xs font-bold text-white">Valider</button>
          </form>
        </div>
      </section>;
-   }):<p className="rounded-xl border bg-white p-6 text-sm text-[#7a8790]">Aucune offre d'implantation pour cette sélection.</p>}
+   }):<p className="rounded-xl border bg-white p-6 text-sm text-[#7a8790]">Aucune offre d’implantation pour cette sélection.</p>}
    <div className="flex flex-wrap gap-4 text-sm">
      <Link href="/app/implantations" className="font-semibold underline">Implantations par pharmacie</Link>
      <Link href="/app/commissions" className="font-semibold underline">Commissions et primes TR1</Link>

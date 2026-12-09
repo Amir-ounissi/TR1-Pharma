@@ -119,6 +119,12 @@ export default async function Vitrine({
   const referenceOptions=products.map(product=>({id:product.id,name:storefrontName(product.name,product.ean,product.format),brand:product.brand_slug,format:product.format,ean:product.ean}));
 
   const universeLinks=[{value:"",label:"Toutes les marques",kind:undefined},...catalogueUniverses];
+  const requestOfficineAccess=<Link
+    href={new URL("/catalogue/demander-acces",publicCatalogueUrl).href}
+    className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/45 px-3 text-xs font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4 sm:text-sm"
+  >
+    Demander un accès officine <ArrowRight size={15} aria-hidden="true"/>
+  </Link>;
   return <main id="contenu" className={styles.page}>
     <div className={styles.shell}>
       {!params.univers&&<>
@@ -133,6 +139,7 @@ export default async function Vitrine({
               <Link href={spotlightHref} className={styles.primary}>Découvrir la gamme <ArrowRight size={16} aria-hidden="true"/></Link>
               <Link href="/vitrine/produits" className={styles.secondary}>Voir tous les produits</Link>
             </div>
+            {requestOfficineAccess}
             <p className="mt-2 text-xs leading-5 text-[var(--catalogue-on-ink)]">Catalogue consultable sans compte</p>
             </div>
             {spotlightBrands.length>1&&<nav aria-label="Marques à découvrir" className={styles.spotlightChoices}>
@@ -152,6 +159,7 @@ export default async function Vitrine({
               <Link href="/vitrine/produits" className={styles.primary}>Voir tous les produits <ArrowRight size={16} aria-hidden="true"/></Link>
               <a href="#marques" className={styles.secondary}>Explorer les marques</a>
             </div>
+            {requestOfficineAccess}
             <p className="mt-2 text-xs leading-5 text-[var(--catalogue-on-ink)]">Catalogue consultable sans compte</p>
             <a href="#accompagnement" className={styles.shopHeroService}><BadgeCheck size={16} aria-hidden="true"/> Du sell-in au sell-out, un partenaire qui reste.</a>
           </div>

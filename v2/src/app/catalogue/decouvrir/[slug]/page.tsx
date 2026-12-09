@@ -52,8 +52,8 @@ export default async function BrandImplantationDetails({params}:{
       <div className="flex items-start gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f1f5f5] text-[#31556b]"><Layers3 size={21}/></div>
         <div>
-          <h2 className="text-xl font-extrabold text-[#142941]">Conditions d'implantation</h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-[#687b88]">Les propositions affichées ci-dessous sont limitées aux offres publiées et validées par la marque. Si aucune offre n'est affichée, TR1 peut étudier votre projet et solliciter les conditions professionnelles adaptées à votre officine.</p>
+          <h2 className="text-xl font-extrabold text-[#142941]">Conditions d’implantation</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-[#687b88]">Les propositions affichées ci-dessous sont limitées aux offres publiées et validées par la marque. Si aucune offre n’est affichée, TR1 peut étudier votre projet et solliciter les conditions professionnelles adaptées à votre officine.</p>
         </div>
       </div>
 
@@ -82,7 +82,7 @@ export default async function BrandImplantationDetails({params}:{
               </dl>:null}
               {o.discount_pct!==null&&Number(o.discount_pct)>0?<p className="mt-3 text-sm font-bold text-[#2d596f]">Remise : {o.discount_pct} %</p>:null}
               {o.lines.length>0?<div className="mt-4">
-                <h4 className="text-sm font-bold text-[#142941]">Composition de l'offre</h4>
+                <h4 className="text-sm font-bold text-[#142941]">Composition de l’offre</h4>
                 <div className="mt-2 divide-y rounded-lg border border-[#e4e9eb]">
                   {o.lines.map((line,i)=><p key={i} className="flex flex-wrap justify-between gap-3 px-3 py-2.5 text-xs text-[#526878]">
                     <span>{line.product_name}{line.format?" · "+line.format:""}</span><strong>{line.paid_units} payée(s) + {line.free_units} offerte(s)</strong>
@@ -102,7 +102,7 @@ export default async function BrandImplantationDetails({params}:{
                   ["Transport / franco",o.shipping_terms],
                 ].filter(([,value])=>!!value).map(([label,value])=><p key={String(label)} className="text-xs leading-5 text-[#667884]"><strong className="text-[#395a71]">{label} :</strong> {value}</p>)}
               </div>:null}
-              {o.valid_until?<p className="mt-3 text-[11px] font-semibold text-[#6d7d87]">Offre valable jusqu'au {new Date(o.valid_until).toLocaleDateString("fr-FR")}</p>:null}
+              {o.valid_until?<p className="mt-3 text-[11px] font-semibold text-[#6d7d87]">Offre valable jusqu’au {new Date(o.valid_until).toLocaleDateString("fr-FR")}</p>:null}
               <form action={requestSpecificImplantationOfferAction} className="mt-auto space-y-2 border-t border-[#edf0f1] pt-4">
                 <input name="offer_id" type="hidden" value={o.id}/>
                 <label className="block text-xs font-semibold text-[#5e7482]">Question ou précision <span className="font-normal">(facultatif)</span>
@@ -115,9 +115,9 @@ export default async function BrandImplantationDetails({params}:{
         </div>
         :<div className="mt-6 grid gap-5 rounded-xl bg-[#f5f8f9] p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
           <div>
-            <h3 className="text-lg font-extrabold text-[#142941]">Recevoir une proposition d'implantation</h3>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#687b88]">Décrivez votre projet. TR1 étudie avec vous l'assortiment, le nombre de références et les conditions professionnelles, puis sollicite la marque pour obtenir sa proposition applicable.</p>
-            <p className="mt-3 text-xs leading-5 text-[#75848d]">Aucun tarif, minimum de commande ou avantage commercial n'est affiché sans validation fournisseur.</p>
+            <h3 className="text-lg font-extrabold text-[#142941]">Recevoir une proposition d’implantation</h3>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#687b88]">Décrivez votre projet. TR1 étudie avec vous l’assortiment, le nombre de références et les conditions professionnelles, puis sollicite la marque pour obtenir sa proposition applicable.</p>
+            <p className="mt-3 text-xs leading-5 text-[#75848d]">Aucun tarif, minimum de commande ou avantage commercial n’est affiché sans validation fournisseur.</p>
           </div>
           <form action={requestBrandIntroductionAction} className="w-full space-y-3 sm:max-w-sm">
             <input name="brand_id" type="hidden" value={brand.brand_id}/>

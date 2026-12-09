@@ -10,7 +10,7 @@ export default function PublicCatalogueThankYou() {
         <p className="mt-5 text-xs font-bold uppercase tracking-[0.18em] text-[var(--catalogue-accent-text)]">TR1 PHARMA · Demande reçue</p>
         <h1 className="mt-3 text-3xl font-extrabold text-[var(--catalogue-ink)]">Votre sélection a bien été transmise à TR1.</h1>
         <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-[var(--catalogue-muted)]">
-          Il s'agit d'une demande commerciale, pas d'une commande ferme. TR1 vérifie votre sélection puis la transmet à chaque marque concernée. La marque confirme ensuite les disponibilités, les conditions définitives, la livraison et la facturation.
+          Il s’agit d’une demande commerciale, pas d’une commande ferme. TR1 vérifie votre sélection puis la transmet à chaque marque concernée. La marque confirme ensuite les disponibilités, les conditions définitives, la livraison et la facturation.
         </p>
         <div className="mt-7 grid gap-3 rounded-xl bg-[var(--catalogue-surface)] p-4 text-left sm:grid-cols-2">
           <p className="flex items-start gap-2 text-xs leading-5 text-[var(--catalogue-muted)]"><MessageCircle size={17} className="mt-0.5 shrink-0"/> TR1 reste votre interlocuteur pour le suivi et les questions.</p>
