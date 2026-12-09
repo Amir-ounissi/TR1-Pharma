@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { importedPricesNeedReview } from "@/lib/orders/import-commercial-review";
 import { syncHubSpotOrderAfterPersistence } from "@/lib/integrations/hubspot/runtime";
 import { mobileApiError, requireMobileBrand, requireMobileCapability } from "@/lib/mobile-api";
 import { automaticOrderType, COUNTED_ORDER_STATUSES } from "@/lib/orders/order-type";
@@ -51,7 +52,7 @@ export async function POST(request: Request) {
     const [{ data: products, error: productsError }, { data: externalDuplicate }, { data: numberDuplicate }] = await Promise.all([
       supabase
         .from("products")
-        .select("id,tax_rate")
+        .select("id,tax_rate,wholesale_price_ht")
         .eq("brand_id", brand.id)
         .eq("is_active", true)
         .is("discontinued_at", null)
@@ -111,6 +112,7 @@ export async function POST(request: Request) {
     const orderType = automaticOrderType(hasPriorOrder);
 
     const isAgent = brand.role === "agent";
+    const needsCommercialReview = importedPricesNeedReview(input.items, products);
     const { data, error } = await supabase.rpc("create_order_with_pharmacy_resolution", {
       target_brand_id: brand.id,
       target_brand_pharmacy_id: input.brandPharmacyId ?? null,
@@ -129,11 +131,13 @@ export async function POST(request: Request) {
         external_order_id: input.orderNumber,
         order_number: input.orderNumber,
         order_type: orderType,
-        order_status: isAgent ? "pending" : "confirmed",
+        order_status: isAgent || needsCommercialReview ? "pending" : "confirmed",
         order_date: new Date(input.orderDate).toISOString(),
         shipping_amount_ht: 0,
         payment_status: "not_applicable",
-        notes: "Commande créée depuis l’application mobile après analyse photo et validation humaine.",
+        notes: needsCommercialReview
+          ? "Import mobile : prix, remise ou unités gratuites à valider avant transmission."
+          : "Commande créée depuis l’application mobile après analyse photo et validation humaine.",
         source: "import",
       },
       item_payload: trustedItems,
@@ -145,12 +149,16 @@ export async function POST(request: Request) {
 
     const result = Array.isArray(data) ? data[0] : data;
     const orderId = result?.order_id ? String(result.order_id) : null;
-    if (orderId) {
+    // The cockpit calls the sync again after an authorized status change.
+    if (orderId && !needsCommercialReview) {
       await syncHubSpotOrderAfterPersistence(brand.id, orderId);
     }
 
     return Response.json({
-      success: isAgent ? "Commande envoyée à la marque." : "Commande importée et validée.",
+      success: needsCommercialReview
+        ? "Commande enregistrée : les conditions commerciales doivent être validées avant transmission."
+        : isAgent ? "Commande envoyée à la marque." : "Commande importée et validée.",
+      needsCommercialReview,
       orderId,
     });
   } catch (error) {

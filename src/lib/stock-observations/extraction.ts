@@ -1,3 +1,4 @@
+import { uploadMatchesDeclaredType } from "@/lib/security/upload-signature";
 import { z } from "zod";
 
 const quantity = z.number().int().min(0).max(100000).nullable();
@@ -65,6 +66,10 @@ export async function extractStockPhoto(photo: File, fetcher: typeof fetch = fet
   if (!imageTypes.has(photo.type) || photo.size < 1 || photo.size > MAX_STOCK_PHOTO_BYTES) {
     throw new StockPhotoError("invalid_file", "Utilisez une photo JPG, PNG ou WebP de 5 Mo maximum.");
   }
+  if (!(await uploadMatchesDeclaredType(photo))) {
+    throw new StockPhotoError("invalid_file", "Le contenu du fichier ne correspond pas au format annoncé.");
+  }
+
   if (process.env.APP_ENV === "test" && process.env.STOCK_PHOTO_E2E_MOCK) {
     const value = stockPhotoSchema.parse(JSON.parse(process.env.STOCK_PHOTO_E2E_MOCK));
     if (value.personalDataDetected) throw new StockPhotoError("pii_detected", "Recadrez la photo pour masquer les données personnelles.");
