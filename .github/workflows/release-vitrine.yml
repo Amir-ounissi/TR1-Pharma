@@ -1,0 +1,212 @@
+name: Release vitrine seule
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_sha:
+        description: "SHA complet de l’application, approuvé dans .ops/vitrine-release.json"
+        required: true
+        type: string
+      mode:
+        description: "Préparer une candidate protégée ou promouvoir après contrôle"
+        required: true
+        type: choice
+        options:
+          - prepare
+          - publish
+        default: prepare
+      confirm_vitrine:
+        description: "PREPARER_VITRINE ou PUBLIER_VITRINE, selon le mode"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+# Même verrou que la release standard, pour éviter deux promotions concurrentes.
+concurrency:
+  group: tr1-production-release
+  cancel-in-progress: false
+
+env:
+  RELEASE_SHA: ${{ inputs.release_sha }}
+  RELEASE_MODE: ${{ inputs.mode }}
+  CONFIRM_VITRINE: ${{ inputs.confirm_vitrine }}
+  VERCEL_CLI_VERSION: "59.19.1"
+  VERCEL_ORG_ID: team_WhI0GBrg7UZgZpDsvTwUGZ8V
+  VERCEL_PROJECT_ID: prj_KziP4kPjCBHDULmFuvGSLFOzDtVh
+  PRODUCTION_URL: https://www.tr1pharma.com
+  PRODUCTION_SUPABASE_URL: https://zhifmehctuflwfexlvkz.supabase.co
+
+jobs:
+  gate:
+    name: Vérifier périmètre et CI du SHA
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Exiger le workflow officiel de main
+        env:
+          REQUEST_REF: ${{ github.ref }}
+          REQUEST_REPO: ${{ github.repository }}
+        run: test "$REQUEST_REF" = refs/heads/main && test "$REQUEST_REPO" = Amir-ounissi/TR1-Pharma
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+      - name: Tester et appliquer la règle vitrine
+        run: |
+          set -euo pipefail
+          node --test scripts/release-vitrine.test.mjs
+          node scripts/release-vitrine.mjs gate .ops/vitrine-release.json .
+
+      - name: Exiger la CI main verte, y compris les deux parcours formulaire
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run_id="$(gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$RELEASE_SHA&event=push&per_page=20" \
+            --jq '.workflow_runs | map(select(.head_branch == "main")) | sort_by(.created_at) | reverse | .[0] | select(.status == "completed" and .conclusion == "success") | .id')"
+          [[ "$run_id" =~ ^[0-9]+$ ]]
+          gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs?filter=latest" > "$RUNNER_TEMP/vitrine-ci-jobs.json"
+          node --input-type=module - "$RUNNER_TEMP/vitrine-ci-jobs.json" <<'NODE'
+          import { readFileSync } from "node:fs";
+          const expected = ["Qualité applicative", "Base locale et pgTAP", "E2E production"];
+          const { jobs } = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          if (!Array.isArray(jobs) || !expected.every(name =>
+            jobs.some(job => job.name === name && job.status === "completed" && job.conclusion === "success")
+          )) throw new Error("Un des trois contrôles obligatoires manque sur ce SHA.");
+          NODE
+
+  candidate:
+    name: Candidate Vercel protégée
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: circuit
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ inputs.release_sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: circuit/.nvmrc
+      - name: Contrôler le projet et le contenu avant construction
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = "$RELEASE_SHA"
+          node circuit/scripts/release-vitrine.mjs gate circuit/.ops/vitrine-release.json circuit
+          node circuit/scripts/release-vitrine.mjs baseline circuit/.ops/vitrine-release.json
+
+      - name: Préparer le client Postgres si nécessaire
+        run: |
+          set -euo pipefail
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update -q
+            sudo apt-get install -y --no-install-recommends postgresql-client
+          fi
+
+      - name: Vérifier l’historique Supabase en lecture seule
+        env:
+          PRODUCTION_DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          command -v psql >/dev/null
+          node circuit/scripts/release-vitrine.mjs ledger circuit/.ops/vitrine-release.json candidate
+
+      - name: Installer la CLI Vercel épinglée sans secrets
+        run: npm install --prefix "$RUNNER_TEMP/tr1-vitrine-cli" --save-exact --no-fund --no-audit "vercel@$VERCEL_CLI_VERSION"
+
+      - name: Créer la candidate sans affecter de domaine
+        working-directory: candidate
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          HUBSPOT_ACCESS_TOKEN: ${{ secrets.HUBSPOT_ACCESS_TOKEN }}
+          AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+          LEAD_CAPTURE_SALT_OVERRIDE: ${{ secrets.LEAD_CAPTURE_SALT }}
+          LEAD_CAPTURE_ENABLED_OVERRIDE: ${{ vars.LEAD_CAPTURE_ENABLED }}
+          BOOKING_URL_OVERRIDE: ${{ vars.BOOKING_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$VERCEL_TOKEN" && test -n "$VERCEL_AUTOMATION_BYPASS_SECRET"
+          test -n "$SUPABASE_SECRET_KEY" && test -n "$HUBSPOT_ACCESS_TOKEN" && test -n "$AI_GATEWAY_API_KEY"
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          test -z "$(git status --porcelain)"
+          # Même configuration applicative que la release production standard, sans migration ni appel HubSpot.
+          LEAD_CAPTURE_SALT="${LEAD_CAPTURE_SALT_OVERRIDE:-$(printf 'tr1-lead-capture:%s' "$SUPABASE_SECRET_KEY" | sha256sum | awk '{print $1}')}"
+          LEAD_CAPTURE_ENABLED="${LEAD_CAPTURE_ENABLED_OVERRIDE:-true}"
+          BOOKING_URL="${BOOKING_URL_OVERRIDE:-}"
+          RECONCILE_TOKEN="$(printf 'tr1-hubspot-reconcile:%s' "$VERCEL_AUTOMATION_BYPASS_SECRET" | sha256sum | awk '{print $1}')"
+          echo "::add-mask::$LEAD_CAPTURE_SALT"
+          echo "::add-mask::$RECONCILE_TOKEN"
+          # La clé publique ci-dessous est déjà versionnée dans le workflow de release officiel.
+          PRODUCTION_SUPABASE_PUBLISHABLE_KEY="sb_publishable_dFtfD60cflPn_IqSZriScQ_g0TRS66x"
+          common_env=(
+            "APP_ENV=production"
+            "RELEASE_SHA=$RELEASE_SHA"
+            "NEXT_PUBLIC_SUPABASE_URL=$PRODUCTION_SUPABASE_URL"
+            "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PRODUCTION_SUPABASE_PUBLISHABLE_KEY"
+            "NEXT_PUBLIC_APP_URL=$PRODUCTION_URL"
+            "HUBSPOT_ACCESS_TOKEN=$HUBSPOT_ACCESS_TOKEN"
+            "AI_GATEWAY_API_KEY=$AI_GATEWAY_API_KEY"
+            "LEAD_CAPTURE_SALT=$LEAD_CAPTURE_SALT"
+            "LEAD_CAPTURE_ENABLED=$LEAD_CAPTURE_ENABLED"
+            "BOOKING_URL=$BOOKING_URL"
+            "TR1_HUBSPOT_MODE=write"
+            "TR1_HUBSPOT_WRITE_ENABLED=true"
+          )
+          vercel_args=(deploy --prod --skip-domain --yes)
+          for entry in "${common_env[@]}"; do
+            vercel_args+=(--build-env "$entry" --env "$entry")
+          done
+          url="$("$RUNNER_TEMP/tr1-vitrine-cli/node_modules/.bin/vercel" "${vercel_args[@]}" \
+            --env "SUPABASE_SECRET_KEY=$SUPABASE_SECRET_KEY" \
+            --env "TR1_INTERNAL_RECONCILE_TOKEN=$RECONCILE_TOKEN" \
+            --env "CRON_SECRET=$RECONCILE_TOKEN" | tail -n 1)"
+          [[ "$url" =~ ^https://tr-1-pharma-[a-z0-9-]+\.vercel\.app$ ]]
+          printf 'VITRINE_CANDIDATE_URL=%s\n' "$url" >> "$GITHUB_ENV"
+
+      - name: Vérifier les pages et les deux formulaires sans les soumettre
+        id: smoke
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: node circuit/scripts/release-vitrine.mjs candidate circuit/.ops/vitrine-release.json "$VITRINE_CANDIDATE_URL"
+
+      - name: Consigner la preuve de candidate
+        run: |
+          {
+            echo "### Vitrine : candidate protégée vérifiée"
+            printf -- '- SHA testé : %s\n' "$RELEASE_SHA"
+            printf -- '- URL protégée : %s\n' "$VITRINE_CANDIDATE_URL"
+            echo "- Aucun changement de domaine en mode prepare."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Promouvoir uniquement en mode publication confirmé
+        if: inputs.mode == 'publish'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          PRODUCTION_DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          node circuit/scripts/release-vitrine.mjs ledger circuit/.ops/vitrine-release.json candidate
+          node circuit/scripts/release-vitrine.mjs promote circuit/.ops/vitrine-release.json "$VITRINE_CANDIDATE_URL"
