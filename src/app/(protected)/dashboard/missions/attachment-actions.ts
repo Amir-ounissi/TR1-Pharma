@@ -1,5 +1,7 @@
 "use server";
 
+import { uploadMatchesDeclaredType } from "@/lib/security/upload-signature";
+
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireActiveBrand } from "@/lib/auth";
@@ -51,6 +53,9 @@ export async function uploadQualifiedMissionAttachmentAction(formData: FormData)
   }
 
   const { supabase, userId, brand } = await requireActiveBrand();
+  if (!(await uploadMatchesDeclaredType(file))) {
+    throw new Error("Le contenu du fichier ne correspond pas au format annoncé.");
+  }
   const objectPath = safeObjectName(brand.id, parsed.missionId, file.name);
 
   const { error: storageError } = await supabase.storage

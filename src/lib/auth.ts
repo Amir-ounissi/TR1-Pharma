@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { requireVerifiedAdminFactor } from "@/lib/security/admin-mfa-guard";
 import { createClient } from "@/lib/supabase/server";
 
 export const ACTIVE_BRAND_COOKIE = "tr1_active_brand";
@@ -33,7 +34,7 @@ export const requireUser = cache(async () => {
   return { supabase, userId: subject };
 });
 
-export const requirePlatformAdmin = cache(async () => {
+export const requirePlatformAdminIdentity = cache(async () => {
   const { supabase, userId } = await requireUser();
   await getUserProfile(supabase, userId);
   const membership = await getPlatformAdminMembership(supabase, userId);
@@ -41,6 +42,12 @@ export const requirePlatformAdmin = cache(async () => {
   if (!membership) redirect("/dashboard");
 
   return { supabase, userId };
+});
+
+export const requirePlatformAdmin = cache(async () => {
+  const identity = await requirePlatformAdminIdentity();
+  await requireVerifiedAdminFactor(identity.supabase);
+  return identity;
 });
 
 export const getBrandContexts = cache(async (): Promise<BrandContext[]> => {
@@ -66,7 +73,9 @@ export const getBrandContexts = cache(async (): Promise<BrandContext[]> => {
 export const isPlatformAdmin = cache(async () => {
   const { supabase, userId } = await requireUser();
   await getUserProfile(supabase, userId);
-  return Boolean(await getPlatformAdminMembership(supabase, userId));
+  const membership = await getPlatformAdminMembership(supabase, userId);
+  if (membership) await requireVerifiedAdminFactor(supabase);
+  return Boolean(membership);
 });
 
 export const requireCompletedOnboarding = cache(async () => {
