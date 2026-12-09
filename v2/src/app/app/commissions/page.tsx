@@ -53,7 +53,7 @@ export default async function CommissionsAdmin({searchParams}:{searchParams:Prom
 
     <section className="rounded-xl border border-[#eadac6] bg-[#fff8ed] p-5 text-sm leading-6 text-[#85572d]">
       <strong>Pour Vitalora, Bloomster et Nōto : EasyVRP indique 15 % sur les références.</strong>
-      <p className="mt-2">L'assiette, le fait générateur, la date d'effet, le bénéficiaire contractuel et d'éventuelles primes d'implantation ne sont pas définis dans le fichier transmis. Les règles sont donc préremplies <strong>en brouillon</strong>, sans calcul automatique de créance.</p>
+      <p className="mt-2">L’assiette, le fait générateur, la date d’effet, le bénéficiaire contractuel et d’éventuelles primes d’implantation ne sont pas définis dans le fichier transmis. Les règles sont donc préremplies <strong>en brouillon</strong>, sans calcul automatique de créance.</p>
       <p className="mt-2 text-xs">Source : Althesia_EasyVRP.xlsx, colonnes « Commission » et « Type Commission ».</p>
     </section>
 
@@ -94,7 +94,7 @@ export default async function CommissionsAdmin({searchParams}:{searchParams:Prom
                 <select name="trigger_event" defaultValue={c.trigger_event} className="rounded-lg border bg-white p-3 text-sm">
                   {Object.entries(triggerLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}
                 </select></label>
-              <label className="grid gap-1.5 text-xs font-semibold">Date d'effet
+              <label className="grid gap-1.5 text-xs font-semibold">Date d’effet
                 <input name="effective_from" type="date" defaultValue={c.effective_from??""}
                   className="rounded-lg border bg-white p-3 text-sm"/></label>
               <label className="grid gap-1.5 text-xs font-semibold">Référence justificative
@@ -106,7 +106,7 @@ export default async function CommissionsAdmin({searchParams}:{searchParams:Prom
               <div className="space-y-3 md:col-span-2">
                 <label className="flex items-start gap-2 text-sm font-medium">
                   <input type="checkbox" name="confirm" value="yes" defaultChecked={c.review_status==="confirmed"} className="mt-1"/>
-                  Je confirme l'assiette, le déclencheur et le justificatif contractuel.
+                  Je confirme l’assiette, le déclencheur et le justificatif contractuel.
                 </label>
                 <button className="rounded-lg bg-[#142941] px-5 py-3 text-sm font-bold text-white">Enregistrer {b.name}</button>
               </div>
@@ -117,7 +117,7 @@ export default async function CommissionsAdmin({searchParams}:{searchParams:Prom
 
         <div className="border-t bg-[#fafbfb] p-6">
           <h3 className="text-base font-bold">Primes et bonus de la marque</h3>
-          <p className="mt-1 text-xs leading-5 text-[#72828e]">Aucune prime d'implantation, d'objectif ou de réassort n'a été définie dans les documents fournis. Ajoute-la uniquement si la marque l'a confirmée.</p>
+          <p className="mt-1 text-xs leading-5 text-[#72828e]">Aucune prime d’implantation, d’objectif ou de réassort n’a été définie dans les documents fournis. Ajoute-la uniquement si la marque l’a confirmée.</p>
           {existing.length?<div className="mt-3 space-y-2">
             {existing.map(x=><div key={x.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-white p-3 text-xs">
               <div><strong>{x.title}</strong><p className="mt-1 text-[#6a7b88]">{Number(x.amount).toLocaleString("fr-FR")} {x.bonus_type==="percent"?"%":"€"} · {typeLabels[x.bonus_type]} · {x.review_status==="confirmed"?"Confirmée":"Brouillon"}</p></div>
@@ -133,7 +133,7 @@ export default async function CommissionsAdmin({searchParams}:{searchParams:Prom
                 className="rounded-lg border p-2.5 text-sm"/></label>
             <label className="grid gap-1 text-xs font-semibold">Mode
               <select name="bonus_type" className="rounded-lg border bg-white p-2.5 text-sm">
-                <option value="fixed">Montant fixe €</option><option value="per_unit">€ / unité</option><option value="percent">% de l'assiette</option>
+                <option value="fixed">Montant fixe €</option><option value="per_unit">€ / unité</option><option value="percent">% de l’assiette</option>
               </select></label>
             <label className="grid gap-1 text-xs font-semibold">Montant / taux
               <input name="amount" type="number" min="0" step=".01" required className="rounded-lg border p-2.5 text-sm"/></label>
@@ -164,12 +164,12 @@ export default async function CommissionsAdmin({searchParams}:{searchParams:Prom
 
     <section className="rounded-xl border bg-white p-6">
       <h2 className="text-lg font-bold">Conditions commerciales des pharmacies — séparées des commissions TR1</h2>
-      <p className="mt-2 text-sm text-[#73828f]">Elles sont issues du catalogue Althesia et ne doivent pas être saisies comme des primes d'agent.</p>
+      <p className="mt-2 text-sm text-[#73828f]">Elles sont issues du catalogue Althesia et ne doivent pas être saisies comme des primes d’agent.</p>
       <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
         <p className="rounded-lg bg-[#f4f7f8] p-4"><strong>Remises multimarques :</strong> 2 marques {program?.multi_2_pct??2.5}% · 3 marques {program?.multi_3_pct??5}% (minimum de 500 € / marque / an selon le catalogue)</p>
         <p className="rounded-lg bg-[#f4f7f8] p-4"><strong>Franco :</strong> 1 marque {program?.freight_1_ht??200} € · 2 marques {program?.freight_2_ht??300} € · 3 marques {program?.freight_3_ht??400} € HT</p>
       </div>
-      <p className="mt-4 text-xs text-[#758591]">Les remises annuelles sur CA N-1 figurent dans le document source : 2 %, 3 %, 5 %, 7 % selon seuil. Aucun calcul d'éligibilité automatique tant que les ventes et le périmètre contractuel ne sont pas vérifiés.</p>
+      <p className="mt-4 text-xs text-[#758591]">Les remises annuelles sur CA N-1 figurent dans le document source : 2 %, 3 %, 5 %, 7 % selon seuil. Aucun calcul d’éligibilité automatique tant que les ventes et le périmètre contractuel ne sont pas vérifiés.</p>
       <Link href="/app/althesia" className="mt-4 inline-block text-sm font-semibold underline">Voir le contrôle documentaire Althesia</Link>
     </section>
   </div>;

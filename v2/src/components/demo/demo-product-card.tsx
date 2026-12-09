@@ -36,7 +36,7 @@ export function DemoProductCard({product,tiers}:{
       </p>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#edf0f1] pt-3">
         <div>
-          <p className="text-[11px] font-medium text-[#73818c]">Prix d'achat HT · fictif</p>
+          <p className="text-[11px] font-medium text-[#73818c]">Prix d’achat HT · fictif</p>
           <p className="text-xl font-extrabold tabular-nums text-[#172e44]">{demoMoney(product.demo_price_ht)}</p>
         </div>
         <span className="rounded-lg border border-[#e0e6e8] bg-[#f6f8f8] px-2 py-1.5 text-[11px] font-semibold text-[#5a6a77]">

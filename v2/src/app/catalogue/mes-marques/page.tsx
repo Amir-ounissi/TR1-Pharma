@@ -45,7 +45,7 @@ export default async function InstalledBrandsPage({searchParams}:{searchParams:P
     <header className="rounded-2xl bg-[#142941] px-6 py-8 text-white sm:px-9">
       <p className="text-xs font-bold uppercase tracking-widest text-[#e9bd8c]">Gestion de vos gammes</p>
       <h1 className="mt-2 text-3xl font-extrabold">Mes marques implantées</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-[#dae4ea]">Retrouvez les marques déjà référencées dans votre officine et les produits éligibles au réassort. Une demande est suivie par TR1 en qualité d'intermédiaire.</p>
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-[#dae4ea]">Retrouvez les marques déjà référencées dans votre officine et les produits éligibles au réassort. Une demande est suivie par TR1 en qualité d’intermédiaire.</p>
     </header>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <p className="text-sm text-[#5d7080]">{installed.length} marque(s) implantée(s) dans votre pharmacie</p>
@@ -102,7 +102,7 @@ export default async function InstalledBrandsPage({searchParams}:{searchParams:P
         </article>)}
       </div>:<div className="rounded-xl border border-[#e2e8eb] bg-white p-6">
         <h3 className="text-base font-bold text-[#142941]">Réassort non encore disponible</h3>
-        <p className="mt-2 text-sm leading-6 text-[#71808c]">Cette marque peut être réellement implantée sans que ses fiches et tarifs soient encore validés dans TR1. Son implantation est conservée ; aucun tarif provisoire ni commande n'est affiché.</p>
+        <p className="mt-2 text-sm leading-6 text-[#71808c]">Cette marque peut être réellement implantée sans que ses fiches et tarifs soient encore validés dans TR1. Son implantation est conservée ; aucun tarif provisoire ni commande n’est affiché.</p>
       </div>}
       <Link href="/catalogue/mes-demandes" className="inline-block text-sm font-semibold underline">Suivre mes demandes de réassort</Link>
     </section>:null}

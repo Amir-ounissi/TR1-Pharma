@@ -56,7 +56,7 @@ export default async function AlthesiaPreview({searchParams}:{searchParams:Promi
           <p className="mt-1 text-xs leading-5 text-[#835c36]">
             Les données présentées proviennent des catalogues fournisseurs et ne constituent pas une offre ferme.
             Les tarifs historiques sont à reconfirmer auprès du mandant. Les références contenant des cannabinoïdes
-            restent consultables pour identification, sans prix d'achat ni parcours de commande.
+            restent consultables pour identification, sans prix d’achat ni parcours de commande.
             TR1 ne vend ni ne facture les produits.
           </p>
         </div>
@@ -116,7 +116,7 @@ export default async function AlthesiaPreview({searchParams}:{searchParams:Promi
             </div>
             <div className="mt-2 border-t border-[#edf1f2] pt-3">
               {blocked?
-                <><p className="text-[11px] font-semibold text-[#985326]">Informations d'achat non diffusées</p>
+                <><p className="text-[11px] font-semibold text-[#985326]">Informations d’achat non diffusées</p>
                   <p className="mt-1 text-xs leading-5 text-[#6e7d88]">Référence documentaire soumise à une revue réglementaire spécifique.</p></>:
                 <><p className="text-[11px] text-[#73828d]">PA HT du fournisseur · 1er palier</p>
                   <p className="text-xl font-extrabold text-[#142941]">{first?euro(first.price_ht):"Non renseigné"} <span className="text-xs font-normal text-[#697782]">/ unité</span></p>
@@ -133,6 +133,6 @@ export default async function AlthesiaPreview({searchParams}:{searchParams:Promi
       <p className="mt-3 text-sm font-semibold">Aucun produit ne correspond à ces filtres.</p>
       <Link href="/catalogue/althesia" className="mt-3 inline-block text-sm underline">Réinitialiser les filtres</Link>
     </div>}
-    <p className="text-xs leading-6 text-[#74828d]">TR1 PHARMA : intermédiaire commercial, non vendeur des références affichées. Les éventuels devis, disponibilités, contrats et facturations relèvent du fournisseur selon le mandat convenu. Sources : Althesia et Vitalora (septembre 2026), Bloomster (septembre 2025). Aucune conformité n'est présumée.</p>
+    <p className="text-xs leading-6 text-[#74828d]">TR1 PHARMA : intermédiaire commercial, non vendeur des références affichées. Les éventuels devis, disponibilités, contrats et facturations relèvent du fournisseur selon le mandat convenu. Sources : Althesia et Vitalora (septembre 2026), Bloomster (septembre 2025). Aucune conformité n’est présumée.</p>
   </div>;
 }

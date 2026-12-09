@@ -106,7 +106,7 @@ export default async function DemoBasket({searchParams}:{searchParams:Promise<{a
               <ShoppingBag size={16} aria-hidden="true"/> Valider la simulation
             </button>
           </form>
-          <p className="mt-3 text-[11px] leading-5 text-[#72808b]">Confirmation fictive uniquement. Aucun email ou bon de commande fournisseur n'est généré.</p>
+          <p className="mt-3 text-[11px] leading-5 text-[#72808b]">Confirmation fictive uniquement. Aucun email ou bon de commande fournisseur n’est généré.</p>
         </section>
         <div className="rounded-xl border border-[#e1e7e9] bg-[#f9fafb] p-5 text-xs leading-5 text-[#70808c]">
           <Truck size={18} className="mb-2" aria-hidden="true"/>

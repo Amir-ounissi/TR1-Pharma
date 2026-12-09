@@ -25,7 +25,7 @@ export default async function DemoRequests({searchParams}:{searchParams:Promise<
       <p className="mt-2 text-sm">Ces demandes restent exclusivement dans la base de démonstration. Aucune transmission fournisseur.</p>
     </header>
     {q.simulee==="1"?<p role="status" className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm font-bold text-green-800">
-      Demande fictive enregistrée avec succès. Aucun bon de commande réel n'a été créé.</p>:null}
+      Demande fictive enregistrée avec succès. Aucun bon de commande réel n’a été créé.</p>:null}
     {reqs.length?reqs.map(r=><section key={r.id} className="rounded-xl border bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h2 className="font-bold">Simulation n° {r.id.slice(0,8).toUpperCase()}</h2>

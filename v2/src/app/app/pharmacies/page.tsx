@@ -13,7 +13,7 @@ export default async function PharmaciesPage() {
       <input name="name" required minLength={2} placeholder="Nom de l'officine" className="rounded-lg border p-3"/>
       <input name="city" placeholder="Ville" className="rounded-lg border p-3"/>
       <input name="siret" pattern="[0-9]{14}" placeholder="SIRET facultatif" className="rounded-lg border p-3"/>
-      <button className="rounded-lg bg-[#142941] px-4 py-3 font-semibold text-white">Ajouter l'officine</button>
+      <button className="rounded-lg bg-[#142941] px-4 py-3 font-semibold text-white">Ajouter l’officine</button>
     </form>
     <div className="overflow-hidden rounded-xl border bg-white">
       {(data ?? []).length ? data?.map(x=><div key={x.id} className="flex justify-between gap-4 border-b px-5 py-4">

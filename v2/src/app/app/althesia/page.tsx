@@ -36,8 +36,8 @@ export default async function AlthesiaQuality({searchParams}:{searchParams:Promi
       <p className="text-xs font-bold uppercase tracking-widest text-[#a55925]">Contrôle des sources</p>
       <h1 className="mt-2 text-3xl font-bold">Althesia — Données et conformité</h1>
       <p className="mt-2 text-sm leading-6 text-[#6e7d89]">
-        Les informations extraites des PDF et d'EasyVRP sont préparées en brouillon.
-        Les prix ne sont pas reconfirmés et aucune fiche n'est publiée commercialement.
+        Les informations extraites des PDF et d’EasyVRP sont préparées en brouillon.
+        Les prix ne sont pas reconfirmés et aucune fiche n’est publiée commercialement.
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <Link href="/app/commissions" className="rounded-lg bg-[#142941] px-4 py-3 text-sm font-semibold text-white">Paramétrer commissions & primes</Link>

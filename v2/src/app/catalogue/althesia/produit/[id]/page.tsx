@@ -21,7 +21,7 @@ export default async function AlthesiaDetails({params}:{params:Promise<{id:strin
     <div className={`rounded-xl border px-5 py-4 text-xs leading-5 ${blocked?"border-red-200 bg-red-50 text-red-800":"border-[#eadbc2] bg-[#fff9ef] text-[#81532b]"}`}>
       <div className="flex items-start gap-2"><ShieldAlert size={18} className="mt-0.5 shrink-0"/>
         <p><strong>{blocked?"Référence contenant des cannabinoïdes : présentation documentaire uniquement.":"Produit présenté par TR1 en qualité d'intermédiaire commercial."}</strong>
-        {" "}TR1 ne vend ni ne facture ces produits. Les compositions et allégations nécessitent une vérification ; les éventuels tarifs du fournisseur ne valent pas offre ferme. Aucune commande n'est possible sur cette page.</p>
+        {" "}TR1 ne vend ni ne facture ces produits. Les compositions et allégations nécessitent une vérification ; les éventuels tarifs du fournisseur ne valent pas offre ferme. Aucune commande n’est possible sur cette page.</p>
       </div>
     </div>
 
@@ -73,12 +73,12 @@ export default async function AlthesiaDetails({params}:{params:Promise<{id:strin
         {blocked?<section className="rounded-xl border border-[#eadac8] bg-[#fffaf2] p-5">
           <h2 className="text-sm font-bold text-[#7f4c25]">Référence documentaire — statut réglementaire à vérifier</h2>
           <p className="mt-3 text-xs leading-6 text-[#785c47]">
-            Les informations de prix d'achat, les offres et les marges ne sont pas diffusées pour cette référence.
+            Les informations de prix d’achat, les offres et les marges ne sont pas diffusées pour cette référence.
             Les denrées alimentaires contenant du CBD ne sont pas autorisées à la vente en France selon les autorités.
             Le régime applicable à cette forme de produit doit être confirmé avant toute prospection commerciale.
           </p>
           <a href="https://agriculture.gouv.fr/node/110883" target="_blank" rel="noopener noreferrer"
-            className="mt-4 inline-block text-xs font-semibold underline">Consulter le ministère de l'Agriculture</a>
+            className="mt-4 inline-block text-xs font-semibold underline">Consulter le ministère de l’Agriculture</a>
         </section>:<section className="rounded-xl border border-[#d5e0e5] bg-white p-5 shadow-[0_5px_20px_rgb(14_29_49/0.06)]">
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#946038]">Conditions fournisseur historiques — à reconfirmer</p>
           <p className="mt-4 text-xs text-[#6e7c88]">Prix de vente conseillé TTC (source)</p>
@@ -101,7 +101,7 @@ export default async function AlthesiaDetails({params}:{params:Promise<{id:strin
           </div>
           {p.offers.length>0 && pvc!==null && <div className="mt-4 rounded-lg bg-[#f6f8f9] p-4">
             <div className="flex items-center gap-2"><Calculator size={17} className="text-[#5e7383]"/><h3 className="text-xs font-bold text-[#142941]">Coefficient et marge par palier</h3></div>
-            <p className="mt-2 text-[11px] leading-5 text-[#788690]">Coefficient multiplicateur = PVC TTC ÷ coût d'achat HT net par unité livrée, UG comprises. Taux de marque indicatif calculé sur le PVC HT. Hors frais, remise multi-marques et autres coûts. Prix source non reconfirmés.</p>
+            <p className="mt-2 text-[11px] leading-5 text-[#788690]">Coefficient multiplicateur = PVC TTC ÷ coût d’achat HT net par unité livrée, UG comprises. Taux de marque indicatif calculé sur le PVC HT. Hors frais, remise multi-marques et autres coûts. Prix source non reconfirmés.</p>
             <div className="mt-3 space-y-2">
               {p.offers.map(o=>{
                 const cal=althesiaPricing(o,pvc,vat);
@@ -113,7 +113,7 @@ export default async function AlthesiaDetails({params}:{params:Promise<{id:strin
             </div>
           </div>}
           <p className="mt-4 rounded-lg border border-[#eadbc4] bg-[#fff9ef] p-3 text-[11px] leading-5 text-[#82552d]">
-            Ces tarifs du fournisseur ne sont pas confirmés et ne constituent pas une offre d'achat.
+            Ces tarifs du fournisseur ne sont pas confirmés et ne constituent pas une offre d’achat.
           </p>
         </section>}
         <section className="rounded-xl border border-[#e1e7e9] bg-white p-5">
@@ -126,6 +126,6 @@ export default async function AlthesiaDetails({params}:{params:Promise<{id:strin
         </section>
       </aside>
     </div>
-    <p className="text-xs text-[#788691]">TR1 PHARMA : présentation et négociation pour le compte des marques représentées, sans facturation ni livraison des produits. Aucune commande possible ici. Avant toute prospection ou vente : confirmer le mandat, le tarif, l'étiquetage, les allégations et le cadre réglementaire applicable.</p>
+    <p className="text-xs text-[#788691]">TR1 PHARMA : présentation et négociation pour le compte des marques représentées, sans facturation ni livraison des produits. Aucune commande possible ici. Avant toute prospection ou vente : confirmer le mandat, le tarif, l’étiquetage, les allégations et le cadre réglementaire applicable.</p>
   </div>;
 }

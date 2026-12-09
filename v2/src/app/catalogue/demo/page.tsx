@@ -93,7 +93,7 @@ export default async function VitaloraDemo({ searchParams }: {searchParams: Prom
     </div>
 
     {filters.erreur && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800">
-      Impossible d'ajouter ce produit : vérifie l'accès et le multiple de commande.
+      Impossible d’ajouter ce produit : vérifie l’accès et le multiple de commande.
     </p>}
 
     <section className="rounded-xl border border-[#e1e7eb] bg-white p-4 shadow-[0_2px_10px_rgb(14_29_49/0.03)]">
