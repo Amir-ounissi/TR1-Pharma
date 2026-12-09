@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { Tr1BrandLogo } from "@/components/brand/tr1-brand-logo";
 import { MarketingTrackedLink } from "@/components/marketing/marketing-events";
 import { MobilePublicNav } from "@/components/marketing/mobile-public-nav";
@@ -14,15 +13,13 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             <Tr1BrandLogo className="block h-[58px] w-[96px] shrink-0" />
           </Link>
           <div className="ml-0 hidden h-8 w-px bg-[var(--tr1-navy)]/15 lg:ml-2 lg:block" aria-hidden="true" />
-          <p className="hidden max-w-40 text-xs leading-5 text-[#515d6b] 2xl:block">Votre marque en pharmacie<br/>et parapharmacie</p>
-          <nav aria-label="Navigation principale" className="ml-auto hidden items-center gap-5 text-[13px] font-semibold text-[var(--tr1-navy)] lg:flex">
-            <Link className="py-3 transition hover:text-[var(--tr1-orange)]" href="/#marques">Accompagnement marques</Link>
-            <Link className="py-3 transition hover:text-[var(--tr1-orange)]" href="/#terrain">Suivi terrain</Link>
-            <Link className="py-3 transition hover:text-[var(--tr1-orange)]" href="/#reseau">Le réseau TR1</Link>
-            <Link className="py-3 transition hover:text-[var(--tr1-orange)]" href="/#pharmacies">Pharmacies</Link>
+          <p className="hidden max-w-40 text-xs leading-5 text-[#515d6b] 2xl:block">Développement<br/>en officine</p>
+          <nav aria-label="Navigation principale" className="ml-auto hidden items-center gap-6 text-sm font-semibold text-[var(--tr1-navy)] lg:flex">
+            <Link className="py-3 transition hover:text-[#ad4b08]" href="/#pharmacies">Notre accompagnement</Link>
+            <Link className="py-3 transition hover:text-[#ad4b08]" href="/#marques">Vous êtes une marque ?</Link>
           </nav>
-          <MarketingTrackedLink className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-[5px] bg-[var(--tr1-orange)] px-3 text-xs font-bold text-[var(--tr1-navy)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--tr1-orange)] sm:gap-3 sm:px-4 lg:ml-3" event="primary_cta_click" href="/#contact-marque" properties={{ placement: "header" }}>
-            <span className="sm:hidden">Votre marque</span><span className="hidden sm:inline">Parlons de votre marque</span> <ArrowUpRight size={16} aria-hidden="true" />
+          <MarketingTrackedLink className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-[5px] bg-[var(--tr1-orange)] px-3 text-xs font-bold text-[var(--tr1-navy)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--tr1-orange)] sm:gap-3 sm:px-4 sm:text-sm lg:ml-3" event="primary_cta_click" href="/#contact-pharmacie" properties={{ placement: "header_pharmacy" }}>
+            <span className="sm:hidden">Mon officine</span><span className="hidden sm:inline">Échanger pour mon officine</span>
           </MarketingTrackedLink>
           <MobilePublicNav />
           <Link className="hidden min-h-11 items-center px-1 text-xs text-[#515d6b] transition hover:text-[var(--tr1-navy)] lg:inline-flex" href="/connexion">Connexion</Link>
