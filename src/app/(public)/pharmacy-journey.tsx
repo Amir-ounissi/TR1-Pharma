@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useRef, useState, type KeyboardEvent } from "react";
 import styles from "./landing-editorial.module.css";
 
@@ -80,7 +79,8 @@ export function PharmacyJourney() {
           hidden={index !== active}
         >
           <div className={styles.journeyCopy}><h3>{step.title}</h3><p>{step.body}</p></div>
-          <Image src={step.image} alt={step.alt} width={1360} height={766} sizes="(max-width: 700px) 90vw, (max-width: 1300px) 46vw, 630px" />
+          {/* Les illustrations sont des fichiers statiques ; pas de traitement d’image côté serveur. */}
+          <img src={step.image} alt={step.alt} width={1360} height={766} loading="lazy" decoding="async" />
         </div>
       ))}
     </div>
