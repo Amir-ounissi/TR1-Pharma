@@ -13,6 +13,7 @@ export default async function CockpitLayout({ children }: { children: React.Reac
       </Link>
       <p className="mb-3 px-4 text-xs font-bold uppercase tracking-widest text-white/45">Mon espace TR1</p>
       <OwnerNavigation />
+      <Link href="/auth/securite" className="mt-4 block px-4 text-sm text-white/85 hover:text-white">Sécurité du compte</Link>
       <form action={signOutAction} className="mt-8 border-t border-white/15 pt-6">
         <button className="px-4 text-sm text-white/70 hover:text-white">Se déconnecter</button>
       </form>

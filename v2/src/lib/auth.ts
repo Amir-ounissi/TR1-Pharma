@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { requireVerifiedAdminFactor } from "@/lib/security/admin-mfa-guard";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 export type UserRole = "owner" | "pharmacy";
@@ -16,9 +17,14 @@ export async function getViewer() {
     ? { db, user, role: profile.role as UserRole, name: profile.display_name as string | null }
     : null;
 }
-export async function requireOwner() {
+export async function requireOwnerIdentity() {
   const viewer = await getViewer();
   if (!viewer || viewer.role !== "owner") redirect("/connexion/tr1");
+  return viewer;
+}
+export async function requireOwner() {
+  const viewer = await requireOwnerIdentity();
+  await requireVerifiedAdminFactor(viewer.db);
   return viewer;
 }
 export async function requirePharmacy() {
