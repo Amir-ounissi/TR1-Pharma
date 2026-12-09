@@ -18,7 +18,7 @@ export default async function AdminVitaloraDemo() {
     <header>
       <p className="text-xs font-extrabold uppercase tracking-widest text-[#ad4b08]">Environnement fictif · cloisonné</p>
       <h1 className="mt-2 text-3xl font-bold">Pilote Vitalora — Démonstration</h1>
-      <p className="mt-2 text-sm text-[#69717d]">Ce cockpit n'affiche aucune vraie commande et ne transmet rien au fournisseur. Les prix et conditions de test ne sont pas commerciaux.</p>
+      <p className="mt-2 text-sm text-[#69717d]">Ce cockpit n’affiche aucune vraie commande et ne transmet rien au fournisseur. Les prix et conditions de test ne sont pas commerciaux.</p>
     </header>
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {[

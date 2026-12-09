@@ -48,7 +48,7 @@ export default async function PharmacyPilot() {
       <h1 className="mt-2 text-3xl font-bold">VK SWISS · Pharmacie Plein Sud</h1>
       <p className="mt-2 max-w-3xl text-sm leading-6 text-[#69717d]">
         Pharmacie de Pérols, enregistrée dans la V2 depuis la base historique en lecture seule. Cette page est
-        réservée au propriétaire TR1. Il ne s'agit pas d'un catalogue accessible au client.
+        réservée au propriétaire TR1. Il ne s’agit pas d’un catalogue accessible au client.
       </p>
     </header>
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -63,7 +63,7 @@ export default async function PharmacyPilot() {
       </div>)}
     </div>
     <section className="rounded-xl border bg-white p-6">
-      <h2 className="text-xl font-bold">Conditions d'ouverture du pilote</h2>
+      <h2 className="text-xl font-bold">Conditions d’ouverture du pilote</h2>
       <div className="mt-3">
         <StatusLine done={!!pharmacy} label="Pharmacie identifiée dans la V2"
           detail={pharmacy?`${pharmacy.name} — ${pharmacy.city}. Aucun compte client ni email de contact n'a été importé.`:"Pharmacie non trouvée."}/>
@@ -90,7 +90,7 @@ export default async function PharmacyPilot() {
     </section>
     <section className="rounded-xl border bg-white p-6">
       <h2 className="text-xl font-bold">Aperçu interne des fiches VK SWISS</h2>
-      <p className="mt-2 text-sm text-[#69717d]">Tarifs repris de l'ancien catalogue : valeurs indicatives internes, non confirmées et non visibles par les pharmacies.</p>
+      <p className="mt-2 text-sm text-[#69717d]">Tarifs repris de l’ancien catalogue : valeurs indicatives internes, non confirmées et non visibles par les pharmacies.</p>
       <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {items.map(x=><article key={x.id} className="overflow-hidden rounded-lg border">
           <div className="flex h-40 items-center justify-center bg-[#f9f9f8] p-3">

@@ -51,7 +51,7 @@ export default async function OwnerBrandInstallations({searchParams}:{
     {qs.enregistre==="1"||qs.visibilite==="1"||qs.demande==="1"?
       <p role="status" className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm font-semibold text-green-800">Modifications enregistrées.</p>:null}
     <section className="rounded-xl border bg-white p-6">
-      <h2 className="text-xl font-bold">1. Situation d'une officine</h2>
+      <h2 className="text-xl font-bold">1. Situation d’une officine</h2>
       <form method="GET" action="/app/implantations" className="mt-4 flex flex-wrap gap-2">
         <select name="pharmacie" defaultValue={pharmacy?.id||""}
           className="min-w-56 flex-1 rounded-lg border bg-white p-3 text-sm" required>
@@ -74,7 +74,7 @@ export default async function OwnerBrandInstallations({searchParams}:{
                   <option value="not_implanted">Non implantée</option>
                 </select>
               </label>
-              <label className="grid gap-1 text-xs font-semibold">Preuve d'implantation
+              <label className="grid gap-1 text-xs font-semibold">Preuve d’implantation
                 <input name="source_reference" defaultValue={r?.source_reference??""}
                   placeholder="Commande, visite, accord pharmacie…"
                   className="rounded-lg border p-2.5 text-sm"/>
@@ -123,7 +123,7 @@ export default async function OwnerBrandInstallations({searchParams}:{
         </div>):<p className="py-6 text-sm text-[#71808c]">Aucune demande de référencement pour le moment.</p>}
       </div>
     </section>
-    <p className="flex items-start gap-2 text-xs text-[#72808b]"><ShieldCheck size={16} className="shrink-0"/>L'implantation et les droits d'accès sont indépendants : enregistrer « implantée » ne publie pas automatiquement une marque, n'active aucun tarif et ne crée aucune commande.</p>
+    <p className="flex items-start gap-2 text-xs text-[#72808b]"><ShieldCheck size={16} className="shrink-0"/>L’implantation et les droits d’accès sont indépendants : enregistrer « implantée » ne publie pas automatiquement une marque, n’active aucun tarif et ne crée aucune commande.</p>
     <Link href="/app/acces" className="inline-block text-sm font-semibold text-[#1b5677] underline">Gérer séparément les autorisations B2B</Link>
   </div>;
 }

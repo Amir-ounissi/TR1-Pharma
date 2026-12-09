@@ -14,7 +14,7 @@ export default async function BrandTermsPage({searchParams}:{searchParams:Promis
   const brands=b.data||[],selected=brands.find(x=>x.id===query.marque)||brands[0],term=t.data?.find(x=>x.brand_id===selected?.id);
   return <div className="space-y-6">
     <div><h1 className="text-3xl font-bold">Conditions commerciales</h1>
-      <p className="mt-2 text-sm text-[#69717d]">Conditions fournisseurs et logistique par marque. Elles restent privées : aucun tarif fournisseur ne s'affiche automatiquement dans le catalogue pharmacie.</p></div>
+      <p className="mt-2 text-sm text-[#69717d]">Conditions fournisseurs et logistique par marque. Elles restent privées : aucun tarif fournisseur ne s’affiche automatiquement dans le catalogue pharmacie.</p></div>
     {query.enregistre==="1"?<p role="status" className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm font-bold text-green-800">Conditions enregistrées.</p>:null}
     <nav aria-label="Choisir la marque" className="flex flex-wrap gap-2">
       {brands.map(x=><Link key={x.id} href={"/app/conditions?marque="+x.id} className={"rounded-lg px-3 py-2 text-sm font-bold "+(selected?.id===x.id?"bg-[#142941] text-white":"border bg-white")}>{x.name}</Link>)}
@@ -40,7 +40,7 @@ export default async function BrandTermsPage({searchParams}:{searchParams:Promis
       <label className="flex items-start gap-2 text-sm"><input name="confirmed_terms" type="checkbox" value="yes" className="mt-1"/>
         Je confirme avoir contrôlé ces conditions auprès du fournisseur ou de la marque.</label>
       <button className="rounded-lg bg-[#142941] px-5 py-3 text-sm font-bold text-white">Enregistrer les conditions</button>
-    </form>:<div className="rounded-xl border bg-white p-6 text-sm text-[#69717d]">Créer d'abord une marque depuis « Mes marques ».</div>}
+    </form>:<div className="rounded-xl border bg-white p-6 text-sm text-[#69717d]">Créer d’abord une marque depuis « Mes marques ».</div>}
     <p className="text-xs text-[#69717d]">Les prix de vente du catalogue B2B se gèrent séparément, dans la fiche de chaque produit et ses paliers de quantité.</p>
   </div>;
 }

@@ -40,8 +40,8 @@ export default async function PharmacyDiscovery({searchParams}:{
       </div>
     </header>
 
-    {params.demande==="1"?<p role="status" className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm font-semibold text-green-800">Votre demande a été enregistrée dans le suivi TR1. Aucune commande n'a été créée.</p>:null}
-    {params.erreur?<p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">La demande n'a pas pu être enregistrée. Vérifiez votre accès et réessayez.</p>:null}
+    {params.demande==="1"?<p role="status" className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm font-semibold text-green-800">Votre demande a été enregistrée dans le suivi TR1. Aucune commande n’a été créée.</p>:null}
+    {params.erreur?<p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">La demande n’a pas pu être enregistrée. Vérifiez votre accès et réessayez.</p>:null}
 
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {other.map((b,index)=>{
@@ -58,8 +58,8 @@ export default async function PharmacyDiscovery({searchParams}:{
           <div className="mt-5 rounded-lg border border-[#e4eaec] bg-[#f7f9f9] p-4">
             <p className="flex items-center gap-2 text-xs font-extrabold text-[#24465b]"><Layers3 size={15}/>Référencement officinal</p>
             {brandOffers.length>0
-              ?<p className="mt-2 text-sm text-[#637583]">{brandOffers.length} offre(s) d'implantation publiée(s).</p>
-              :<p className="mt-2 text-sm leading-6 text-[#637583]">Demandez une étude d'implantation et les conditions professionnelles applicables à votre officine.</p>}
+              ?<p className="mt-2 text-sm text-[#637583]">{brandOffers.length} offre(s) d’implantation publiée(s).</p>
+              :<p className="mt-2 text-sm leading-6 text-[#637583]">Demandez une étude d’implantation et les conditions professionnelles applicables à votre officine.</p>}
             <Link href={"/catalogue/decouvrir/"+b.slug} className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[#195671] hover:underline">
               Consulter la présentation <ArrowRight size={15}/>
             </Link>
@@ -76,7 +76,7 @@ export default async function PharmacyDiscovery({searchParams}:{
                 <label className="block text-xs font-semibold text-[#5d707e]">Votre besoin <span className="font-normal">(facultatif)</span>
                   <input name="note" maxLength={800} placeholder="Ex. : rendez-vous de présentation" className="mt-1 w-full rounded-lg border border-[#d6dfe3] px-3 py-2.5 text-sm"/>
                 </label>
-                <button className="w-full rounded-lg bg-[#142941] px-4 py-3 text-sm font-bold text-white hover:bg-[#26425b]">Demander une étude d'implantation</button>
+                <button className="w-full rounded-lg bg-[#142941] px-4 py-3 text-sm font-bold text-white hover:bg-[#26425b]">Demander une étude d’implantation</button>
               </form>}
           </div>
           <span className="sr-only">Marque {index+1} sur {other.length}</span>
@@ -92,6 +92,6 @@ export default async function PharmacyDiscovery({searchParams}:{
       <div className="rounded-xl border bg-white p-5"><Headset size={20} className="text-[#31556b]"/><h2 className="mt-3 font-bold text-[#142941]">Suivi commercial</h2><p className="mt-2 text-sm leading-6 text-[#687b88]">TR1 centralise vos demandes et reste votre interlocuteur terrain. La marque assure la facturation et la logistique.</p></div>
     </section>
 
-    <p className="text-xs leading-6 text-[#73828c]">Une demande de présentation ou d'étude d'implantation n'est pas une commande et ne crée aucun engagement d'achat. Les conditions définitives, la disponibilité, la facturation et la livraison sont confirmées par la marque concernée.</p>
+    <p className="text-xs leading-6 text-[#73828c]">Une demande de présentation ou d’étude d’implantation n’est pas une commande et ne crée aucun engagement d’achat. Les conditions définitives, la disponibilité, la facturation et la livraison sont confirmées par la marque concernée.</p>
   </div>;
 }

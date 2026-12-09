@@ -54,7 +54,8 @@ export default async function PublicCatalogueRequestsPage() {
   const catalogue= presentationLeads.some(l=>interests(l.selection_items).length>0)?await db.rpc("public_catalogue_data"):{data:null};
   const referenceNames=new Map((catalogue.data as {products?:{id:string;name:string}[]}|null)?.products?.map(p=>[p.id,p.name])??[]);
   const termsByBrand = new Map((terms.data??[]).map(x=>[x.brand_id,x]));
-  const itemsByRequest = new Map<string, any[]>();
+  type RequestLine = NonNullable<typeof items.data>[number];
+  const itemsByRequest = new Map<string, RequestLine[]>();
   for (const item of items.data??[]) {
     const rows = itemsByRequest.get(item.request_id) ?? [];
     rows.push(item);
@@ -154,7 +155,7 @@ export default async function PublicCatalogueRequestsPage() {
           </div> : null}
 
           <div className="mt-4 divide-y border-y">
-            {lines.map((line:any,i:number)=><div key={i} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+            {lines.map((line,i)=><div key={i} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
               <div><p className="font-semibold text-[#253f52]">{line.product_name}</p><p className="mt-1 text-xs text-[#74838d]">{line.sku} · {line.quantity} unité(s) · TVA {Number(line.vat_rate)} %</p></div>
               <div className="text-right"><p className="font-bold">{euro(line.line_total_ht)} HT</p><p className="text-xs text-[#74838d]">{euro(line.unit_price_ht)} / unité</p></div>
             </div>)}
@@ -163,8 +164,8 @@ export default async function PublicCatalogueRequestsPage() {
           {!complete&&<p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">Demande incomplète dans cette liste. Ne pas transmettre avant contrôle du document détaillé.</p>}
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Link href={"/app/catalogue-public/"+request.id+"/document"} target="_blank" className="rounded-lg border px-4 py-2.5 text-xs font-bold">Récapitulatif complet / PDF</Link>
-            {mailHref ? <a href={mailHref} className="inline-flex items-center gap-2 rounded-lg bg-[#eaf2f4] px-4 py-2.5 text-xs font-bold text-[#244e66]"><Mail size={15}/> Préparer l'e-mail fournisseur</a>
-              : <Link href={"/app/conditions?marque="+request.brand_id} className="inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-xs font-semibold text-[#526b7b]">Renseigner l'e-mail fournisseur</Link>}
+            {mailHref ? <a href={mailHref} className="inline-flex items-center gap-2 rounded-lg bg-[#eaf2f4] px-4 py-2.5 text-xs font-bold text-[#244e66]"><Mail size={15}/> Préparer l’e-mail fournisseur</a>
+              : <Link href={"/app/conditions?marque="+request.brand_id} className="inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-xs font-semibold text-[#526b7b]">Renseigner l’e-mail fournisseur</Link>}
             <span className="text-xs text-[#71818b]">{supplierEmail ? "Destinataire vérifié : " + supplierEmail : "Aucune adresse fournisseur vérifiée"}</span>
           </div>
 
@@ -177,14 +178,14 @@ export default async function PublicCatalogueRequestsPage() {
               <input name="admin_note" defaultValue={request.admin_note??""} maxLength={2000} className="h-10 rounded-lg border px-3 text-sm"/>
             </label>
             <button className="h-10 rounded-lg bg-[#142941] px-4 text-xs font-bold text-white">Enregistrer</button>
-            {request.status==="verifying" ? <label className="flex items-start gap-2 text-xs text-[#647987] md:col-span-3"><input type="checkbox" name="transmission_confirmed" value="yes" className="mt-0.5"/>J'ai réellement transmis cette demande à la marque (obligatoire pour passer au statut « Transmise »).</label> : null}
-            {request.status==="received" ? <p className="text-[11px] text-[#74838d] md:col-span-3">Passe d'abord la demande à « À vérifier », puis confirme la transmission après l'envoi au fournisseur.</p> : null}
+            {request.status==="verifying" ? <label className="flex items-start gap-2 text-xs text-[#647987] md:col-span-3"><input type="checkbox" name="transmission_confirmed" value="yes" className="mt-0.5"/>J’ai réellement transmis cette demande à la marque (obligatoire pour passer au statut « Transmise »).</label> : null}
+            {request.status==="received" ? <p className="text-[11px] text-[#74838d] md:col-span-3">Passe d’abord la demande à « À vérifier », puis confirme la transmission après l’envoi au fournisseur.</p> : null}
           </form>
           {request.forwarded_at ? <p className="mt-3 text-xs text-[#71818b]">Transmission enregistrée le {new Date(request.forwarded_at).toLocaleString("fr-FR")}</p> : null}
           {request.admin_note ? <p className="mt-2 text-xs text-[#647987]"><strong>Note interne :</strong> {request.admin_note}</p> : null}
         </article>;
       }) : <div className="rounded-xl border border-dashed bg-white p-8 text-center"><Store size={30} className="mx-auto text-[#82939d}"/><h2 className="mt-3 font-bold text-[#142941]">Aucune demande pour le moment</h2><p className="mt-2 text-sm text-[#6c7d88]">Les demandes envoyées depuis le lien public apparaîtront ici, séparées par marque.</p></div>}
     </section>
-    <p className="text-xs leading-5 text-[#71818b]">La préparation d'un e-mail ouvre votre messagerie ; aucun e-mail n'est envoyé automatiquement. La marque reste responsable de la confirmation, de la facturation et de la logistique.</p>
+    <p className="text-xs leading-5 text-[#71818b]">La préparation d’un e-mail ouvre votre messagerie ; aucun e-mail n’est envoyé automatiquement. La marque reste responsable de la confirmation, de la facturation et de la logistique.</p>
   </div>;
 }

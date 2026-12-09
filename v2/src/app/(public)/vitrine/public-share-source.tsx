@@ -1,22 +1,25 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useRef} from "react";
 import {shareCodePattern} from "@/lib/public-catalogue-links";
 
 const key = "tr1-public-catalogue-share-v1";
 
 export function PublicShareSource({initialCode,completed}:{initialCode:string;completed:boolean}) {
-  const [code,setCode]=useState(initialCode);
+  const field=useRef<HTMLInputElement>(null);
   useEffect(()=>{
+    let code=initialCode;
     try {
-      if(completed){window.sessionStorage.removeItem(key);setCode("");return;}
-      if(initialCode){
+      if(completed){
+        window.sessionStorage.removeItem(key);
+        code="";
+      }else if(initialCode){
         window.sessionStorage.setItem(key,initialCode);
-        setCode(initialCode);
       }else{
         const saved=window.sessionStorage.getItem(key)??"";
-        setCode(shareCodePattern.test(saved)?saved:"");
+        code=shareCodePattern.test(saved)?saved:"";
       }
-    }catch{setCode(initialCode);}
+    }catch{code=completed?"":initialCode;}
+    if(field.current)field.current.value=code;
   },[initialCode,completed]);
-  return <input type="hidden" name="public_share_code" value={code}/>;
+  return <input ref={field} type="hidden" name="public_share_code" defaultValue={completed?"":initialCode}/>;
 }
