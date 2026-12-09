@@ -163,9 +163,9 @@ export default function LandingPage() {
 
       <section id="amir" className={styles.founder} aria-labelledby="founder-title">
         <div className={`${styles.container} ${styles.founderGrid}`}>
-          <h2 id="founder-title">Votre interlocuteur : Amir Ounissi</h2>
+          <h2 id="founder-title">Votre interlocuteur en officine</h2>
           <div>
-            <p className={styles.founderRole}>Fondateur de TR1 PHARMA</p>
+            <p className={styles.founderRole}>Amir Ounissi, fondateur de TR1 PHARMA</p>
             <p className={styles.bodyCopy}>Je suis votre interlocuteur pour choisir les gammes, organiser les actions en officine et faire le point après leur mise en rayon.</p>
             <a href="https://fr.linkedin.com/in/amirounissi" target="_blank" rel="noopener noreferrer" className={styles.textCta}>Découvrir mon parcours sur LinkedIn</a>
           </div>
