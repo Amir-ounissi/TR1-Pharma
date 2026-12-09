@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
 import { LeadForm } from "@/components/marketing/lead-form";
 import { FieldReferences } from "@/components/marketing/field-references";
-import { PharmacyIllustration } from "@/components/marketing/pharmacy-illustration";
+import { PharmacyJourney } from "./pharmacy-journey";
 import { MarketingPageEvent, MarketingTrackedLink } from "@/components/marketing/marketing-events";
 import { RecoveryHashRedirect } from "@/components/auth/recovery-hash-redirect";
 import styles from "./landing-editorial.module.css";
 
 const pageTitle = "TR1 PHARMA — Développement commercial en pharmacie";
-const pageDescription = "TR1 PHARMA accompagne les marques de santé, beauté et bien-être en pharmacie et parapharmacie, du sell-in au sell-out : ouverture de comptes, formation, animation et suivi terrain.";
+const pageDescription = "Terrain Pharma accompagne les officines et les marques, du choix des gammes au suivi des ventes : implantation, formation au comptoir, animation et réassort.";
 const publicUrl = "https://www.tr1pharma.com/";
 
 export const metadata: Metadata = {
@@ -61,27 +62,74 @@ export default function LandingPage() {
       <section className={styles.hero} aria-labelledby="hero-title">
         <div className={`${styles.container} ${styles.heroGrid}`}>
           <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}>DÉVELOPPEMENT COMMERCIAL EN PHARMACIE & PARAPHARMACIE</p>
-            <h1 id="hero-title">Votre partenaire terrain, <span>du sell-in au sell-out.</span></h1>
-            <p className={styles.heroIntro}>TR1 PHARMA accompagne les marques et les pharmacies pour implanter les gammes, former les équipes et développer les ventes en officine.</p>
+            <p className={styles.eyebrow}>POUR LES PHARMACIES ET PARAPHARMACIES</p>
+            <h1 id="hero-title">Du premier référencement aux ventes au comptoir, <span>un partenaire qui reste.</span></h1>
+            <p className={styles.heroIntro}>On choisit avec vous les gammes adaptées à votre clientèle. Une fois en rayon, on forme votre équipe, on organise les mises en avant et on suit les ventes avec vous pour ajuster les réassorts.</p>
             <div className={styles.heroActions}>
-              <MarketingTrackedLink event="primary_cta_click" href="#marques" properties={{ placement: "hero_brand" }} className={styles.primaryCta}>Je représente une marque <ArrowUpRight size={18} aria-hidden="true" /></MarketingTrackedLink>
-              <a className={styles.secondaryCta} href="#pharmacies">Je suis pharmacien <ArrowRight size={17} aria-hidden="true" /></a>
+              <MarketingTrackedLink event="primary_cta_click" href="#contact-pharmacie" properties={{ placement: "hero_pharmacy" }} className={styles.primaryCta}>Échanger pour mon officine</MarketingTrackedLink>
+              <a className={styles.secondaryCta} href="#pharmacies">Voir comment on vous accompagne</a>
             </div>
-            <p className={styles.heroTerritory}>SUD-EST · PACA · GARD · HÉRAULT</p>
+            <p className={styles.heroTerritory}>ACCOMPAGNEMENT TERRAIN · SUD-EST</p>
           </div>
           <figure className={styles.heroVisual}>
-            <PharmacyIllustration />
-            <figcaption>Implantation, formation, animation et suivi des ventes.</figcaption>
+            <Image
+              src="/marketing/tr1-parcours-formation.jpg"
+              width={1360}
+              height={766}
+              alt="Illustration : une équipe officinale apprend à conseiller une gamme."
+              sizes="(max-width: 820px) 90vw, (max-width: 1300px) 44vw, 550px"
+              fetchPriority="high"
+              loading="eager"
+            />
+            <figcaption><span>APRÈS L’IMPLANTATION</span>Une équipe qui sait quoi conseiller, à qui et pourquoi.</figcaption>
           </figure>
+        </div>
+      </section>
+
+      <section id="pharmacies" className={styles.pharmacies} aria-labelledby="pharmacy-title">
+        <div className={styles.container}>
+          <div className={styles.sectionIntro}>
+            <div><p className={styles.eyebrow}>DU SELL-IN AU SELL-OUT</p><h2 id="pharmacy-title">La première commande, <span>c’est le début.</span></h2></div>
+            <p>Voilà ce qu’on fait concrètement avec votre équipe, du choix de la gamme au prochain réassort.</p>
+          </div>
+          <PharmacyJourney />
+        </div>
+      </section>
+
+      <section className={styles.followUp} aria-labelledby="follow-up-title">
+        <div className={`${styles.container} ${styles.followUpGrid}`}>
+          <div>
+            <p className={styles.eyebrow}>EXEMPLE DE SUIVI</p>
+            <h2 id="follow-up-title">On regarde ce qui sort. <span>Puis on ajuste.</span></h2>
+            <p className={styles.bodyCopy}>La valeur du suivi, c’est la décision qu’on prend ensemble au prochain passage.</p>
+          </div>
+          <div className={styles.scenario}>
+            <dl>
+              <div><dt>En rayon</dt><dd>Deux références tournent bien. Une troisième reste peu conseillée.</dd></div>
+              <div><dt>Au comptoir</dt><dd>On demande à l’équipe ce qui freine le conseil et on revoit le repère à donner aux clients.</dd></div>
+              <div><dt>Au réassort</dt><dd>On privilégie les références qui se vendent et on attend avant de recommander le reste.</dd></div>
+            </dl>
+            <small>Exemple illustratif.</small>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" className={styles.pharmacyFormSection} aria-labelledby="pharmacy-contact-title">
+        <div id="contact-pharmacie" className={`${styles.container} ${styles.pharmacyFormGrid}`}>
+          <div>
+            <p className={styles.eyebrow}>LE PREMIER ÉCHANGE</p>
+            <h2 id="pharmacy-contact-title">Parlons de vos rayons.</h2>
+            <p>Vous cherchez une nouvelle gamme ou voulez mieux faire vivre un rayon ? Dites-nous ce que vous voulez développer. On part de là.</p>
+          </div>
+          <div className={styles.contactCard}><LeadForm audience="pharmacy" /></div>
         </div>
       </section>
 
       <section id="marques" className={styles.missions} aria-labelledby="missions-title">
         <div className={styles.container}>
           <div className={styles.sectionIntro}>
-            <div><p className={styles.eyebrow}>L’ACCOMPAGNEMENT TR1</p><h2 id="missions-title">Quatre leviers pour <span>développer votre marque.</span></h2></div>
-            <p>Un accompagnement opérationnel, adapté à vos objectifs et au stade de développement de votre gamme.</p>
+            <div><p className={styles.eyebrow}>POUR LES MARQUES ET LABORATOIRES</p><h2 id="missions-title">Développez votre marque <span>en officine.</span></h2></div>
+            <div><p className={styles.bodyCopy}>On ouvre les bons comptes pour votre gamme et on accompagne les équipes en officine après l’implantation.</p><MarketingTrackedLink className={styles.textCta} event="primary_cta_click" href="#contact-marque" properties={{ placement: "brand_section" }}>Échanger pour ma marque <ArrowUpRight size={17} aria-hidden="true" /></MarketingTrackedLink></div>
           </div>
           <div id="methode" className={styles.serviceGrid}>
             {services.map((service) => (
@@ -122,58 +170,15 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="pharmacies" className={styles.pharmacies} aria-labelledby="pharmacy-title">
+      <section id="contact-marque" className={styles.contact} aria-labelledby="contact-title">
         <div className={styles.container}>
-          <div className={styles.pharmacyGrid}>
-            <div>
-              <p className={styles.eyebrow}>PHARMACIES · SUD-EST</p>
-              <h2 id="pharmacy-title">Des marques à potentiel. <span>Un accompagnement pour les faire vivre.</span></h2>
-            </div>
-            <div>
-              <p className={styles.bodyCopy}>Des gammes choisies pour votre clientèle, et un accompagnement adapté à votre officine.</p>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <MarketingTrackedLink event="primary_cta_click" href="#contact-pharmacie" properties={{ placement: "pharmacy_section" }} className={styles.pharmacyCta + " !mt-0"}>Échanger pour mon officine <ArrowUpRight size={18} aria-hidden="true"/></MarketingTrackedLink>
-              </div>
-            </div>
-          </div>
-          <div className={styles.pharmacyBenefits}>
-            <article><p className={styles.pharmacyStep}>01 · SÉLECTIONNER</p><h3>Les bonnes gammes</h3><p>Une sélection cohérente avec votre clientèle et votre espace de vente.</p></article>
-            <article><p className={styles.pharmacyStep}>02 · MOBILISER</p><h3>Votre équipe</h3><p>Des formations et animations pour mieux présenter les produits.</p></article>
-            <article><p className={styles.pharmacyStep}>03 · DÉVELOPPER</p><h3>Les ventes</h3><p>Un suivi des rotations et des réassorts selon vos besoins.</p></article>
-          </div>
-          <aside className={styles.partnerProgram} aria-labelledby="partner-program-title">
-            <div>
-              <p className={styles.eyebrow}>LE PROGRAMME TR1 PARTENAIRES</p>
-              <h3 id="partner-program-title">Plusieurs marques. <span>Plus d’avantages.</span></h3>
-              <p>Des avantages liés aux marques travaillées et aux actions mises en place avec votre officine.</p>
-              <MarketingTrackedLink event="primary_cta_click" href="#contact-pharmacie" properties={{ placement: "pharmacy_partner_program" }} className={styles.pharmacyCta}>Découvrir le programme <ArrowUpRight size={18} aria-hidden="true"/></MarketingTrackedLink>
-            </div>
-            <div>
-              <ul className={styles.partnerAdvantages}>
-                <li><strong>Dotations & offres produits</strong><span>Selon les marques participantes.</span></li>
-                <li><strong>Visibilité en officine</strong><span>Supports et opérations commerciales.</span></li>
-                <li><strong>Formations & animations</strong><span>Des actions adaptées à votre équipe.</span></li>
-              </ul>
-              <p className={styles.partnerTerms}>Avantages soumis aux conditions de chaque marque partenaire.</p>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      <section id="contact" className={styles.contact} aria-labelledby="contact-title">
-        <div className={styles.container}>
-          <div className={styles.contactIntro}><p className={styles.eyebrow}>PREMIER ÉCHANGE</p><h2 id="contact-title">Parlons de votre <span>développement en pharmacie.</span></h2></div>
+          <div className={styles.contactIntro}><p className={styles.eyebrow}>MARQUES ET LABORATOIRES</p><h2 id="contact-title">Parlons de votre <span>développement en pharmacie.</span></h2></div>
           <div className={styles.contactGrid}>
-            <article id="contact-marque" className={styles.contactCard}>
-              <p className={styles.contactAudience}>Marque & laboratoire</p><h3>Présentez-nous votre projet.</h3>
+            <div className={styles.contactCard}>
+              <h3>Présentez-nous votre projet.</h3>
               <p className={styles.cardDescription}>Votre gamme, votre territoire et vos objectifs : faisons le point.</p>
               <LeadForm audience="brand" />
-            </article>
-            <details id="contact-pharmacie" className={styles.pharmacyContact}><summary>Vous représentez une pharmacie ? Contactez-nous <ArrowRight size={17} aria-hidden="true" /></summary><div className={styles.pharmacyContactBody}>
-              <p className={styles.contactAudience}>Pharmacie</p><h3>Parlons de votre officine.</h3>
-              <p className={styles.cardDescription}>Échangeons sur les marques et les accompagnements adaptés à votre équipe.</p>
-              <LeadForm audience="pharmacy" />
-            </div></details>
+            </div>
           </div>
         </div>
       </section>

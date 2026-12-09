@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { adminClient, signIn, userClient } from "./test-helpers";
+import { adminClient } from "./test-helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -8,17 +8,6 @@ const artifacts = "artifacts/sprint12";
 const runId = Date.now();
 const leadEmail = `pilot-${runId}@nova-sante.test`;
 const pharmacyLeadEmail = `pharmacy-${runId}@officine.test`;
-const primaryBrandId = "00000000-0000-0000-0000-000000000101";
-
-async function primaryBrandName() {
-  const { data, error } = await adminClient()
-    .from("brands")
-    .select("name")
-    .eq("id", primaryBrandId)
-    .single();
-  if (error || !data?.name) throw error ?? new Error("Primary E2E brand is missing.");
-  return data.name;
-}
 
 test.beforeAll(() => mkdirSync(artifacts, { recursive: true }));
 
@@ -43,32 +32,32 @@ test("landing respecte la charte TR1 officielle (logo, couleurs et CTA)", async 
   await expect(logoPaths).toHaveCount(2);
   await expect(logoPaths.first()).toHaveAttribute("fill", "#121e31");
   await expect(logoPaths.last()).toHaveAttribute("fill", "#ea6820");
-  await expect(page.getByRole("link", { name: "Je représente une marque" }).first()).toHaveCSS("background-color", "rgb(234, 112, 21)");
+  await expect(page.locator("main").getByRole("link", { name: "Échanger pour mon officine" })).toHaveCSS("background-color", "rgb(234, 112, 21)");
   await expect(page.locator("header")).toHaveCSS("background-color", "rgb(255, 255, 255)");
 });
 
 
 test("landing desktop, parcours marque/pharmacie et capture des leads", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: /Votre partenaire terrain, du sell-in au sell-out/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Je représente une marque" }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Échanger pour mon officine" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Quatre leviers pour développer votre marque/ })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Des marques à potentiel/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Du premier référencement aux ventes au comptoir, un partenaire qui reste/ })).toBeVisible();
+  await expect(page.locator("header nav").getByRole("link", { name: "Vous êtes une marque ?" }).first()).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "Échanger pour mon officine" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Développez votre marque en officine/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /La première commande, c’est le début/ })).toBeVisible();
+  await expect(page.locator("main > section").nth(1)).toHaveAttribute("id", "pharmacies");
   await expect(page.getByRole("heading", { name: /Les bonnes expertises, au bon moment/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Un accompagnement ancré dans le terrain/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "Découvrir mon parcours" })).toHaveAttribute("href", "https://fr.linkedin.com/in/amirounissi");
-  await expect(page.locator("main > section")).toHaveCount(6);
-  await expect(page.getByRole("img", { name: /commercial présente une gamme de produits/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /une équipe officinale apprend à conseiller une gamme/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Les bonnes expertises, au bon moment/ })).toBeVisible();
   await expect(page.getByRole("img", { name: /Capture réelle de l’interface/ })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /Parlons de votre développement en pharmacie/ })).toBeVisible();
   await page.screenshot({ path: `${artifacts}/landing-desktop.png`, fullPage: true });
 
-  await page.getByRole("link", { name: "Je représente une marque" }).first().click();
+  await page.locator("header nav").getByRole("link", { name: "Vous êtes une marque ?" }).first().click();
   await expect(page.locator("#marques")).toBeInViewport();
-  await page.getByRole("link", { name: "Parlons de votre marque", exact: true }).first().click();
-  await expect(page.locator("#contact")).toBeInViewport();
+  await page.getByRole("link", { name: "Échanger pour ma marque", exact: true }).click();
+  await expect(page.locator("#contact-marque")).toBeInViewport();
 
   const brandForm = page.locator("#contact-marque");
   await expect(brandForm.getByLabel("Nom et prénom")).toHaveAttribute("required", "");
@@ -83,7 +72,8 @@ test("landing desktop, parcours marque/pharmacie et capture des leads", async ({
   await expect(page.getByRole("heading", { name: "Votre demande a bien été envoyée." })).toBeVisible();
 
   await page.goto("/");
-  await page.getByText("Vous représentez une pharmacie ? Contactez-nous").click();
+  await page.locator("main").getByRole("link", { name: "Échanger pour mon officine" }).click();
+  await expect(page).toHaveURL(/#contact-pharmacie$/);
   const pharmacyForm = page.locator("#contact-pharmacie");
   await pharmacyForm.getByLabel("Nom et prénom").fill("Claire Dupont");
   await pharmacyForm.getByLabel("Email professionnel").fill(pharmacyLeadEmail.toUpperCase());
@@ -105,18 +95,33 @@ test("landing desktop, parcours marque/pharmacie et capture des leads", async ({
     { professional_email: leadEmail, status: "new", source: "website_brand", internal_notes: "Demande via le site\nSite web : https://nova-sante.test\nBesoin exprimé : Développer notre distribution" },
   ]);
 });
+test("landing : étapes de l’accompagnement accessibles au clic et au clavier", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Voir comment on vous accompagne" }).click();
+  await expect(page).toHaveURL(/#pharmacies$/);
+  const journey = page.getByRole("tablist", { name: "Étapes de l’accompagnement officine" });
+  await expect(journey.getByRole("tab", { name: "Choisir" })).toHaveAttribute("aria-selected", "true");
+  await journey.getByRole("tab", { name: "Animer" }).click();
+  await expect(page.getByRole("tabpanel", { name: "Animer" })).toContainText("une animation");
+  await journey.getByRole("tab", { name: "Animer" }).press("ArrowRight");
+  await expect(journey.getByRole("tab", { name: "Suivre" })).toBeFocused();
+  await expect(page.getByRole("tabpanel", { name: "Suivre" })).toContainText("Réassortir sur ce qui se vend vraiment.");
+  await expect(page.getByRole("tabpanel", { name: "Choisir" })).toBeHidden();
+});
+
 test("landing mobile reste lisible et sans débordement", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: /Votre partenaire terrain, du sell-in au sell-out/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Je représente une marque" }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Échanger pour mon officine" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Du premier référencement aux ventes au comptoir, un partenaire qui reste/ })).toBeVisible();
+  await expect(page.locator("header").getByRole("link", { name: "Mon officine", exact: true })).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "Échanger pour mon officine" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Un accompagnement ancré dans le terrain/ })).toBeVisible();
   await expect(page.locator("#contact-marque")).toBeVisible();
-  await expect(page.getByRole("img", { name: /commercial présente une gamme de produits/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /une équipe officinale apprend à conseiller une gamme/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Les bonnes expertises, au bon moment/ })).toBeVisible();
   await expect(page.getByRole("img", { name: /Capture réelle de l’interface/ })).toHaveCount(0);
-  await page.getByText("Vous représentez une pharmacie ? Contactez-nous").click();
+  await page.locator("main").getByRole("link", { name: "Échanger pour mon officine" }).click();
+  await expect(page).toHaveURL(/#contact-pharmacie$/);
   await expect(page.locator("#contact-pharmacie")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   await page.screenshot({ path: `${artifacts}/landing-mobile.png`, fullPage: true });
@@ -138,7 +143,7 @@ test("landing : menu mobile accessible et balisage SEO cohérent", async ({ page
   const details = page.locator("header details");
   await details.locator("summary").click();
   await expect(details).toHaveAttribute("open", "");
-  await details.getByRole("link", { name: "Pharmacies" }).click();
+  await details.getByRole("link", { name: "Notre accompagnement" }).click();
   await expect(details).not.toHaveAttribute("open", "");
   await expect(page.locator("#pharmacies")).toBeInViewport();
 
