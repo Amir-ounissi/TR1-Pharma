@@ -1,0 +1,47 @@
+{
+  "base": "627ccb043ac4bca3587d563ff69eca5f75d8fc4b",
+  "target": "2afb18843b58fba2ef5bfa4b3138497ef3a629eb",
+  "previousDeployment": "dpl_FsDGvxYJGXGBw3fdpKSmR9sn7GUZ",
+  "baselineHealth": {
+    "appEnv": "staging",
+    "releaseSha": null
+  },
+  "files": {
+    ".ops/production-release-request": {
+      "status": "M",
+      "blob": "8bd0333b67181cc7b7fd3adc5e8e33472a57e2b6"
+    },
+    "e2e/sprint12-go-to-market.spec.ts": {
+      "status": "M",
+      "blob": "4b7c9e443e29748085bfbb49e1b869d90424925d"
+    },
+    "package-lock.json": {
+      "status": "M",
+      "blob": "7a2d7e7af7d662eef8bb73286967b32cc4065fb7"
+    },
+    "package.json": {
+      "status": "M",
+      "blob": "0ec14948cf278be33dc6756b483d456bb28952b9"
+    },
+    "src/app/(public)/landing-editorial.module.css": {
+      "status": "M",
+      "blob": "f102b8170e3b2a650d07f15063c8b4c96378f1f3"
+    },
+    "src/app/(public)/layout.tsx": {
+      "status": "M",
+      "blob": "c7391fe00e4554c17258f71b8ea9d0cfd7f91380"
+    },
+    "src/app/(public)/page.tsx": {
+      "status": "M",
+      "blob": "f89afdeae533221ead06c1c098e1d89e91fcb0f4"
+    },
+    "src/app/(public)/pharmacy-journey.tsx": {
+      "status": "A",
+      "blob": "66d565fb4d7a5936179c2006740bd34512db6d9b"
+    },
+    "src/components/marketing/mobile-public-nav.tsx": {
+      "status": "M",
+      "blob": "ff889068ce1fbf11f2c6c9c8b4365266d7e70dff"
+    }
+  }
+}

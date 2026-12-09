@@ -1,0 +1,129 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  PROD, checkConfirmation, checkDeployment, checkHealth, checkHome, compareLedger,
+  gate, parseCandidate, parseChanges, readDatabaseUrl, verifyHtml,
+} from "./release-vitrine.mjs";
+
+const scriptPath = fileURLToPath(new URL("./release-vitrine.mjs", import.meta.url));
+const approved = JSON.parse(readFileSync(new URL("../.ops/vitrine-release.json", import.meta.url), "utf8"));
+
+test("la préparation n’autorise pas une promotion", () => {
+  checkConfirmation("prepare", "PREPARER_VITRINE");
+  checkConfirmation("publish", "PUBLIER_VITRINE");
+  assert.throws(() => checkConfirmation("prepare", "PUBLIER_VITRINE"), /confirmation/);
+  assert.throws(() => checkConfirmation("publish", "PREPARER_VITRINE"), /confirmation/);
+  const result = spawnSync(process.execPath, [scriptPath, "promote", ".ops/vitrine-release.json", "https://tr-1-pharma-example.vercel.app"], {
+    cwd: fileURLToPath(new URL("../", import.meta.url)),
+    encoding: "utf8", timeout: 5000,
+    env: { ...process.env, RELEASE_MODE: "prepare", CONFIRM_VITRINE: "PREPARER_VITRINE" },
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Pas de promotion/);
+});
+
+test("les migrations, le catalogue, les workflows et le backend sont hors périmètre", () => {
+  for (const path of [
+    "supabase/migrations/20261209000000_change.sql", "src/app/(public)/actions.ts",
+    "v2/src/app/page.tsx", "vercel.json", ".github/workflows/release-production.yml",
+  ]) assert.throws(() => parseChanges("M\0" + path + "\0"), /hors périmètre/);
+  for (const status of ["D", "R100", "T"]) {
+    assert.throws(() => parseChanges(status + "\0src/app/(public)/page.tsx\0"), /type non autorisé/);
+  }
+  assert.throws(() => parseChanges("M\0src/app/(public)/page.tsx"), /illisible/);
+  assert.throws(() => parseChanges("M\0src/app/(public)/page.tsx\0M\0src/app/(public)/page.tsx\0"), /double/);
+});
+
+test("le garde contrôle l’ascendance, la liste exacte des fichiers et leurs empreintes", (t) => {
+  const repository = mkdtempSync(join(tmpdir(), "tr1-vitrine-gate-"));
+  t.after(() => rmSync(repository, { recursive: true, force: true }));
+  const git = (...args) => execFileSync("git", args, { cwd: repository, encoding: "utf8" }).trim();
+  const file = "src/app/(public)/page.tsx";
+  git("init", "--quiet", "-b", "main");
+  git("config", "user.email", "test@example.invalid");
+  git("config", "user.name", "TR1 fixture");
+  mkdirSync(join(repository, dirname(file)), { recursive: true });
+  writeFileSync(join(repository, file), "ancienne vitrine\n");
+  git("add", ".");
+  git("commit", "-qm", "base");
+  const base = git("rev-parse", "HEAD");
+  writeFileSync(join(repository, file), "nouvelle vitrine\n");
+  git("add", ".");
+  git("commit", "-qm", "reviewed");
+  const target = git("rev-parse", "HEAD");
+  const manifest = { base, target, previousDeployment: approved.previousDeployment, baselineHealth: approved.baselineHealth,
+    files: { [file]: { status: "M", blob: git("rev-parse", target + ":" + file) } } };
+  const gitRef = "refs/heads/main";
+  assert.deepEqual(gate({ manifest, repository, target, gitRef }), [["M", file]]);
+  assert.throws(() => gate({ manifest, repository, target: base, gitRef }), /SHA/);
+  assert.throws(() => gate({ manifest: { ...manifest, files: {} }, repository, target, gitRef }), /diff/);
+  assert.throws(() => gate({
+    manifest: { ...manifest, files: { [file]: { status: "M", blob: "a".repeat(40) } } },
+    repository, target, gitRef,
+  }), /contenu non approuvé/);
+  git("branch", "old-only", base);
+  assert.throws(() => gate({ manifest, repository, target, gitRef: "refs/heads/old-only" }));
+});
+
+test("connexion TLS de production vérifiée et historique exact, sans accepter un autre projet", () => {
+  const direct = "postgresql://postgres:test@db." + PROD.supabase + ".supabase.co:5432/postgres";
+  const pool = "postgresql://postgres." + PROD.supabase + ":test@aws-1-eu-west-3.pooler.supabase.com:5432/postgres";
+  assert.match(readDatabaseUrl(direct), /sslmode=require$/);
+  assert.match(readDatabaseUrl(pool + "?sslmode=verify-full"), /sslmode=verify-full$/);
+  assert.throws(() => readDatabaseUrl(direct + "?sslmode=disable"), /TLS/);
+  assert.throws(() => readDatabaseUrl(pool.replace(":5432", ":6543")), /hors du projet/);
+  assert.throws(() => readDatabaseUrl(pool.replace("pooler.supabase.com", "example.invalid")), /hors du projet/);
+  assert.throws(() => readDatabaseUrl(pool.replace("postgres." + PROD.supabase, "postgres.otherproject")), /hors du projet/);
+  const versions = ["20261208000000", "20261209000000"];
+  compareLedger(versions, versions.join("\n") + "\n");
+  assert.throws(() => compareLedger(versions, versions[0]), /différent/);
+  assert.throws(() => compareLedger(versions, [...versions].reverse().join("\n")), /différent/);
+});
+
+test("la candidate et l’ancien déploiement ne sont acceptés que sur le bon projet", () => {
+  const host = "tr-1-pharma-exemple.vercel.app";
+  assert.equal(parseCandidate("https://" + host).hostname, host);
+  for (const url of ["https://catalogue.tr1pharma.com", "https://tr-1-pharma-exemple.vercel.app.invalid",
+    "https://tr-1-pharma-exemple.vercel.app/@autre", "https://user@tr-1-pharma-exemple.vercel.app"]) {
+    assert.throws(() => parseCandidate(url), /périmètre/);
+  }
+  const deployment = {
+    project: { id: PROD.project }, id: approved.previousDeployment, url: host,
+    target: "production", readyState: "READY", meta: { githubCommitSha: approved.base },
+  };
+  assert.equal(checkDeployment(deployment, { host, baselineSha: approved.base }), approved.previousDeployment);
+  assert.throws(() => checkDeployment({ ...deployment, target: "preview" }), /inattendu/);
+  assert.throws(() => checkDeployment({ ...deployment, projectId: "prj_wrong" }), /inattendu/);
+  assert.throws(() => checkDeployment(deployment, { id: "dpl_other" }), /ne pointe plus/);
+  assert.throws(() => checkDeployment(deployment, { baselineSha: approved.target }), /Empreinte/);
+  const productionHealth = {
+    ok: true, service: "tr1-pharma", appEnv: "production", releaseSha: approved.target, supabaseProjectRef: PROD.supabase,
+  };
+  checkHealth(productionHealth, { appEnv: "production", releaseSha: approved.target });
+  assert.throws(() => checkHealth({ ...productionHealth, supabaseProjectRef: "different" }, productionHealth), /inattendue/);
+  assert.throws(() => checkHealth(productionHealth, approved.baselineHealth), /inattendue/);
+});
+
+test("le smoke vérifie les CTA, les formulaires et les pages en GET uniquement, sans redirection", async () => {
+  const html = `<h1>Du premier référencement aux ventes au comptoir, <span>un partenaire qui reste.</span></h1>
+    <a href="#contact-pharmacie">Échanger pour mon officine</a>
+    <div id="contact-pharmacie"><input value="pharmacy"></div><div id="contact-marque"><input value="brand"></div>`;
+  checkHome(html);
+  assert.throws(() => checkHome(html.replace('id="contact-pharmacie"', "")), /incomplète/);
+  const urls = [];
+  await verifyHtml("https://tr-1-pharma-example.vercel.app", { "x-test": "fixture" }, async (url, options) => {
+    assert.equal(url.host, "tr-1-pharma-example.vercel.app");
+    assert.equal(options.method, "GET");
+    assert.equal(options.redirect, "manual");
+    assert.equal(options.headers["x-test"], "fixture");
+    urls.push(url.pathname);
+    if (url.pathname.endsWith(".jpg")) return new Response("photo", { headers: { "content-type": "image/jpeg" } });
+    return new Response(html);
+  });
+  assert.deepEqual(urls, ["/", "/mentions-legales", "/politique-de-confidentialite", "/merci", "/marketing/tr1-parcours-formation.jpg"]);
+});
