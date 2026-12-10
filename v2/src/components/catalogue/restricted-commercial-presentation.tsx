@@ -79,7 +79,7 @@ function BrandConditions({brand,products}:{brand:Brand;products:Product[]}) {
           {o.valid_from&&<li>Valable à partir du {date.format(new Date(o.valid_from))}</li>}
           {o.valid_until&&<li>Valable jusqu’au {date.format(new Date(o.valid_until))}</li>}
         </ul>
-        {o.lines.length>0&&<ul className="mt-3 space-y-1 border-t pt-2">{o.lines.map((l,i)=><li key={l.product_id+":"+i}>{l.product_name} : {l.paid_units} payées, {l.free_units} offertes{l.line_note&&" · "+l.line_note}</li>)}</ul>}
+        {(o.lines?.length??0)>0&&<ul className="mt-3 space-y-1 border-t pt-2">{o.lines?.map((l,i)=><li key={l.product_id+":"+i}>{l.product_name} : {l.paid_units} payées, {l.free_units} offertes{l.line_note&&" · "+l.line_note}</li>)}</ul>}
       </article>
     )}</div>}
     {products.length>0&&<div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{products.map((p,i)=>
