@@ -8,6 +8,7 @@ import {createServerSupabase} from "@/lib/supabase/server";
 import {PublicCatalogueClient,type PublicCatalogueData} from "@/components/catalogue/public-catalogue";
 import {SupplierEstimates,type SupplierEstimate} from "@/components/catalogue/supplier-estimates";
 import {InvitationLogin} from "@/components/auth/invitation-login";
+import {RestrictedCommercialPresentation,type RestrictedPresentationData} from "@/components/catalogue/restricted-commercial-presentation";
 export const dynamic="force-dynamic";
 export const metadata:Metadata={title:"Catalogue professionnel privé | TR1 PHARMA",robots:{index:false,follow:false,nocache:true},referrer:"no-referrer"};
 export default async function PrivateCatalogue({params,searchParams}:{params:Promise<{token:string}>;searchParams:Promise<{erreur?:string;devis?:string}>}){
@@ -24,8 +25,12 @@ export default async function PrivateCatalogue({params,searchParams}:{params:Pro
  if(result.error||state.error)throw new Error("Impossible de charger le catalogue privé.");
  const user=auth.data.user,activated=state.data==="activated";
  if(state.data==="login_required")return <main className="mx-auto max-w-xl px-5 py-16"><h1 className="text-3xl font-bold">Retrouvez votre catalogue privé</h1><p className="mt-3 text-sm text-[#69717d]">Votre invitation a été activée. Ce même lien reste valable : connectez-vous pour retrouver vos tarifs et votre espace officine.</p>{qs.erreur&&<p className="mt-3 text-sm text-red-800">Connexion échouée. Demandez un nouveau lien de connexion.</p>}<InvitationLogin token={token} signedIn={!!user}/></main>;
- const data=result.data as (PublicCatalogueData&{pharmacy:{name:string;city:string|null};expires_at:string})|null;
+ const data=result.data as ((PublicCatalogueData&{pharmacy:{name:string;city:string|null};expires_at:string})|RestrictedPresentationData)|null;
  if(!data||state.data==="legacy")return <main className="mx-auto max-w-xl px-5 py-16"><h1 className="text-2xl font-bold">Ce lien n’est plus disponible</h1><p className="mt-3 text-sm">Demandez un nouveau lien à votre interlocuteur TR1.</p><Link href="/vitrine#contact" className="mt-5 inline-block rounded-lg bg-[#142941] px-4 py-3 text-sm font-bold text-white">Contacter TR1</Link></main>;
+ if("mode" in data){
+   if(data.mode!=="presentation_without_korean_terms")throw new Error("Mode de présentation indisponible.");
+   return <RestrictedCommercialPresentation data={data}/>;
+ }
  const estimateResult=await db.rpc("invitation_supplier_estimates",{p_token:token});
  if(estimateResult.error)throw new Error("Impossible de charger les devis indicatifs.");
  const estimates=(estimateResult.data??[]) as SupplierEstimate[];
