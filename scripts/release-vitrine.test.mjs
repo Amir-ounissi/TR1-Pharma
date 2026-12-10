@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   PROD, checkConfirmation, checkDeployment, checkHealth, checkHome, compareLedger,
-  gate, parseCandidate, parseChanges, readDatabaseUrl, verifyHtml,
+  gate, ledgerConnection, parseCandidate, parseChanges, readDatabaseUrl, verifyHtml,
 } from "./release-vitrine.mjs";
 
 const scriptPath = fileURLToPath(new URL("./release-vitrine.mjs", import.meta.url));
@@ -126,4 +126,59 @@ test("le smoke vérifie les CTA, les formulaires et les pages en GET uniquement,
     return new Response(html);
   });
   assert.deepEqual(urls, ["/", "/mentions-legales", "/politique-de-confidentialite", "/merci", "/marketing/tr1-parcours-formation.jpg"]);
+});
+
+test("psql reçoit les paramètres explicites, sans adresse avec mot de passe dans ses arguments ou son environnement", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "tr1-ledger-test-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const migrations = join(root, "supabase/migrations");
+  mkdirSync(migrations, { recursive: true });
+  writeFileSync(join(migrations, "20261208000000_fixture.sql"), "SELECT 1;\n");
+  const host = "aws-1-eu-west-3.pooler.supabase.com";
+  const user = "postgres." + PROD.supabase;
+  const pw = "faux:mot\\de:passe";
+  const url = `postgresql://${user}:${encodeURIComponent(pw)}@${host}:5432/postgres?sslmode=verify-full`;
+  const expected = `${host}:5432:postgres:${user}:faux\\:mot\\\\de\\:passe\n`;
+  const connection = ledgerConnection(url);
+  assert.equal(connection.entry, expected);
+  assert.throws(() => ledgerConnection(url.replace(encodeURIComponent(pw), "exemple%0Aautre")), /format inattendu/);
+  const executable = join(root, "psql");
+  const capture = join(root, "capture");
+  const nodeStub = [
+    "#!" + process.execPath,
+    "const { readFileSync, statSync, writeFileSync } = require('node:fs');",
+    "const assert = require('node:assert/strict');",
+    `assert.equal(process.env.PGHOST, ${JSON.stringify(host)});`,
+    `assert.equal(process.env.PGUSER, ${JSON.stringify(user)});`,
+    "assert.equal(process.env.PGPORT, '5432');",
+    "assert.equal(process.env.PGDATABASE, 'postgres');",
+    "assert.equal(process.env.PGSSLMODE, 'verify-full');",
+    "assert.match(process.env.PGOPTIONS, /default_transaction_read_only=on/);",
+    "assert.equal(process.env.PGPASSWORD, undefined);",
+    "assert.equal(process.env.PRODUCTION_DATABASE_URL, undefined);",
+    "assert.equal(statSync(process.env.PGPASSFILE).mode & 0o777, 0o600);",
+    `assert.equal(readFileSync(process.env.PGPASSFILE, 'utf8'), ${JSON.stringify(expected)});`,
+    "assert(process.argv.includes('--no-password'));",
+    "assert.match(process.argv.join(' '), /BEGIN READ ONLY; SELECT version FROM supabase_migrations\\.schema_migrations ORDER BY version; ROLLBACK;/);",
+    "assert(!process.argv.join(' ').includes('faux'));",
+    `writeFileSync(${JSON.stringify(capture)}, process.env.PGPASSFILE);`,
+    "process.stdout.write('20261208000000\\n');",
+  ].join("\n");
+  writeFileSync(executable, nodeStub, { mode: 0o700 });
+  const result = spawnSync(process.execPath, [scriptPath, "ledger", ".ops/vitrine-release.json", root], {
+    cwd: fileURLToPath(new URL("../", import.meta.url)), encoding: "utf8", timeout: 5000,
+    env: { ...process.env, PATH: root + ":" + process.env.PATH, PRODUCTION_DATABASE_URL: url },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /1 migrations, lecture seule/);
+  const passfile = readFileSync(capture, "utf8");
+  assert.throws(() => readFileSync(passfile), { code: "ENOENT" });
+  writeFileSync(executable, "#!" + process.execPath + "\nprocess.stderr.write('secret-fictif: password authentication failed'); process.exit(1);\n", { mode: 0o700 });
+  const failure = spawnSync(process.execPath, [scriptPath, "ledger", ".ops/vitrine-release.json", root], {
+    cwd: fileURLToPath(new URL("../", import.meta.url)), encoding: "utf8", timeout: 5000,
+    env: { ...process.env, PATH: root + ":" + process.env.PATH, PRODUCTION_DATABASE_URL: url },
+  });
+  assert.equal(failure.status, 1);
+  assert.match(failure.stderr, /authentification refusée/);
+  assert.doesNotMatch(failure.stderr, /secret-fictif/);
 });

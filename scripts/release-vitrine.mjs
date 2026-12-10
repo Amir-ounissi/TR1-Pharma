@@ -1,5 +1,6 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -97,21 +98,54 @@ export function compareLedger(expected, rawRemote) {
     "Historique des migrations différent en production. Utiliser le circuit complet.");
 }
 
+export function ledgerConnection(raw) {
+  const url = new URL(readDatabaseUrl(raw));
+  const username = decodeURIComponent(url.username);
+  const password = decodeURIComponent(url.password);
+  expect(password.length > 0 && !/[\r\n\0]/.test(password), "Mot de passe Postgres de format inattendu.");
+  const env = {
+    PGHOST: url.hostname, PGPORT: url.port || "5432", PGDATABASE: "postgres",
+    PGUSER: username, PGSSLMODE: url.searchParams.get("sslmode"),
+    PGCONNECT_TIMEOUT: "12", PGOPTIONS: "-c default_transaction_read_only=on -c statement_timeout=10000",
+  };
+  const entry = [env.PGHOST, env.PGPORT, env.PGDATABASE, username, password]
+    .map((field) => field.replace(/[\\:]/g, "\\$&")).join(":") + "\n";
+  return { env, entry };
+}
+
+function ledgerFailure({ error, signal, stderr }) {
+  if (error?.code === "ETIMEDOUT" || /timeout expired|connection timed out/i.test(stderr ?? "")) return "délai de connexion dépassé";
+  if (error?.code === "ENOENT") return "client Postgres introuvable";
+  if (signal) return "client Postgres interrompu";
+  if (/password authentication failed|no password supplied|authentication failed/i.test(stderr ?? "")) return "authentification refusée";
+  if (/certificate verify failed|SSL error|root certificate/i.test(stderr ?? "")) return "vérification TLS refusée";
+  if (/could not translate host name|network is unreachable|no route to host|connection refused/i.test(stderr ?? "")) return "serveur Postgres inaccessible";
+  if (/permission denied|does not exist/i.test(stderr ?? "")) return "historique Postgres inaccessible";
+  return "échec du client Postgres";
+}
+
 function verifyLedger(repository) {
   const versions = readdirSync(resolve(repository, "supabase/migrations"))
     .filter((name) => /^\d{14}_.+\.sql$/.test(name)).map((name) => name.slice(0, 14)).sort();
-  const remote = spawnSync("psql", [
-    "--no-psqlrc", "--quiet", "--tuples-only", "--no-align", "--set=ON_ERROR_STOP=1",
-    "--command", "BEGIN READ ONLY; SELECT version FROM supabase_migrations.schema_migrations ORDER BY version; ROLLBACK;",
-  ], {
-    encoding: "utf8", timeout: 25_000,
-    env: { PATH: process.env.PATH, PGDATABASE: readDatabaseUrl(process.env.PRODUCTION_DATABASE_URL),
-      PGCONNECT_TIMEOUT: "12", PGOPTIONS: "-c default_transaction_read_only=on -c statement_timeout=10000" },
-  });
-  // Ne pas afficher la sortie du client, qui peut contenir des informations de connexion.
-  expect(remote.status === 0, "Lecture seule de l’historique Supabase indisponible.");
-  compareLedger(versions, remote.stdout);
-  console.log("Historique Git = production (" + versions.length + " migrations, lecture seule).");
+  const connection = ledgerConnection(process.env.PRODUCTION_DATABASE_URL);
+  const work = mkdtempSync(resolve(tmpdir(), "tr1-ledger-"));
+  const passfile = resolve(work, "pgpass");
+  try {
+    writeFileSync(passfile, connection.entry, { mode: 0o600, flag: "wx" });
+    const remote = spawnSync("psql", [
+      "--no-psqlrc", "--no-password", "--quiet", "--tuples-only", "--no-align", "--set=ON_ERROR_STOP=1",
+      "--command", "BEGIN READ ONLY; SELECT version FROM supabase_migrations.schema_migrations ORDER BY version; ROLLBACK;",
+    ], {
+      encoding: "utf8", timeout: 25_000,
+      env: { PATH: process.env.PATH, ...connection.env, PGPASSFILE: passfile },
+    });
+    // Les erreurs du client ne sont pas recopiées : elles peuvent identifier la connexion.
+    expect(remote.status === 0, "Lecture seule de l’historique Supabase indisponible (" + ledgerFailure(remote) + ").");
+    compareLedger(versions, remote.stdout);
+    console.log("Historique Git = production (" + versions.length + " migrations, lecture seule).");
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
 }
 
 export function parseCandidate(raw) {
