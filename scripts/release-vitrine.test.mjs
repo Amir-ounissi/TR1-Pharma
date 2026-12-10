@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   PROD, checkConfirmation, checkDeployment, checkHealth, checkHome, compareLedger,
-  gate, ledgerConnection, parseCandidate, parseChanges, readDatabaseUrl, verifyHtml,
+  gate, isAnonymousCandidateProtected, ledgerConnection, parseCandidate, parseChanges, readDatabaseUrl, verifyHtml,
 } from "./release-vitrine.mjs";
 
 const scriptPath = fileURLToPath(new URL("./release-vitrine.mjs", import.meta.url));
@@ -181,4 +181,27 @@ test("psql reçoit les paramètres explicites, sans adresse avec mot de passe da
   assert.equal(failure.status, 1);
   assert.match(failure.stderr, /authentification refusée/);
   assert.doesNotMatch(failure.stderr, /secret-fictif/);
+});
+
+test("la candidate n’est pas publique : seuls un refus d’accès ou son écran SSO Vercel exact sont acceptés", () => {
+  const origin = "https://tr-1-pharma-exemple.vercel.app";
+  const sso = (destination, locator = "https://vercel.com/sso-api", nonce = "jeton-de-test") => {
+    const endpoint = new URL(locator);
+    endpoint.searchParams.set("url", destination);
+    if (nonce !== null) endpoint.searchParams.set("nonce", nonce);
+    return new Response(null, { status: 302, headers: { location: endpoint.href } });
+  };
+  assert.equal(isAnonymousCandidateProtected(new Response(null, { status: 401 }), origin), true);
+  assert.equal(isAnonymousCandidateProtected(new Response(null, { status: 403 }), origin), true);
+  assert.equal(isAnonymousCandidateProtected(sso(origin + "/"), origin), true);
+  assert.equal(isAnonymousCandidateProtected(new Response("public"), origin), false);
+  assert.equal(isAnonymousCandidateProtected(sso("https://catalogue.tr1pharma.com/"), origin), false);
+  assert.equal(isAnonymousCandidateProtected(sso(origin + "/autre"), origin), false);
+  assert.equal(isAnonymousCandidateProtected(sso(origin, "https://vercel.com.example.invalid/sso-api"), origin), false);
+  assert.equal(isAnonymousCandidateProtected(sso(origin, "https://vercel.com/login"), origin), false);
+  assert.equal(isAnonymousCandidateProtected(sso(origin, "http://vercel.com/sso-api"), origin), false);
+  assert.equal(isAnonymousCandidateProtected(sso(origin, undefined, null), origin), false);
+  assert.equal(isAnonymousCandidateProtected(new Response(null, { status: 302, headers: { location: "/" } }), origin), false);
+  const duplicate = "https://vercel.com/sso-api?nonce=test&url=" + encodeURIComponent(origin) + "&url=https%3A%2F%2Fcatalogue.tr1pharma.com";
+  assert.equal(isAnonymousCandidateProtected(new Response(null, { status: 302, headers: { location: duplicate } }), origin), false);
 });

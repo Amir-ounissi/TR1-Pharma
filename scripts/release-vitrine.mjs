@@ -230,10 +230,27 @@ export async function verifyHtml(origin, headers = {}, fetchImpl = fetch) {
   // Aucun formulaire n’est envoyé ; les données fictives restent confinées à la CI.
 }
 
+// Vercel Authentication peut refuser l’accès anonyme par un code HTTP ou par sa redirection SSO officielle.
+export function isAnonymousCandidateProtected(response, origin) {
+  if ([401, 403].includes(response.status)) return true;
+  if (response.status !== 302) return false;
+  try {
+    const location = new URL(response.headers.get("location") ?? "");
+    if (location.origin !== "https://vercel.com" || location.pathname !== "/sso-api" ||
+        location.username || location.password || location.hash) return false;
+    const urls = location.searchParams.getAll("url");
+    const nonces = location.searchParams.getAll("nonce");
+    if (urls.length !== 1 || nonces.length !== 1 || !nonces[0].trim()) return false;
+    return new URL(urls[0]).href === new URL("/", origin).href;
+  } catch {
+    return false;
+  }
+}
+
 async function checkCandidate(candidate, manifest) {
   const origin = parseCandidate(candidate);
   const anonymous = await get(origin);
-  expect([401, 403].includes(anonymous.status), "Candidate non protégée : arrêt sans promotion.");
+  expect(isAnonymousCandidateProtected(anonymous, origin), "Protection de la candidate Vercel non reconnue (HTTP " + anonymous.status + ") : arrêt sans promotion.");
   const api = await deploymentFor(origin.hostname);
   const id = checkDeployment(api, { host: origin.hostname });
   expect(id !== manifest.previousDeployment, "La candidate correspond à l’ancien déploiement.");
