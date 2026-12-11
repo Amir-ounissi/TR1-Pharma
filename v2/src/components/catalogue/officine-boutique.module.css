@@ -158,7 +158,7 @@
   .controls{gap:4px}
   .shelves{gap:13px}
   .shelves button{min-height:38px;font-size:12px}
-  .filters{grid-template-columns:minmax(0,1fr) minmax(100px,.42fr);gap:6px}
+  .filters{grid-template-columns:minmax(0,1fr) minmax(116px,.48fr);gap:6px}
   .search{padding:0 7px;gap:5px}
   .search svg,.select svg{width:14px}
   .search input,.select select{font-size:16px}
@@ -187,3 +187,4 @@
 @media(max-width:420px){.detail{grid-template-columns:1fr;gap:9px}.groupHeading h3{font-size:15px}.resultsHeader h2{font-size:17px}}
 @media(max-width:350px){.masthead h1{font-size:21px}.access{display:none}.card h3{font-size:12px}.price{font-size:14px}}
 @media(max-width:760px){.compositionLink{min-height:40px}.add,.stepper{min-height:42px}}
+:global(body):has(.main) :global([data-private-catalogue-header] a[href="/connexion"]){visibility:hidden}
