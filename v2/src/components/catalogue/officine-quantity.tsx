@@ -1,0 +1,73 @@
+"use client";
+
+import {useId,useState} from "react";
+import {Check,Minus,Plus} from "lucide-react";
+import {cartLine,neighbourQuantity,priceChoices,type OfficineProduct} from "@/lib/catalogue/officine-cart";
+import styles from "./officine-boutique.module.css";
+
+const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
+const money=(cents:number)=>eur.format(cents/100);
+const count=(n:number,singular:string,plural=singular+"s")=>n+" "+(n===1?singular:plural);
+
+export function OfficineQuantity({product,currentQty,onCommit,variant="card",onTiers}:{
+  product:OfficineProduct;currentQty:number;onCommit:(qty:number)=>void;variant?:"card"|"detail"|"cart";onTiers?:()=>void;
+}){
+  const [draft,setDraft]=useState<{base:number;value:string}|null>(null);
+  const inputId=useId(),hintId=useId(),errorId=useId();
+  const levels=priceChoices(product),first=levels[0];
+  if(!first)return null;
+  const pack=product.brand_slug==="vog-protect"&&product.qty_step>1&&first.qty%product.qty_step===0?product.qty_step:1;
+  const initial=currentQty||first.qty;
+  const raw=draft?.base===currentQty?draft.value:String(initial/pack);
+  const qty=/^\d{1,4}$/.test(raw)?Number(raw)*pack:0;
+  const line=cartLine(product,qty);
+  const valid=qty>0&&!line.error;
+  const dirty=raw!==String(initial/pack);
+  const inCart=currentQty>0&&valid&&qty===currentQty;
+  const baseForStep=valid?qty:Math.max(first.qty,Number.isSafeInteger(qty)&&qty>0&&qty<=5000?qty:initial);
+  const lower=baseForStep===first.qty?first.qty:Math.max(first.qty,neighbourQuantity(product,baseForStep,-1));
+  const higher=neighbourQuantity(product,baseForStep,1);
+  const shown=valid?line:cartLine(product,initial);
+  const showError=dirty&&!valid&&raw!=="";
+  const cartMode=variant==="cart";
+  const rule=pack>1?(valid?count(qty/pack,"colis","colis")+" · "+count(qty,"unité"):count(pack,"unité")+" par colis")
+    :product.exact?"Quantités par palier":product.qty_step>1?"Min. "+first.qty+" · par "+product.qty_step:first.qty>1?"Minimum "+count(first.qty,"unité"):"À l’unité";
+  const action=currentQty===0?"Ajouter":inCart?"Au panier":"Valider";
+  const summary=shown.unit!==null?money(shown.unit):null;
+  const addLabel=(currentQty>0?"Mettre à jour à ":"Ajouter ")+count(qty,"unité")+" de "+product.name;
+  function change(n:number){setDraft({base:currentQty,value:String(n/pack)});}
+  return <form className={styles.quantityPanel+(cartMode?" "+styles.quantityCart:variant==="detail"?" "+styles.quantityDetail:"")}
+    onSubmit={e=>{e.preventDefault();if(valid&&qty!==currentQty)onCommit(qty);}}>
+    {!cartMode&&summary&&<p className={styles.price} aria-live="polite">{summary} <small>HT / unité</small></p>}
+    <div className={styles.quantityMeta}>
+      <label htmlFor={inputId}>{pack>1?"Colis":"Quantité"}</label>
+      <span id={hintId}>{rule}</span>
+    </div>
+    <div className={styles.quantityAction}>
+      <div className={styles.quantityInput} role="group" aria-label={"Sélecteur de quantité de "+product.name}>
+        <button type="button" disabled={valid&&lower===qty} aria-label={"Diminuer la quantité de "+product.name} onClick={()=>change(lower)}><Minus size={14} aria-hidden="true"/></button>
+        <input id={inputId} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={4} value={raw}
+          aria-label={(pack>1?"Nombre de colis : ":"Quantité : ")+product.name}
+          aria-describedby={hintId+(showError?" "+errorId:"")} aria-invalid={showError||undefined}
+          onChange={e=>{const value=e.currentTarget.value;if(/^\d{0,4}$/.test(value))setDraft({base:currentQty,value});}}
+          onKeyDown={e=>{if(e.key==="ArrowUp"){e.preventDefault();change(higher);}if(e.key==="ArrowDown"){e.preventDefault();change(lower);}}}/>
+        <button type="button" disabled={valid&&higher===qty} aria-label={"Augmenter la quantité de "+product.name} onClick={()=>change(higher)}><Plus size={14} aria-hidden="true"/></button>
+      </div>
+      <button type="submit" className={styles.quantitySubmit} disabled={!valid||inCart} data-in-cart={inCart}
+        aria-label={inCart?count(currentQty,"unité")+" au panier pour "+product.name:valid?addLabel:action}>
+        {inCart&&<Check size={14} aria-hidden="true"/>}{action}
+      </button>
+    </div>
+    {showError&&<p id={errorId} className={styles.quantityError} role="status">{pack>1?"Vérifiez le nombre de colis.":"Quantité hors barème pour cette référence."}</p>}
+    {!cartMode&&valid&&(qty>1||line.free>0)&&<p className={styles.quantityTotal} aria-live="polite">
+      {line.free>0&&<strong>+ {count(line.free,"offerte")}</strong>} <span>{money(line.cost)} HT la ligne</span>
+    </p>}
+    {onTiers&&levels.length>1&&<button type="button" className={styles.quantityTierLink} onClick={onTiers}>Voir les paliers</button>}
+    {variant==="detail"&&levels.length>1&&<div className={styles.tierList}>
+      <p>Choisir un palier</p>
+      {levels.map(level=><button type="button" key={level.qty} aria-pressed={valid&&qty===level.qty} onClick={()=>change(level.qty)}>
+        <span><strong>{count(level.qty,"unité")}</strong>{level.free>0&&" + "+count(level.free,"offerte")}</span><span>{money(level.unit)} HT / unité</span>
+      </button>)}
+    </div>}
+  </form>;
+}

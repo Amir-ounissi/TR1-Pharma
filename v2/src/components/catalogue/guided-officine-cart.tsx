@@ -2,6 +2,7 @@
 
 import {useState} from "react";
 import {ArrowDown, ArrowRight, BadgePercent, Check, ChevronDown, Minus, Plus, ShoppingBag, Target, Trash2, TrendingUp, Truck} from "lucide-react";
+import {OfficineQuantity} from "./officine-quantity";
 import {guidedCart, neighbourQuantity, type BasketOptions, type CartQuantities, type FreightGroup, type OfficineBrand, type OfficineProduct} from "@/lib/catalogue/officine-cart";
 
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
@@ -153,7 +154,11 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
                     <div className="min-w-0"><p className="break-words text-sm font-bold">{l.product.name}</p>
                       <p className="text-xs leading-5 text-[#515d6b]">{l.product.format&&l.product.format+" · "}{l.unit===null?"Tarif à confirmer":money(l.unit)+" HT / unité"}{l.free?" · "+l.free+" offerte(s)":""}</p></div>
                   </div>
-                  <div className="flex items-center gap-1.5"><button type="button" aria-label={"Diminuer "+l.product.name} className={icon} onClick={()=>change(-1)}><Minus size={14}/></button><span className="min-w-7 text-center text-sm font-bold tabular-nums">{l.qty}</span><button type="button" aria-label={"Augmenter "+l.product.name} className={icon} onClick={()=>change(1)}><Plus size={14}/></button><button type="button" aria-label={"Retirer "+l.product.name} className={icon} onClick={()=>onQuantity(l.product.id,0)}><Trash2 size={14}/></button></div>
+                  <div className="flex min-w-0 items-end gap-1.5">
+                    {isDraft?<OfficineQuantity product={l.product} currentQty={l.qty} variant="cart" onCommit={qty=>onQuantity(l.product.id,qty)}/>
+                      :<><button type="button" aria-label={"Diminuer "+l.product.name} className={icon} onClick={()=>change(-1)}><Minus size={14}/></button><span className="min-w-7 text-center text-sm font-bold tabular-nums">{l.qty}</span><button type="button" aria-label={"Augmenter "+l.product.name} className={icon} onClick={()=>change(1)}><Plus size={14}/></button></>}
+                    <button type="button" aria-label={"Retirer "+l.product.name} className={icon} onClick={()=>onQuantity(l.product.id,0)}><Trash2 size={14}/></button>
+                  </div>
                 </div>
                 {l.error&&<p className="mt-1 text-xs font-bold text-[#9b4325]">Quantité non prévue au barème{min?" · minimum "+min.qty+" u.":""}.</p>}
                 {max&&(max.discount>0||max.free>0)&&<details className="mt-2">

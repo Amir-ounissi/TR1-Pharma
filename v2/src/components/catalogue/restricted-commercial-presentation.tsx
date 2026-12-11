@@ -1,3 +1,4 @@
+import {readProductDuration} from "@/lib/catalogue/product-duration";
 import {lookupProductComposition} from "@/lib/catalogue/product-composition";
 import {RestrictedDraftProvider} from "./restricted-draft-cart";
 import {OfficineBoutique,type BoutiqueItem} from "./officine-boutique";
@@ -81,7 +82,8 @@ export function RestrictedCommercialPresentation({data,freight=[],initial={},pub
     cartProduct.tiers=bloomsterTiers(p.ean,cartProduct);
     const selectable=priceChoices(cartProduct).length>0;
     if(selectable)cartProducts.push(cartProduct);
-    purchaseItems.push({id,brandSlug:p.brand_slug,brand:name,name:storefrontName(p.name,p.ean,p.format),format:storefrontFormat(p.format),ean:p.ean,image,category:info?.category,description:p.ean&&unresolvedEditorial.has(p.ean)?null:info?.description,composition:lookupProductComposition(p.brand_slug,p.ean,info),cartProduct:selectable?cartProduct:null});
+    const display=readProductDuration(p.brand_slug,p.format,p.ean);
+    purchaseItems.push({id,brandSlug:p.brand_slug,brand:name,name:storefrontName(p.name,p.ean,p.format),format:storefrontFormat(display.format),duration:display.duration,ean:p.ean,image,category:info?.category,description:p.ean&&unresolvedEditorial.has(p.ean)?null:info?.description,composition:lookupProductComposition(p.brand_slug,p.ean,info),cartProduct:selectable?cartProduct:null});
   }
   // An approved brand can have public product sheets without any verified purchasing offer.
   // Show those products in discovery using only the public projection, with no B2B fields.

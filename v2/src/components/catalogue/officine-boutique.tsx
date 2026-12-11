@@ -1,18 +1,20 @@
 "use client";
 
 import {useEffect,useMemo,useRef,useState,type ReactNode} from "react";
-import {ArrowRight,ChevronRight,ClipboardList,ExternalLink,LockKeyhole,Minus,Plus,Search,ShoppingBag,SlidersHorizontal,TrendingUp,Truck,X} from "lucide-react";
+import {ArrowRight,CalendarDays,ChevronRight,ClipboardList,ExternalLink,LockKeyhole,Plus,Search,ShoppingBag,SlidersHorizontal,TrendingUp,Truck,X} from "lucide-react";
 import {ProductImage} from "@/app/(public)/vitrine/product-image";
-import {cartCents,cartLine,neighbourQuantity,priceChoices,type OfficineProduct} from "@/lib/catalogue/officine-cart";
+import {cartCents,cartLine,priceChoices,type OfficineProduct} from "@/lib/catalogue/officine-cart";
+import {OfficineQuantity} from "./officine-quantity";
 import {RestrictedDraftSummary,useRestrictedDraft} from "./restricted-draft-cart";
 import {prepareCatalogue,refineCatalogue,uniqueCatalogue,type FacetOption} from "@/lib/catalogue/officine-facets";
+import type {ProductDuration} from "@/lib/catalogue/product-duration";
 import type {CompositionView} from "@/lib/catalogue/product-composition";
 import type {PresentationBrand} from "./restricted-commercial-presentation";
 import styles from "./officine-boutique.module.css";
 
 export type BoutiqueItem={
   id:string;brandSlug:string;brand:string;name:string;format?:string|null;ean:string|null;image:string|null;
-  category?:string|null;description?:string|null;composition?:CompositionView|null;cartProduct:OfficineProduct|null;vogPrice?:number|null;
+  category?:string|null;description?:string|null;composition?:CompositionView|null;duration?:ProductDuration|null;cartProduct:OfficineProduct|null;vogPrice?:number|null;
 };
 type Props={
   pharmacy:{name:string;city:string|null};expiresLabel:string;brands:PresentationBrand[];
@@ -46,21 +48,10 @@ function ItemPrice({item}:{item:BoutiqueItem}){
   return <p className={styles.price}>{unit===null?"Tarif à confirmer":<>{cash(unit)} <small>HT / unité</small></>}</p>;
 }
 
-function ItemQuantity({product}:{product:OfficineProduct}){
+function ItemQuantity({product,detail=false,onTiers}:{product:OfficineProduct;detail?:boolean;onTiers?:()=>void}){
   const {selection,set}=useRestrictedDraft();
-  const levels=priceChoices(product);
-  const qty=selection[product.id]??0;
-  const min=levels[0]?.qty;
-  if(!min)return null;
-  if(!qty)return <button type="button" className={styles.add} onClick={()=>set(product.id,min)} aria-label={"Ajouter "+countLabel(min,"unité")+" de "+product.name}>
-    <Plus size={16} aria-hidden="true"/><span>Ajouter{min>1?" · "+min+" u.":""}</span>
-  </button>;
-  const prev=neighbourQuantity(product,qty,-1), next=neighbourQuantity(product,qty,1);
-  return <div className={styles.stepper} aria-label={"Quantité de "+product.name}>
-    <button type="button" onClick={()=>set(product.id,prev)} aria-label={"Diminuer "+product.name}><Minus size={16} aria-hidden="true"/></button>
-    <output aria-label="Quantité sélectionnée">{qty} u.</output>
-    <button type="button" disabled={next===qty} onClick={()=>set(product.id,next)} aria-label={"Augmenter "+product.name}><Plus size={16} aria-hidden="true"/></button>
-  </div>;
+  return <OfficineQuantity product={product} currentQty={selection[product.id]??0} variant={detail?"detail":"card"}
+    onCommit={qty=>set(product.id,qty)} onTiers={onTiers}/>;
 }
 
 function ProductMentions({item,compact=false}:{item:BoutiqueItem;compact?:boolean}) {
@@ -70,8 +61,14 @@ function ProductMentions({item,compact=false}:{item:BoutiqueItem;compact?:boolea
     <li className={m.startsWith("Contient")?styles.allergen:undefined} key={m}>{m}</li>)}</ul>;
 }
 
+function PackDuration({duration,detail=false}:{duration?:ProductDuration|null;detail?:boolean}){
+  if(!duration)return null;
+  const label=duration.kind==="course"?"Cure indiquée":"Durée par boîte";
+  return <p className={styles.packDuration+(detail?" "+styles.packDurationDetail:"")}><CalendarDays size={13} aria-hidden="true"/><span>{label} : <strong>{duration.label}</strong></span></p>;
+}
+
 function ItemCard({item,onDetails}:{item:BoutiqueItem;onDetails:(composition?:boolean)=>void}){
-  const product=item.cartProduct, levels=product?priceChoices(product):[];
+  const product=item.cartProduct;
   return <article className={styles.card}>
     <button type="button" className={styles.media} onClick={()=>onDetails()} aria-label={"Voir la fiche de "+item.name}>
       <ProductImage src={item.image} name={item.name} brand={item.brand} compact className={styles.productImage}/>
@@ -80,11 +77,11 @@ function ItemCard({item,onDetails}:{item:BoutiqueItem;onDetails:(composition?:bo
       <span className={styles.cardBrand}>{item.brand}</span>
       <h3><button type="button" onClick={()=>onDetails()}>{item.name}</button></h3>
       <p className={styles.format}>{item.format||item.category||"\u00a0"}</p>
+      <PackDuration duration={item.duration}/>
       <ProductMentions item={item} compact/>
       <div className={styles.cardBottom}>
-        <ItemPrice item={item}/>
-        {product?<><p className={styles.orderHint}>{countLabel(levels[0]?.qty??product.min_qty,"unité")} min.{levels.length>1&&<> · <button type="button" onClick={()=>onDetails()}>Paliers</button></>}</p><ItemQuantity product={product}/></>
-          :<button type="button" className={styles.secondary} onClick={()=>onDetails()}>Voir la fiche <ChevronRight size={14} aria-hidden="true"/></button>}
+        {product?<ItemQuantity product={product} onTiers={()=>onDetails()}/>
+          :<><ItemPrice item={item}/><button type="button" className={styles.secondary} onClick={()=>onDetails()}>Voir la fiche <ChevronRight size={14} aria-hidden="true"/></button></>}
         {item.composition&&(item.composition.ingredients||item.composition.actives)&&<button type="button" className={styles.compositionLink} onClick={()=>onDetails(true)} aria-label={"Composition : "+item.name}><ClipboardList size={14} aria-hidden="true"/>Composition</button>}
       </div>
     </div>
@@ -131,24 +128,19 @@ function CompositionPanel({item}:{item:BoutiqueItem}){
 }
 
 function ItemDetails({item}:{item:BoutiqueItem}){
-  const {set,selection}=useRestrictedDraft();
   const p=item.cartProduct;
-  const levels=p?priceChoices(p):[];
   return <div className={styles.detail}>
     <div className={styles.detailImage}><ProductImage src={item.image} name={item.name} brand={item.brand} compact className={styles.productImage}/></div>
     <div>
       <p className={styles.cardBrand}>{item.brand}</p><h2>{item.name}</h2>
       <p className={styles.format}>{[item.format,item.category,item.ean?"EAN "+item.ean:null].filter(Boolean).join(" · ")}</p>
-      <ItemPrice item={item}/>
+      <PackDuration duration={item.duration} detail/>
+      {!p&&<ItemPrice item={item}/>}
       <CompositionPanel item={item}/>
       {item.description&&item.description!==item.composition?.actives&&<details className={styles.productDescription}><summary>Présentation du produit</summary><p className={styles.description}>{item.description}</p></details>}
-      {p?<div className={styles.detailOrder}><ItemQuantity product={p}/>
-        <p className={styles.orderHint}>Minimum : {countLabel(levels[0]?.qty??p.min_qty,"unité")}{p.qty_step>1&&!p.exact?" · par "+p.qty_step+" unités":""}</p>
+      {p?<div className={styles.detailOrder}>
+        <ItemQuantity product={p} detail/>
         {p.retail_ttc!=null&&Number(p.retail_ttc)>0&&<p className={styles.orderHint}>Prix de vente conseillé : {euro.format(Number(p.retail_ttc))} TTC</p>}
-        {levels.length>1&&<div className={styles.tierList}>
-          <p>Choisir un palier</p>
-          {levels.map(level=><button type="button" key={level.qty} aria-pressed={selection[p.id]===level.qty} onClick={()=>set(p.id,level.qty)}><span><strong>{countLabel(level.qty,"unité")}</strong>{level.free>0&&" + "+countLabel(level.free,"offerte")}</span><span>{cash(level.unit)} HT / unité</span></button>)}
-        </div>}
       </div>:<p className={styles.description}>{item.vogPrice!=null?"Conditionnement non renseigné : vérifiez-le auprès de TR1 PHARMA avant de sélectionner cette référence.":korean.has(item.brandSlug)?"Cette référence est consultable sans les conditions commerciales.":"Conditions à confirmer auprès de votre contact TR1 PHARMA."}</p>}
     </div>
   </div>;
