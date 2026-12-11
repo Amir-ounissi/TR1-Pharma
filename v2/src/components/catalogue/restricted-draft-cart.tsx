@@ -1,6 +1,8 @@
 "use client";
 
 import {createContext,useContext,useMemo,useState,type ReactNode} from "react";
+import {ArrowRight} from "lucide-react";
+import styles from "./officine-boutique.module.css";
 import {GuidedOfficineCart} from "./guided-officine-cart";
 import {guidedCart,cartLine,type CartQuantities,type FreightGroup,type OfficineBrand,type OfficineProduct} from "@/lib/catalogue/officine-cart";
 
@@ -9,6 +11,7 @@ type DraftState={
   selection:CartQuantities;cart:ReturnType<typeof guidedCart>;set:(id:string,n:number)=>void;
 };
 const Context=createContext<DraftState|null>(null);
+const currency=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
 
 export function RestrictedDraftProvider({products,brands,freight=[],initial={},children}:{products:OfficineProduct[];brands:OfficineBrand[];freight?:FreightGroup[];initial?:CartQuantities;children:ReactNode}){
   const [selection,setSelection]=useState<CartQuantities>(initial);
@@ -43,10 +46,17 @@ export function RestrictedDraftSummary(){
     catch{setFeedback({selection,status:"no",message});}
   }
   return <>
-    <GuidedOfficineCart products={products} brands={brands} freight={freight} selection={selection} mode="draft" onQuantity={set} actionLabel="Copier ma sélection" onAction={copyDraft}/>
-    {currentFeedback?.status==="ok"&&<p role="status" className="mt-3 rounded-lg bg-[#e7f2e9] p-3 text-sm text-[#245b41]">Sélection copiée : vous pouvez la transmettre à votre contact TR1 PHARMA. Rien n’a été envoyé automatiquement.</p>}
-    {currentFeedback?.status==="no"&&<label className="mt-3 block rounded-lg border bg-white p-3 text-sm">Copie automatique indisponible. Sélectionnez le texte ci-dessous et copiez-le.
-      <textarea className="mt-2 block w-full rounded-md border p-2" rows={6} readOnly value={currentFeedback.message} onFocus={e=>e.currentTarget.select()}/>
-    </label>}
+    <GuidedOfficineCart products={products} brands={brands} freight={freight} selection={selection} mode="draft" onQuantity={set}/>
+    <div className={styles.reviewFooter}>
+      <div className={styles.reviewAction}>
+        <div><small>Achats hors port</small><strong>{currency.format(cart.amount/100)} HT</strong></div>
+        <button type="button" className={styles.darkButton} onClick={copyDraft} disabled={!cart.references||cart.invalid||cart.knownMinimumBlocked}>Copier ma sélection <ArrowRight size={16} aria-hidden="true"/></button>
+      </div>
+      {(cart.invalid||cart.knownMinimumBlocked)&&<p className={styles.orderHint}>Ajustez les quantités et les minimums de commande avant de copier.</p>}
+      {currentFeedback?.status==="ok"&&<p role="status" className={styles.copySuccess}>Sélection copiée. Vous pouvez la transmettre à TR1 PHARMA. Rien n’a été envoyé automatiquement.</p>}
+      {currentFeedback?.status==="no"&&<label className="mt-2 block text-sm">Copie automatique indisponible. Sélectionnez le texte et copiez-le.
+        <textarea className="mt-2 block w-full rounded-md border p-2" rows={3} readOnly value={currentFeedback.message} onFocus={e=>e.currentTarget.select()}/>
+      </label>}
+    </div>
   </>;
 }

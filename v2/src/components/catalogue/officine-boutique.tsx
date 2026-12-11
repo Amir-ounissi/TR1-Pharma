@@ -234,7 +234,7 @@ export function OfficineBoutique({pharmacy,expiresLabel,brands,purchaseItems,dis
               <label className={styles.select}>
                 <span className="sr-only">{shelf==="vog"?"Famille de produit":"Marque"}</span>
                 <select value={filter} onChange={e=>{setFilter(e.currentTarget.value);setLimit(initialLimit(shelf));}}>
-                  <option value="">{shelf==="vog"?"Toutes les familles":"Toutes les marques"}</option>
+                  <option value="">{shelf==="vog"?"Familles":"Marques : toutes"}</option>
                   {vocab.map(v=><option key={v.slug} value={v.slug}>{v.name}</option>)}
                 </select>
                 <ChevronDown size={16} aria-hidden="true"/>

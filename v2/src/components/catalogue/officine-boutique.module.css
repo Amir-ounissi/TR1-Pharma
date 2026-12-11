@@ -152,3 +152,10 @@
 }
 @media(max-width:420px){.detail{grid-template-columns:1fr;gap:9px}.groupHeading h3{font-size:15px}.resultsHeader h2{font-size:20px}}
 @media(max-width:350px){.masthead h1{font-size:23px}.access{display:none}.media{height:108px}.card h3{font-size:12px}.cardBody{padding:7px}.price{font-size:14px}}
+.reviewFooter{position:sticky;bottom:0;z-index:2;margin:12px -15px -15px;padding:8px 15px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff;box-shadow:0 -4px 14px #1429410e}
+.reviewAction{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.reviewAction small{display:block;color:var(--muted);font-size:11px}
+.reviewAction strong{display:block;font-size:17px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.reviewAction .darkButton{width:auto;margin:0;padding:0 12px}
+.copySuccess{margin-top:5px;color:var(--green);font-size:12px}
+@media(max-width:760px){.reviewFooter{margin:10px -10px calc(-12px - env(safe-area-inset-bottom));padding-inline:10px}}
