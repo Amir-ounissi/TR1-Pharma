@@ -31,7 +31,10 @@ export default async function PrivateCatalogue({params,searchParams}:{params:Pro
  if(!data||state.data==="legacy")return <main className="mx-auto max-w-xl px-5 py-16"><h1 className="text-2xl font-bold">Ce lien n’est plus disponible</h1><p className="mt-3 text-sm">Demandez un nouveau lien à votre interlocuteur TR1.</p><Link href="/vitrine#contact" className="mt-5 inline-block rounded-lg bg-[#142941] px-4 py-3 text-sm font-bold text-white">Contacter TR1</Link></main>;
  if("mode" in data){
    if(data.mode!=="presentation_without_korean_terms")throw new Error("Mode de présentation indisponible.");
-   return <RestrictedCommercialPresentation data={data} freight={freight}/>;
+   // Use only the catalogue’s public projection to enrich imagery and show non-orderable ranges.
+   const publicResult=await db.rpc("public_catalogue_data");
+   const projection=publicResult.data as {products?:unknown[]}|null;
+   return <RestrictedCommercialPresentation data={data} freight={freight} publicProducts={Array.isArray(projection?.products)?projection.products:[]}/>;
  }
  const estimateResult=await db.rpc("invitation_supplier_estimates",{p_token:token});
  if(estimateResult.error)throw new Error("Impossible de charger les devis indicatifs.");
