@@ -3,10 +3,12 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { submitPublicCatalogueRequestAction } from "@/app/(public)/vitrine/actions";
 import { useFormStatus } from "react-dom";
+import { GuidedOfficineCart } from "./guided-officine-cart";
+import { guidedCart, type FreightGroup } from "@/lib/catalogue/officine-cart";
 import { InvitationLogin } from "@/components/auth/invitation-login";
 import { getQuantities, read, subscribe, type Quantities } from "@/app/(public)/vitrine/shop-storage";
 type SelectionItem={product_id:string;quantity:number|null};
-import { ArrowRight, BadgeCheck, Check, ChevronDown, PackageOpen, Search, ShoppingBag, ShieldCheck, Trash2 } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, ChevronDown, PackageOpen, Search, ShoppingBag, ShieldCheck } from "lucide-react";
 
 type PriceTier = { min_qty: number; price_ht: number | string };
 type OfferLine = { product_id: string; product_name: string; paid_units: number; free_units: number; line_note: string | null };
@@ -54,7 +56,7 @@ const clampQuantity = (product: PublicProduct, raw: number) => {
 };
 
 function SendSelection({disabled,activated}:{disabled:boolean;activated:boolean}){const {pending}=useFormStatus();return <button type="submit" disabled={disabled||pending} className="min-h-12 rounded-lg bg-[#142941] px-5 py-3 text-sm font-bold text-white disabled:opacity-50 md:col-span-2">{pending?"Transmission…":activated?"Envoyer ma sélection à TR1":"Activer mon compte et valider ma demande"}</button>;}
-export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail, activated, signedIn, savedSelection=null, selectionUnavailable=false, unavailableSelectionCount=0 }: { data: PublicCatalogueData; error: string; token:string; pharmacy:{name:string;city:string|null};authEmail:string|null;activated:boolean;signedIn:boolean;savedSelection?:SelectionItem[]|null;selectionUnavailable?:boolean;unavailableSelectionCount?:number }) {
+export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail, activated, signedIn, savedSelection=null, selectionUnavailable=false, unavailableSelectionCount=0, freight=[] }: { data: PublicCatalogueData; error: string; token:string; pharmacy:{name:string;city:string|null};authEmail:string|null;activated:boolean;signedIn:boolean;savedSelection?:SelectionItem[]|null;selectionUnavailable?:boolean;unavailableSelectionCount?:number;freight?:FreightGroup[] }) {
   const products = data.products ?? [];
   const brands = data.brands ?? [];
   const [query, setQuery] = useState("");
@@ -148,6 +150,7 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
   }), [products, cart]);
   const cartCount = cartLines.reduce((sum,x) => sum+x.quantity, 0);
   const cartTotal = cartLines.reduce((sum,x) => sum+x.total, 0);
+  const guardedCart = guidedCart(products, brands, cart, freight);
   const itemsJson = JSON.stringify(cartLines.map(x => ({ product_id: x.id, quantity: x.quantity })));
 
   function addToCart(product: PublicProduct) {
@@ -330,23 +333,11 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
         </div>}
       </section>
 
-      <section id="panier" className="scroll-mt-24 rounded-2xl border border-[#dce5e9] bg-white p-5 sm:p-7">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div><p className="text-xs font-bold uppercase tracking-wider text-[#9b5d2e]">Votre sélection</p><h2 className="mt-1 text-2xl font-extrabold text-[#142941]">Panier multimarque</h2><p className="mt-1 text-sm text-[#6b7a86]">Une seule demande, séparée automatiquement par marque pour le traitement TR1.</p></div>
-          <span className="rounded-full bg-[#edf3f5] px-3 py-1.5 text-xs font-bold text-[#31556b]">{cartLines.length} référence(s) · {cartCount} unité(s)</span>
-        </div>
-        {cartLines.length ? <div className="mt-5 space-y-3">
-          {cartLines.map(line=><article key={line.id} className="grid gap-3 rounded-xl border border-[#e3e9eb] p-4 sm:grid-cols-[minmax(0,1fr)_115px_120px_35px] sm:items-center">
-            <div><p className="text-xs font-bold text-[#5c788b]">{line.brand}</p><h3 className="mt-1 font-bold text-[#142941]">{line.name}</h3><p className="mt-1 text-xs text-[#72818b]">{line.sku} · {money(line.price)} HT / unité</p></div>
-            <label className="grid gap-1 text-[11px] font-semibold text-[#5d7180]">Quantité
-              <input type="number" min={line.min_qty} max="5000" step={line.qty_step} value={line.quantity} onChange={e=>changeCartQuantity(line,Number(e.target.value))} className="h-10 rounded-lg border px-2 text-sm"/>
-            </label>
-            <div className="text-right"><p className="text-[11px] text-[#72818b]">Total HT indicatif</p><p className="font-extrabold text-[#142941]">{money(line.total)}</p></div>
-            <button type="button" onClick={()=>setCart(current=>{const next={...current};delete next[line.id];return next;})} aria-label={"Retirer " + line.name} className="rounded-lg p-2 text-[#a24d31] hover:bg-[#fff3ee]"><Trash2 size={17}/></button>
-          </article>)}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4"><p className="text-xs text-[#697b86]">Total estimatif HT, hors UG, remises complémentaires, packs et éventuels frais de port. Le fournisseur confirme les conditions définitives.</p><p className="text-xl font-extrabold text-[#142941]">{money(cartTotal)} HT</p></div>
-        </div> : <p className="mt-5 rounded-lg bg-[#f6f8f8] p-5 text-sm text-[#687b88]">Votre panier est vide. Ajoutez les références qui vous intéressent pour préparer une demande.</p>}
-      </section>
+      <GuidedOfficineCart products={products} brands={brands} selection={cart} freight={freight} actionLabel="Continuer vers ma demande" actionHref="#transmission" onQuantity={(id, n)=>{
+        const product=products.find(p=>p.id===id); if(!product)return;
+        if(n===0){setCart(previous=>{const next={...previous};delete next[id];return next;});return;}
+        changeCartQuantity(product,n);
+      }}/>
 
       {cartLines.length ? <section id="transmission" className="scroll-mt-24 rounded-2xl border border-[#dce5e9] bg-white p-5 sm:p-7">
         <p className="text-xs font-bold uppercase tracking-wider text-[#9b5d2e]">Dernière étape</p>
@@ -372,12 +363,12 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
             <textarea name="note" rows={3} maxLength={1500} className="rounded-lg border border-[#d5dfe4] p-3 text-sm"/>
           </label>
           <div className="rounded-xl bg-[#f5f8f8] p-4 text-xs leading-5 text-[#566e7d] md:col-span-2"><p className="flex items-start gap-2"><ShieldCheck size={16} className="mt-0.5 shrink-0"/> Cette transmission n’est pas une commande ferme ni un paiement. TR1 est l’intermédiaire commercial ; chaque marque confirme la commande, la disponibilité, la livraison et la facturation.</p></div>
-          <SendSelection disabled={!cartReady||cartLines.length===0} activated={activated}/>
+          <SendSelection disabled={!cartReady||cartLines.length===0||guardedCart.invalid||guardedCart.knownMinimumBlocked} activated={activated}/>
           <p className="text-[11px] leading-5 text-[#788691] md:col-span-2">Les coordonnées transmises sont utilisées par TR1 pour traiter votre demande et peuvent être communiquées à la marque concernée uniquement pour son traitement. Consultez la <a href="/politique-de-confidentialite" className="underline">politique de confidentialité</a>.</p>
         </form>}
       </section> : null}
 
-      {cartLines.length>0&&<div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-lg sm:hidden"><a href="#transmission" className="mx-auto flex max-w-lg items-center justify-between rounded-lg bg-[#142941] px-4 py-3 text-sm font-bold text-white"><span>{cartLines.length} réf. · {money(cartTotal)} HT</span><span>Voir ma demande →</span></a></div>}
+      {cartLines.length>0&&<div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-lg sm:hidden"><a href="#panier" className="mx-auto flex max-w-lg items-center justify-between rounded-lg bg-[#142941] px-4 py-3 text-sm font-bold text-white"><span>{cartLines.length} réf. · {money(cartTotal)} HT</span><span>Voir mon panier →</span></a></div>}
       <section className="flex flex-col gap-3 rounded-xl border border-[#e9dfcf] bg-[#fffaf2] p-5 sm:flex-row sm:items-center sm:justify-between">
         <div><p className="flex items-center gap-2 text-sm font-bold text-[#74502f]"><ShieldCheck size={17}/> Le rôle de TR1 PHARMA</p><p className="mt-1 max-w-3xl text-xs leading-5 text-[#80684e]">TR1 présente les gammes, accompagne le pharmacien et transmet les demandes. Les marques restent responsables de la confirmation, de la logistique, de la livraison et de la facturation.</p></div>
         <span className="shrink-0 text-xs font-semibold text-[#74502f]">TR1 reste votre interlocuteur pour le suivi.</span>

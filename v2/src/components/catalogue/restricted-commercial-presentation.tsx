@@ -1,4 +1,7 @@
 import Link from "next/link";
+import {ProductImage} from "@/app/(public)/vitrine/product-image";
+import {RestrictedDraftProvider, RestrictedDraftNav, RestrictedDraftAdd, RestrictedDraftSummary} from "./restricted-draft-cart";
+import {priceChoices,type CartQuantities,type FreightGroup,type OfficineProduct} from "@/lib/catalogue/officine-cart";
 
 type CommercialValue = number|string;
 type PresentationTerms = {
@@ -28,7 +31,8 @@ type PresentationOffer = {
 };
 type Brand = {id:string;name:string;slug:string;terms:PresentationTerms|null;offers:PresentationOffer[]};
 type Product = {
-  brand_slug:string;name:string;ean:string|null;format:string|null;image_url:string|null;
+  id?:string;brand_slug:string;name:string;ean:string|null;format:string|null;image_url:string|null;
+  retail_ttc?:CommercialValue|null;vat_rate?:CommercialValue|null;
   price_ht:CommercialValue|null;min_qty:number;qty_step:number;
   tiers:{min_qty:number;price_ht:CommercialValue|null}[];
 };
@@ -41,6 +45,7 @@ export type RestrictedPresentationData = {
   discovery_brands: {name:string;slug:string}[];
 };
 
+const productKey = (p:Product) => p.id ?? JSON.stringify([p.brand_slug,p.name,p.ean,p.format]);
 const euros = new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
 const date = new Intl.DateTimeFormat("fr-FR",{dateStyle:"long",timeZone:"Europe/Paris"});
 const protectedBrands = new Set(["beauty-of-joseon","biodance","cosrx","dr-althea","medicube"]);
@@ -83,33 +88,46 @@ function BrandConditions({brand,products}:{brand:Brand;products:Product[]}) {
       </article>
     )}</div>}
     {products.length>0&&<div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{products.map((p,i)=>
-      <article key={p.name+":"+i} className="rounded-lg border border-[#e1e6e9] p-4">
+      <article key={p.name+":"+i} className="rounded-xl border border-[#e2dbd0] p-4">
+        {p.image_url&&<div className="mb-3 h-28 overflow-hidden rounded-lg bg-[#f7f2eb]"><ProductImage src={p.image_url} name={p.name} brand={brand.name} compact className="h-full w-full object-contain p-2"/></div>}
         <h3 className="text-sm font-bold text-[#142941]">{p.name}</h3>
         {(p.format||p.ean)&&<p className="mt-1 text-xs text-[#526878]">{[p.format,p.ean&&"EAN "+p.ean].filter(Boolean).join(" · ")}</p>}
         <p className="mt-2 text-sm font-semibold text-[#142941]">{ht(p.price_ht)??"Prix à confirmer"}</p>
         <p className="mt-1 text-xs text-[#526878]">Minimum : {p.min_qty} unité(s) · Multiple : {p.qty_step}</p>
         {p.tiers.length>0&&<p className="mt-1 text-xs text-[#526878]">{p.tiers.filter(tier=>ht(tier.price_ht)).map(tier=>tier.min_qty+" u. : "+ht(tier.price_ht)).join(" · ")}</p>}
+        <RestrictedDraftAdd productId={productKey(p)}/>
       </article>
     )}</div>}
   </section>;
 }
 
-export function RestrictedCommercialPresentation({data}:{data:RestrictedPresentationData}) {
+export function RestrictedCommercialPresentation({data,freight=[],initial={}}:{data:RestrictedPresentationData;freight?:FreightGroup[];initial?:CartQuantities}) {
   const discovery=data.discovery_brands.filter(b=>protectedBrands.has(b.slug));
   const others=data.discovery_brands.filter(b=>!protectedBrands.has(b.slug)&&b.slug!=="vog-protect");
-  return <main id="contenu" className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-7">
+  const counts=new Map<string,number>();
+  for(const p of data.products)counts.set(productKey(p),(counts.get(productKey(p))??0)+1);
+  const allowedBrands=new Set(data.brands.map(brand=>brand.slug).filter(slug=>!protectedBrands.has(slug)));
+  const products:OfficineProduct[]=data.products.flatMap(p=>{
+    const id=productKey(p);
+    if(counts.get(id)!==1||!allowedBrands.has(p.brand_slug))return [];
+    const candidate={...p,id};
+    return priceChoices(candidate).length>0?[candidate]:[];
+  });
+  return <RestrictedDraftProvider products={products} brands={data.brands} freight={freight} initial={initial}><main id="contenu" className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-7">
     <header className="rounded-3xl bg-[#142941] p-6 text-white sm:p-9">
-      <p className="text-xs font-bold uppercase tracking-widest text-[#efbf91]">TR1 PHARMA · Présentation privée</p>
+      <p className="text-xs font-bold uppercase tracking-widest text-[#efbf91]">TR1 PHARMA · Catalogue privé · officine</p>
       <h1 className="mt-2 text-3xl font-bold sm:text-4xl">{data.pharmacy.name}</h1>
       {data.pharmacy.city&&<p className="mt-1 text-sm">{data.pharmacy.city}</p>}
-      <p className="mt-4 text-sm text-[#e1eaf0]">Consultez les conditions professionnelles disponibles, sans compte ni engagement. Validité du lien : {date.format(new Date(data.expires_at))}.</p>
+      <p className="mt-4 text-sm text-[#e1eaf0]">Explorez vos conditions, préparez une sélection et suivez le prochain palier de vos marques, sans compte ni engagement. Validité du lien : {date.format(new Date(data.expires_at))}.</p>
     </header>
     <nav aria-label="Aller à une marque" className="flex flex-wrap gap-2">
       {data.brands.map(b=><a key={b.slug} href={"#"+b.slug} className="rounded-lg border bg-white px-3 py-2 text-sm font-semibold text-[#142941]">{b.name}</a>)}
+      <RestrictedDraftNav/>
       <a href="#k-beauty" className="rounded-lg border bg-white px-3 py-2 text-sm font-semibold text-[#142941]">K-beauty</a>
     </nav>
     <p className="text-sm text-[#526878]">Les prix et conditions sont indicatifs. La marque confirme les disponibilités et les conditions définitives.</p>
-    {data.brands.map(b=><BrandConditions key={b.id} brand={b} products={data.products.filter(p=>p.brand_slug===b.slug)}/>)}
+    <div id="produits" className="space-y-5 scroll-mt-24">{data.brands.map(b=><BrandConditions key={b.id} brand={b} products={data.products.filter(p=>p.brand_slug===b.slug)}/>)}</div>
+    <RestrictedDraftSummary/>
     <section className="rounded-2xl border bg-white p-5">
       <h2 className="text-xl font-bold text-[#142941]">Vog Protect</h2>
       <Link href="/vitrine/vog-protect" className="mt-2 inline-flex text-sm font-semibold underline underline-offset-4">Consulter le catalogue et les tarifs de Vog Protect</Link>
@@ -121,5 +139,5 @@ export function RestrictedCommercialPresentation({data}:{data:RestrictedPresenta
     </section>
     {others.length>0&&<section className="rounded-2xl border bg-white p-5"><h2 className="text-xl font-bold text-[#142941]">Autres gammes à découvrir</h2><p className="mt-2 text-sm text-[#526878]">{others.map(b=>b.name).join(" · ")}. Conditions à confirmer auprès de TR1 PHARMA.</p></section>}
     <Link href="/vitrine#contact" className="inline-flex rounded-lg bg-[#142941] px-4 py-3 text-sm font-bold text-white">Contacter TR1 PHARMA</Link>
-  </main>;
+  </main></RestrictedDraftProvider>;
 }
