@@ -188,3 +188,15 @@
 @media(max-width:350px){.masthead h1{font-size:21px}.access{display:none}.card h3{font-size:12px}.price{font-size:14px}}
 @media(max-width:760px){.compositionLink{min-height:40px}.add,.stepper{min-height:42px}}
 :global(body):has(.main) :global([data-private-catalogue-header] a[href="/connexion"]){visibility:hidden}
+/* Same brand tokens and photo treatment as the public TR1 catalogue, without its promotional header. */
+.main{--ink:var(--catalogue-ink,#172838);--muted:var(--catalogue-muted,#56636d);--line:var(--catalogue-line,#e4e6e5);--paper:var(--catalogue-media,#f6f6f3);--accent:var(--catalogue-accent-text,#a74924);background:var(--catalogue-canvas,#faf9f6)}
+.shell{max-width:1376px;padding-inline:clamp(16px,4vw,48px)}
+.masthead h1,.resultsHeader h2,.brandHeading h3,.miniHeading h2,.detail h2,.conditions h2{font-family:var(--font-heading,Geist,system-ui,sans-serif)}
+.controls{background:var(--catalogue-canvas,#faf9f6)}
+.card{border:1px solid var(--line);border-radius:8px;padding:7px;background:white}
+.media{border-radius:5px}
+.cardBody{padding:7px 3px 0}
+.cardBrand{color:var(--accent);font-size:10px;font-weight:720;letter-spacing:.045em;text-transform:uppercase}
+.mini{padding:11px 12px;border:1px solid var(--line);border-radius:8px}
+.search,.select,.add{border-color:var(--line)}
+@media(max-width:760px){.card{padding:5px}.cardBody{padding-inline:3px}}
