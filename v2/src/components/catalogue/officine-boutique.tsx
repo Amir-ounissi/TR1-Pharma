@@ -1,10 +1,11 @@
 "use client";
 
 import {useEffect,useMemo,useRef,useState,type ReactNode} from "react";
-import {ArrowRight,ChevronDown,ChevronRight,ClipboardList,ExternalLink,LockKeyhole,Minus,Plus,Search,ShoppingBag,TrendingUp,Truck,X} from "lucide-react";
+import {ArrowRight,ChevronRight,ClipboardList,ExternalLink,LockKeyhole,Minus,Plus,Search,ShoppingBag,SlidersHorizontal,TrendingUp,Truck,X} from "lucide-react";
 import {ProductImage} from "@/app/(public)/vitrine/product-image";
 import {cartCents,cartLine,neighbourQuantity,priceChoices,type OfficineProduct} from "@/lib/catalogue/officine-cart";
 import {RestrictedDraftSummary,useRestrictedDraft} from "./restricted-draft-cart";
+import {prepareCatalogue,refineCatalogue,uniqueCatalogue,type FacetOption} from "@/lib/catalogue/officine-facets";
 import type {CompositionView} from "@/lib/catalogue/product-composition";
 import type {PresentationBrand} from "./restricted-commercial-presentation";
 import styles from "./officine-boutique.module.css";
@@ -13,21 +14,19 @@ export type BoutiqueItem={
   id:string;brandSlug:string;brand:string;name:string;format?:string|null;ean:string|null;image:string|null;
   category?:string|null;description?:string|null;composition?:CompositionView|null;cartProduct:OfficineProduct|null;vogPrice?:number|null;
 };
-type Shelf="achats"|"decouvrir"|"vog";
 type Props={
   pharmacy:{name:string;city:string|null};expiresLabel:string;brands:PresentationBrand[];
-  purchaseItems:BoutiqueItem[];discoveryItems:BoutiqueItem[];discoveryBrands:{slug:string;name:string}[];
+  purchaseItems:BoutiqueItem[];discoveryItems:BoutiqueItem[];
   vogItems:BoutiqueItem[];vogSnapshot:string;
 };
 const euro=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
 const date=new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeZone:"Europe/Paris"});
 const cash=(cents:number)=>euro.format(cents/100);
 const ht=(value:Parameters<typeof cartCents>[0])=>{const amount=cartCents(value);return amount===null?null:cash(amount)+" HT";};
-const normalize=(value:string)=>value.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu,"").replace(/[^a-z0-9]+/g," ").trim();
 const countLabel=(n:number,singular:string,plural=singular+"s")=>n+" "+(n===1?singular:plural);
 const korean=new Set(["beauty-of-joseon","biodance","cosrx","dr-althea","medicube"]);
-const BATCH=24;
-const initialLimit=(shelf:Shelf)=>shelf==="achats"?96:BATCH;
+const INITIAL=36;
+const BATCH=36;
 
 function BrandServices({slug}:{slug:string}){
   if(slug==="vog-protect")return null;
@@ -212,45 +211,102 @@ function MiniCart({onOpen}:{onOpen:()=>void}){
   </aside>;
 }
 
-export function OfficineBoutique({pharmacy,expiresLabel,brands,purchaseItems,discoveryItems,discoveryBrands,vogItems,vogSnapshot}:Props){
+function FacetGroup({label,options,selected,onToggle}:{label:string;options:FacetOption[];selected:string[];onToggle:(value:string)=>void}){
+  const [expanded,setExpanded]=useState(false);
+  const active=new Set(selected);
+  const filtered=options.filter(o=>o.count>0||active.has(o.id));
+  const compact=filtered.filter((o,i)=>i<8||active.has(o.id));
+  const visible=expanded?filtered:compact;
+  if(!filtered.length)return null;
+  return <fieldset className={styles.facetGroup}>
+    <legend>{label}</legend>
+    {visible.map(o=><label key={o.id} className={styles.facetChoice}>
+      <input type="checkbox" checked={active.has(o.id)} onChange={()=>onToggle(o.id)} aria-label={o.name}/>
+      <span>{o.name}</span><small aria-hidden="true">{o.count}</small>
+    </label>)}
+    {filtered.length>compact.length&&<button type="button" className={styles.facetMore} aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
+      {expanded?"Voir moins":"Voir les "+(filtered.length-compact.length)+" autres"}
+    </button>}
+  </fieldset>;
+}
+
+type ActiveFacets={brands:string[];categories:string[];orderableOnly:boolean};
+type FiltersPanelProps={brands:FacetOption[];categories:FacetOption[];orderableCount:number;active:ActiveFacets;activeCount:number;
+  onBrand:(slug:string)=>void;onCategory:(id:string)=>void;onOrderable:()=>void;onReset:()=>void};
+function FiltersPanel({brands,categories,orderableCount,active,activeCount,onBrand,onCategory,onOrderable,onReset}:FiltersPanelProps){
+  return <>
+    <div className={styles.facetHeader}><span><SlidersHorizontal size={16} aria-hidden="true"/><strong>Filtres</strong></span>
+      {activeCount>0&&<button type="button" onClick={onReset}>Effacer</button>}</div>
+    <label className={styles.facetChoice+" "+styles.facetAvailability}>
+      <input type="checkbox" checked={active.orderableOnly} onChange={onOrderable} aria-label="Ajoutables au panier"/>
+      <span>Ajoutables au panier</span><small aria-hidden="true">{orderableCount}</small>
+    </label>
+    <FacetGroup label="Marques" options={brands} selected={active.brands} onToggle={onBrand}/>
+    <FacetGroup label="Catégories" options={categories} selected={active.categories} onToggle={onCategory}/>
+  </>;
+}
+
+function VogConditions({snapshot}:{snapshot:string}){
+  return <div className={styles.conditions}>
+    <h2>Vog Protect</h2>
+    <dl className={styles.termsGrid}>
+      <div><dt>Franco général</dt><dd>150 € HT</dd></div><div><dt>Franco sérum 500 ml et 1 L</dt><dd>199 € HT</dd></div>
+    </dl>
+    <p>Tarifs indicatifs de l’export fournisseur du {snapshot} et paliers du barème de décembre lorsqu’ils sont renseignés. Les références au conditionnement connu se sélectionnent par colis.</p>
+    <p>Commande mixte, exclusive ou exception : port à confirmer.</p>
+  </div>;
+}
+
+export function OfficineBoutique({pharmacy,expiresLabel,brands,purchaseItems,discoveryItems,vogItems,vogSnapshot}:Props){
   const {cart}=useRestrictedDraft();
-  const [shelf,setShelf]=useState<Shelf>(purchaseItems.length?"achats":discoveryItems.length?"decouvrir":"vog");
   const [query,setQuery]=useState("");
-  const [filter,setFilter]=useState("");
-  const [limit,setLimit]=useState(()=>initialLimit(shelf));
-  const [dialog,setDialog]=useState<"cart"|"terms"|BoutiqueItem|null>(null);
+  const [active,setActive]=useState<ActiveFacets>({brands:[],categories:[],orderableOnly:false});
+  const [limit,setLimit]=useState(INITIAL);
+  const [dialog,setDialog]=useState<"cart"|"terms"|"vog-terms"|"filters"|BoutiqueItem|null>(null);
   const [startAtComposition,setStartAtComposition]=useState(false);
-  const browserTop=useRef<HTMLDivElement>(null);
-  const source=shelf==="achats"?purchaseItems:shelf==="decouvrir"?discoveryItems:vogItems;
-  const vocab=useMemo(()=>{
-    if(shelf==="vog")return [...new Set(vogItems.map(p=>p.category).filter((p):p is string=>!!p))].sort((a,b)=>a.localeCompare(b,"fr")).map(name=>({slug:name,name}));
-    return (shelf==="achats"?brands:discoveryBrands).map(({slug,name})=>({slug,name}));
-  },[shelf,vogItems,brands,discoveryBrands]);
-  const cards=useMemo(()=>{
-    const words=normalize(query).split(" ").filter(Boolean);
-    return source.filter(item=>{
-      if(filter&&(shelf==="vog"?item.category:item.brandSlug)!==filter)return false;
-      const terms=normalize([item.name,item.brand,item.ean,item.format,item.category].join(" "));
-      return words.every(w=>terms.includes(w));
-    });
-  },[query,filter,source,shelf]);
-  const commercialBrand=shelf==="achats"?brands.find(b=>b.slug===filter):undefined;
-  const selectedBrand=shelf==="vog"?undefined:vocab.find(b=>b.slug===filter);
-  const visibleItems=cards.slice(0,limit);
-  const visibleGroups=shelf==="vog"
-    ?[{slug:"vog-protect",label:"Vog Protect",items:visibleItems,conditions:false}]
-    :vocab.map(b=>({slug:b.slug,label:b.name,items:visibleItems.filter(p=>p.brandSlug===b.slug),conditions:shelf==="achats"}));
   const [termsBrand,setTermsBrand]=useState<PresentationBrand|null>(null);
-  function openTerms(name:string){
-    const match=brands.find(b=>b.name===name);
+  const source=useMemo(()=>prepareCatalogue(uniqueCatalogue(purchaseItems,vogItems,discoveryItems)),[purchaseItems,vogItems,discoveryItems]);
+  const facets=useMemo(()=>refineCatalogue(source,{query,...active}),[query,active,source]);
+  const {items:cards}=facets;
+  const activeCount=active.brands.length+active.categories.length+Number(active.orderableOnly);
+  const termsBySlug=useMemo(()=>new Map(brands.map(b=>[b.slug,b])),[brands]);
+  const visibleGroups=useMemo(()=>{
+    const groups=new Map<string,{slug:string;label:string;items:BoutiqueItem[]}>();
+    for(const item of cards.slice(0,limit)){
+      const g=groups.get(item.brandSlug)??{slug:item.brandSlug,label:item.brand,items:[]};
+      g.items.push(item);groups.set(g.slug,g);
+    }
+    return [...groups.values()];
+  },[cards,limit]);
+  function resetPage(){
+    setLimit(INITIAL);
+    const anchor=document.getElementById("grille-officine");
+    if(anchor&&anchor.getBoundingClientRect().top<72)anchor.scrollIntoView({block:"start"});
+  }
+  function toggle(kind:"brands"|"categories",id:string){
+    setActive(a=>({...a,[kind]:a[kind].includes(id)?a[kind].filter(k=>k!==id):[...a[kind],id]}));
+    resetPage();
+  }
+  function toggleAvailability(){
+    setActive(a=>({...a,orderableOnly:!a.orderableOnly}));resetPage();
+  }
+  function resetFilters(){
+    setActive({brands:[],categories:[],orderableOnly:false});resetPage();
+  }
+  function openTerms(slug:string){
+    if(slug==="vog-protect"){setDialog("vog-terms");return;}
+    const match=termsBySlug.get(slug);
     if(match){setTermsBrand(match);setDialog("terms");}
   }
-  function changeShelf(next:Shelf){
-    setShelf(next);setFilter("");setLimit(initialLimit(next));
-    const anchor=browserTop.current;
-    if(anchor&&anchor.getBoundingClientRect().top<80)anchor.scrollIntoView({block:"start"});
+  function hasTerms(slug:string){
+    const brand=termsBySlug.get(slug);
+    return slug==="vog-protect"||!!(brand&&(brand.terms||brand.offers.length||brand.implantation||slug==="bloomster"));
   }
-  const shopHeading=shelf==="achats"?"Faire ma sélection":shelf==="decouvrir"?"Découvrir les gammes":"Catalogue Vog Protect";
+  const filtersProps={brands:facets.brands,categories:facets.categories,orderableCount:facets.orderableCount,active,activeCount,
+    onBrand:(id:string)=>toggle("brands",id),onCategory:(id:string)=>toggle("categories",id),onOrderable:toggleAvailability,onReset:resetFilters};
+  const chips=[...facets.brands.filter(o=>active.brands.includes(o.id)).map(o=>({key:"brand:"+o.id,name:o.name,remove:()=>toggle("brands",o.id)})),
+    ...facets.categories.filter(o=>active.categories.includes(o.id)).map(o=>({key:"category:"+o.id,name:o.name,remove:()=>toggle("categories",o.id)})),
+    ...(active.orderableOnly?[{key:"available",name:"Ajoutables au panier",remove:toggleAvailability}]:[])];
   return <main className={styles.main} id="contenu">
     <div className={styles.shell}>
       <header className={styles.masthead}>
@@ -261,42 +317,26 @@ export function OfficineBoutique({pharmacy,expiresLabel,brands,purchaseItems,dis
         <div className={styles.access}><LockKeyhole size={15} aria-hidden="true"/><div><strong>Accès privé</strong><small>Jusqu’au {expiresLabel}</small></div></div>
       </header>
       <div className={styles.layout}>
-        <div ref={browserTop} className={styles.browse}>
+        <aside className={styles.facetRail} aria-label="Filtres du catalogue"><FiltersPanel {...filtersProps}/></aside>
+        <div id="grille-officine" className={styles.browse}>
           <div className={styles.controls}>
-            <nav aria-label="Rayons de l’officine" className={styles.shelves}>
-              <button type="button" aria-pressed={shelf==="achats"} onClick={()=>changeShelf("achats")}>Mes achats</button>
-              {(discoveryItems.length>0||discoveryBrands.length>0)&&<button type="button" aria-pressed={shelf==="decouvrir"} onClick={()=>changeShelf("decouvrir")}>À découvrir</button>}
-              {vogItems.length>0&&<button type="button" aria-pressed={shelf==="vog"} onClick={()=>changeShelf("vog")}>Vog Protect</button>}
-            </nav>
-            <div className={styles.filters}>
-              <div className={styles.search}>
-                <Search size={19} aria-hidden="true"/><input type="search" aria-label="Chercher un produit, une marque ou un EAN" placeholder="Produit, marque ou EAN" value={query} onChange={e=>{setQuery(e.currentTarget.value);setLimit(initialLimit(shelf));}}/>
-                {query&&<button type="button" aria-label="Effacer la recherche" onClick={()=>{setQuery("");setLimit(initialLimit(shelf));}}><X size={16}/></button>}
-              </div>
-              <label className={styles.select}>
-                <span className="sr-only">{shelf==="vog"?"Famille de produit":"Marque"}</span>
-                <select value={filter} onChange={e=>{setFilter(e.currentTarget.value);setLimit(initialLimit(shelf));}}>
-                  <option value="">{shelf==="vog"?"Familles":"Marque"}</option>
-                  {vocab.map(v=><option key={v.slug} value={v.slug}>{v.name}</option>)}
-                </select>
-                <ChevronDown size={16} aria-hidden="true"/>
-              </label>
+            <div className={styles.search}>
+              <Search size={19} aria-hidden="true"/><input type="search" aria-label="Chercher un produit, une marque ou un EAN" placeholder="Produit, marque ou EAN" value={query} onChange={e=>{setQuery(e.currentTarget.value);setLimit(INITIAL);}}/>
+              {query&&<button type="button" aria-label="Effacer la recherche" onClick={()=>{setQuery("");setLimit(INITIAL);}}><X size={16}/></button>}
             </div>
+            <button type="button" className={styles.filterOpen} onClick={()=>setDialog("filters")}><SlidersHorizontal size={16} aria-hidden="true"/> Filtres{activeCount>0&&<b aria-label={countLabel(activeCount,"filtre actif","filtres actifs")}>{activeCount}</b>}</button>
           </div>
           <div id="produits" className={styles.results}>
-            <div className={styles.resultsHeader}><div><h2>{shopHeading}</h2><p aria-live="polite">{countLabel(cards.length,"référence")}</p></div>
-              {commercialBrand&&<button type="button" className={styles.textButton} onClick={()=>openTerms(commercialBrand.name)}>Conditions de la marque <ChevronRight size={15}/></button>}
+            <div className={styles.resultsHeader}>
+              <h2>Catalogue</h2><p aria-live="polite">{countLabel(cards.length,"référence")}</p>
             </div>
-            {selectedBrand&&!cards.length&&<div className={styles.groupHeading}><div className={styles.brandHeading}><h3>{selectedBrand.name}</h3><BrandServices slug={selectedBrand.slug}/></div></div>}
-            {shelf==="decouvrir"&&<p className={styles.shelfNote}>Les gammes sans tarif partagé, dont les cosmétiques coréens, sont en consultation uniquement.</p>}
-            {shelf==="vog"&&<details className={styles.vogNote}><summary>Barème fournisseur indicatif · Conditions Vog Protect</summary>
-              <p>Tarifs indicatifs de l’export fournisseur du {vogSnapshot} et des paliers du barème de décembre lorsqu’ils sont renseignés. Les références au conditionnement connu se sélectionnent par colis. Franco général à 150 € HT, hors commande exclusive ; 199 € HT pour le sérum physiologique 500 ml et 1 L. Demandes mixtes ou exceptions : port à confirmer.</p></details>}
-            {!cards.length&&<div className={styles.emptyResults}><Search size={24} aria-hidden="true"/><p>{query?"Aucun résultat dans ce rayon.":"Aucune référence disponible dans cette sélection."}</p>
-              {query||filter?<button type="button" className={styles.textButton} onClick={()=>{setQuery("");setFilter("");setLimit(initialLimit(shelf));}}>Réinitialiser les filtres</button>:null}
+            {chips.length>0&&<div className={styles.chips} aria-label="Filtres actifs">{chips.map(c=><button type="button" key={c.key} onClick={c.remove} aria-label={"Retirer le filtre "+c.name}>{c.name}<X size={13} aria-hidden="true"/></button>)}</div>}
+            {!cards.length&&<div className={styles.emptyResults}><Search size={24} aria-hidden="true"/><p>Aucun produit ne correspond à la recherche et aux filtres.</p>
+              <button type="button" className={styles.textButton} onClick={()=>{setQuery("");resetFilters();}}>Réinitialiser la recherche</button>
             </div>}
-            {visibleGroups.filter(g=>g.items.length).map(g=><section className={styles.group} key={g.slug}>
+            {visibleGroups.map(g=><section className={styles.group} key={g.slug}>
               <div className={styles.groupHeading}><div className={styles.brandHeading}><h3>{g.label}</h3><BrandServices slug={g.slug}/></div>
-                {g.conditions&&!commercialBrand&&<button type="button" className={styles.textButton} onClick={()=>openTerms(g.label)}>Conditions <ChevronRight size={15}/></button>}</div>
+                {hasTerms(g.slug)&&<button type="button" className={styles.textButton} onClick={()=>openTerms(g.slug)} aria-label={"Conditions de "+g.label}>Conditions <ChevronRight size={15}/></button>}</div>
               {g.slug==="vk-swiss"&&<p className={styles.brandOffer}><strong>Implantation : 24 unités panachées minimum.</strong> 12 par référence sur les 6, et 6 unités offertes.</p>}
               {g.slug==="bloomster"&&<p className={styles.brandOffer}><strong>6 + 1 ou 12 + 3</strong> par référence au barème confirmé.</p>}
               <div className={styles.grid}>{g.items.map(item=><ItemCard key={item.id} item={item} onDetails={composition=>{setStartAtComposition(Boolean(composition));setDialog(item);}}/>)}</div>
@@ -312,6 +352,11 @@ export function OfficineBoutique({pharmacy,expiresLabel,brands,purchaseItems,dis
       <span>Mon panier <small>{countLabel(cart.references,"référence")}</small></span><strong>{cash(cart.amount)} HT</strong><ChevronRight size={18} aria-hidden="true"/></button></div>
     {dialog==="cart"&&<Dialog label="Votre sélection officine" wide onClose={()=>setDialog(null)}><RestrictedDraftSummary/></Dialog>}
     {dialog==="terms"&&termsBrand&&<Dialog label="Conditions commerciales" onClose={()=>setDialog(null)}><BrandTerms brand={termsBrand}/></Dialog>}
+    {dialog==="vog-terms"&&<Dialog label="Conditions commerciales" onClose={()=>setDialog(null)}><VogConditions snapshot={vogSnapshot}/></Dialog>}
+    {dialog==="filters"&&<Dialog label="Filtres du catalogue" onClose={()=>setDialog(null)}>
+      <FiltersPanel {...filtersProps}/>
+      <div className={styles.facetFooter}><button type="button" className={styles.darkButton} onClick={()=>setDialog(null)}>Voir {countLabel(cards.length,"référence")}</button></div>
+    </Dialog>}
     {dialog&&typeof dialog==="object"&&<Dialog label="Fiche produit" startAtComposition={startAtComposition} onClose={()=>setDialog(null)}><ItemDetails item={dialog}/></Dialog>}
   </main>;
 }

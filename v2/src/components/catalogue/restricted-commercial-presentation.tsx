@@ -115,6 +115,6 @@ export function RestrictedCommercialPresentation({data,freight=[],initial={},pub
     ?{...g,brands:[...g.brands.filter(slug=>slug!=="noto"),"noto"],franco:{...g.franco,"3":40000}}:g);
   return <RestrictedDraftProvider products={cartProducts} brands={[...merchandisingBrands,{slug:"vog-protect",name:"Vog Protect",vogFreight:true}]} freight={localFreight} initial={initial}>
     <OfficineBoutique pharmacy={data.pharmacy} expiresLabel={date.format(new Date(data.expires_at))} brands={merchandisingBrands}
-      purchaseItems={purchaseItems} discoveryItems={discoveryItems} discoveryBrands={discoveries} vogItems={vogItems} vogSnapshot={vogSnapshot}/>
+      purchaseItems={purchaseItems} discoveryItems={discoveryItems} vogItems={vogItems} vogSnapshot={vogSnapshot}/>
   </RestrictedDraftProvider>;
 }

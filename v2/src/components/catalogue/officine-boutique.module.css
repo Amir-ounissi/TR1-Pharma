@@ -200,3 +200,53 @@
 .mini{padding:11px 12px;border:1px solid var(--line);border-radius:8px}
 .search,.select,.add{border-color:var(--line)}
 @media(max-width:760px){.card{padding:5px}.cardBody{padding-inline:3px}}
+
+/* Private catalogue: persistent checkboxes, one product grid, one basket. */
+.layout{grid-template-columns: minmax(160px,182px) minmax(0,1fr) minmax(188px,225px);gap:22px}
+.controls{align-items:center;gap:8px;min-height:51px;flex-direction:row;padding:7px 0}
+.controls .search{flex:1}
+.resultsHeader{align-items:baseline;justify-content:flex-start;gap:9px}
+.resultsHeader p{margin:0}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.facetRail{position:sticky;top:85px;min-width:0;margin-top:8px;max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;border-right:1px solid var(--line);padding:4px 11px 8px 0;scrollbar-width:thin}
+.facetHeader{min-height:33px;display:flex;align-items:center;justify-content:space-between;gap:4px;color:var(--ink);font-size:13px;font-weight:750}
+.facetHeader span{display:inline-flex;align-items:center;gap:7px}
+.facetHeader button{font-size:10px;font-weight:700;color:var(--muted);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.facetGroup{min-width:0;margin-top:14px;padding-top:5px;border-top:1px solid var(--line)}
+.facetGroup legend{padding-right:7px;font-size:12px;font-weight:790;color:var(--ink)}
+.facetChoice{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:6px;min-height:33px;padding:3px 4px;border-radius:4px;cursor:pointer;font-size:11.5px;line-height:1.28;color:var(--ink)}
+.facetChoice:hover,.facetChoice:has(input:checked){background:var(--catalogue-surface,#f4f0e7)}
+.facetChoice input{width:15px;height:15px;accent-color:var(--ink);cursor:pointer}
+.facetChoice span{overflow-wrap:anywhere}
+.facetChoice small{color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+.facetAvailability{margin-top:5px;padding-block:6px;font-weight:700}
+.facetMore{min-height:31px;padding:3px 4px;color:var(--muted);font-size:11px;font-weight:650;cursor:pointer}
+.facetMore:hover{text-decoration:underline;text-underline-offset:2px}
+.filterOpen{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:-4px 0 11px}
+.chips button{display:inline-flex;align-items:center;gap:5px;min-height:29px;padding:4px 7px;border:1px solid var(--line);border-radius:4px;background:white;font-size:11px;font-weight:690;cursor:pointer}
+.chips button:hover{border-color:var(--accent)}
+.facetFooter{position:sticky;bottom:0;padding:5px 0 calc(5px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+@media(min-width:1650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1180px){
+  .layout{grid-template-columns:minmax(154px,174px) minmax(0,1fr)}
+  .mini{display:none}
+  .mobileBar{display:block;position:fixed;inset:auto 0 0;z-index:30;border-top:1px solid var(--line);background:#fff;padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
+  .mobileBar button{display:flex;align-items:center;gap:9px;min-height:43px;width:min(100%,520px);margin:auto;padding:5px 10px;border-radius:4px;background:var(--ink);color:white;font-size:12px;font-weight:740}
+  .mobileBar button:disabled{background:#edf0ee;color:#4e5e66}
+  .mobileBar button>span{text-align:left}
+  .mobileBar button>strong{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .mobileBar small{display:block;font-size:10px;color:inherit;font-weight:500;line-height:1.1}
+  .shell{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+}
+@media(max-width:880px){
+  .layout{display:block}
+  .facetRail{display:none}
+  .controls{min-height:47px;position:sticky;top:73px;padding-block:6px}
+  .filterOpen{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-shrink:0;min-height:38px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:white;font-size:12px;font-weight:730;cursor:pointer}
+  .filterOpen b{font-size:10px;background:var(--ink);color:white;border-radius:4px;padding:1px 5px}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .facetChoice{min-height:40px;font-size:13px}
+  .facetHeader button,.facetMore{font-size:12px;min-height:36px}
+}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
