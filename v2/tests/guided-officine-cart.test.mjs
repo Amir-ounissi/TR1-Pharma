@@ -47,3 +47,33 @@ test("une référence complète son prochain palier, pas le maximum par défaut"
   assert.equal(result.groups[0].suggestion.unitDelta,3);
   assert.equal(result.groups[0].suggestion.addedCost,2400);
 });
+test("comparaison de toute la marque après ajout : euros, hausse relative et nouveau taux",()=>{
+  const second={...a,id:"second",tiers:[],price_ht:8,retail_ttc:17.5};
+  const products=[a,second,b], selection={"test-a":3,second:3,"test-b":3};
+  const before=guidedCart(products,brands,selection).groups[0];
+  const offer=before.suggestion;
+  const after=guidedCart(products,brands,{...selection,[offer.productId]:offer.target}).groups[0];
+  assert.equal(offer.comparison.scope,"brand");
+  assert.equal(offer.comparison.current,before.margin);
+  assert.equal(offer.comparison.projected,after.margin);
+  assert.equal(offer.moreMargin,after.margin-before.margin);
+  assert.equal(offer.addedCost,after.amount-before.amount);
+  assert.equal(offer.comparison.currentRate,100*before.margin/before.revenue);
+  assert.equal(offer.comparison.projectedRate,100*after.margin/after.revenue);
+  assert.equal(offer.comparison.relativeGain,100*(after.margin-before.margin)/before.margin);
+});
+test("si une autre référence est incomplète le chiffre est limité au produit",()=>{
+  const result=guidedCart([a,{...a,id:"without-pvc",retail_ttc:null}],brands,{"test-a":3,"without-pvc":3});
+  assert.equal(result.groups[0].margin,null);
+  assert.equal(result.groups[0].suggestion.comparison.scope,"product");
+  assert.equal(result.groups[0].suggestion.comparison.current,cartLine(a,3).margin);
+  const incomplete=guidedCart([{...a,vat_rate:null}],brands,{"test-a":3});
+  assert.equal(incomplete.groups[0].suggestion.comparison,null);
+  assert.equal(incomplete.groups[0].suggestion.moreMargin,null);
+});
+test("ne pas donner de hausse relative sur une marge de départ négative",()=>{
+  const offer=guidedCart([{...a,vat_rate:0,retail_ttc:9.5}],brands,{"test-a":3}).groups[0].suggestion;
+  assert.equal(offer.comparison.current,-150);
+  assert.equal(offer.comparison.projected,300);
+  assert.equal(offer.comparison.relativeGain,null);
+});

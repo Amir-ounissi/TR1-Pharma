@@ -1,11 +1,12 @@
 "use client";
 
 import {useState} from "react";
-import {ArrowDown, ArrowRight, BadgePercent, Check, ChevronDown, Minus, Plus, ShoppingBag, Target, Trash2, Truck} from "lucide-react";
+import {ArrowDown, ArrowRight, ArrowUpRight, BadgePercent, Check, ChevronDown, Minus, Plus, ShoppingBag, Target, Trash2, TrendingUp, Truck} from "lucide-react";
 import {guidedCart, type CartQuantities, type FreightGroup, type OfficineBrand, type OfficineProduct} from "@/lib/catalogue/officine-cart";
 
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
 const num=new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2});
+const percent=new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1,signDisplay:"exceptZero"});
 const money=(cents:number)=>eur.format(cents/100);
 const micro="text-[11px] font-bold uppercase tracking-[.15em] text-[#815128]";
 const surface="rounded-2xl border border-[#e2dbd0] bg-white";
@@ -30,6 +31,64 @@ function CartThumbnail({image,brand}:{image?:string|null;brand:string}) {
 }
 function CheckPill({children}:{children:React.ReactNode}) {
   return <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#e7f2e9] px-2.5 py-1 text-[11px] font-bold text-[#245b41]"><Check size={13} aria-hidden="true"/>{children}</span>;
+}
+type TierSuggestion=NonNullable<ReturnType<typeof guidedCart>["groups"][number]["suggestion"]>;
+
+function NextTier({offer,onApply}:{offer:TierSuggestion;onApply:()=>void}) {
+  const {comparison,moreMargin}=offer;
+  const scope=comparison?.scope==="product"?"Sur cette référence":"Sur cette marque";
+  const relative=comparison?.relativeGain;
+  const hasRelative=relative!=null&&relative>=0.05;
+  const rateDelta=comparison?comparison.projectedRate-comparison.currentRate:0;
+  const showRateDelta=Math.abs(rateDelta)>=0.05;
+  const unitLabel=offer.free?"par unité livrée":"par unité";
+  const currentQty=offer.target-offer.unitDelta;
+  return <section aria-label="Gain au prochain palier" className="mt-4 overflow-hidden rounded-xl border border-[#213e58] bg-[#142941] text-white">
+    <div className="bg-gradient-to-br from-[#18324c] to-[#142941] p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-2">
+        <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.15em] text-[#ffcea9]"><TrendingUp size={16} aria-hidden="true"/> Prochain palier</p>
+        <span className="shrink-0 rounded-full bg-white/10 px-2 py-1 text-[10px] font-semibold tabular-nums text-[#e2eaf1]">{currentQty} → {offer.target} u.</span>
+      </div>
+      <div aria-live="polite">
+        {comparison&&moreMargin!==null ? <>
+          <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <p className="text-[clamp(1.95rem,5vw,2.6rem)] leading-none font-extrabold tracking-tight text-[#b8f1cc]">+{money(moreMargin)}</p>
+            {hasRelative&&<span className="inline-flex items-center gap-0.5 rounded-full bg-[#c4f6d8] px-2.5 py-1 text-xs font-extrabold whitespace-nowrap text-[#163b2b]"><ArrowUpRight size={13} aria-hidden="true"/>{percent.format(relative)} %</span>}
+          </div>
+          <p className="mt-1.5 text-sm font-bold text-[#e8f4ec]">de marge brute estimée en plus</p>
+          <p className="mt-0.5 text-xs text-[#b8c5d2]">{scope}, si tout est vendu au prix conseillé, hors frais.</p>
+          <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-1.5 sm:gap-2">
+            <div className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-2 sm:px-3">
+              <p className="text-[11px] font-semibold text-[#d3dfe9]">{comparison.scope==="product"?"Marge actuelle":"Panier actuel"}</p>
+              <p className="mt-0.5 text-base font-bold tabular-nums">{money(comparison.current)}</p>
+              <p className="text-[11px] font-semibold text-[#d3dfe9]">{num.format(comparison.currentRate)} % de taux</p>
+            </div>
+            <ArrowRight size={15} className="self-center text-[#b8c5d2]" aria-hidden="true"/>
+            <div className="rounded-lg border border-[#63a383] bg-[#24443f] px-2.5 py-2 sm:px-3">
+              <p className="text-[11px] font-semibold text-[#d6f1e2]">Au palier suivant</p>
+              <p className="mt-0.5 text-base font-extrabold tabular-nums text-[#dcfae7]">{money(comparison.projected)}</p>
+              <p className="text-[11px] font-semibold text-[#d6f1e2]">{num.format(comparison.projectedRate)} % de taux</p>
+            </div>
+          </div>
+          {showRateDelta&&<p className="mt-1.5 text-[11px] text-[#d3dfe9]">Taux de marge sur le prix de vente HT : <strong>{percent.format(rateDelta)} point{Math.abs(rateDelta)>=2?"s":""}</strong>.</p>}
+        </>:<>
+          <p className="mt-3 text-xl font-extrabold text-[#b8f1cc]">Meilleur prix par unité</p>
+          <p className="mt-1 text-xs text-[#d3dfe9]">Marge non estimée : prix de vente conseillé ou TVA à confirmer.</p>
+        </>}
+      </div>
+    </div>
+    <div className="flex flex-wrap items-center justify-between gap-3 bg-[#f7f3eb] p-3 text-[#142941] sm:px-5 sm:py-4">
+      <div className="min-w-0">
+        <p className="text-sm font-bold">{offer.name}</p>
+        <p className="mt-0.5 text-xs leading-5 text-[#414f5d]">
+          {money(offer.currentEffective)} → <strong>{money(offer.nextEffective)} HT</strong> {unitLabel}
+          {offer.free>0&&<> · <strong>{offer.free} offerte{offer.free>1?"s":""}</strong></>}
+        </p>
+        <p className="text-xs leading-5 text-[#414f5d]">Écart d’achat : <strong>{offer.addedCost>0?"+":""}{money(offer.addedCost)} HT</strong></p>
+      </div>
+      <button type="button" className={"w-full sm:w-auto "+nextAction} aria-label={"Ajouter "+offer.unitDelta+" unités de "+offer.name} onClick={onApply}><Plus size={16} aria-hidden="true"/>Ajouter {offer.unitDelta} u.</button>
+    </div>
+  </section>;
 }
 export function GuidedOfficineCart({products,brands,selection,onQuantity,freight=[],actionLabel,actionHref,onAction,mode="order"}:{
   products:OfficineProduct[];brands:OfficineBrand[];selection:CartQuantities;onQuantity:(id:string,n:number)=>void;
@@ -59,18 +118,13 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
             <p className="text-xs text-[#515d6b]">{g.lines.length} références · {g.paid} facturées{g.free?" · "+g.free+" offertes":""}</p></div>
             <div className="sm:text-right"><p className="font-bold">{money(g.amount)} HT</p>{g.margin!==null&&g.revenue!==null&&g.revenue>0?<p className="text-xs text-[#515d6b]">Marge estimée : {money(g.margin)} · {num.format(g.margin/g.revenue*100)} %</p>:<p className="text-xs text-[#515d6b]">Marge à confirmer</p>}</div>
           </div>
+          {!g.invalid&&g.suggestion&&<NextTier offer={g.suggestion} onApply={()=>g.suggestion&&onQuantity(g.suggestion.productId,g.suggestion.target)}/>}
           <div className="mt-4 space-y-3 rounded-xl bg-[#faf7f1] p-3">
             <div className="flex flex-wrap items-center justify-between gap-2"><p className="inline-flex items-center gap-1.5 text-xs font-bold"><Target size={15}/>Minimum de commande</p>
               {g.minimumReached?<CheckPill>Atteint</CheckPill>:<span className="text-xs font-semibold">{g.invalid?"Quantités à ajuster":!g.hasMinimum?"À confirmer":(g.valueLeft?money(g.valueLeft)+" HT à ajouter":"")+(g.unitsLeft?(g.valueLeft?" · ":"")+g.unitsLeft+" u. à ajouter":"")}</span>}</div>
             {g.valueMin!==null&&!g.invalid&&<Meter value={g.amount} max={g.valueMin} label={"Minimum HT de "+g.brand.name} success={!g.valueLeft}/>}
             {g.unitsMin!==null&&!g.invalid&&<Meter value={g.paid} max={g.unitsMin} label={"Minimum en unités de "+g.brand.name} success={!g.unitsLeft}/>}
           </div>
-          {!g.invalid&&g.suggestion&&<div className="mt-3 rounded-xl border border-[#eddbc7] bg-[#fff9f0] p-3 sm:p-4">
-            <p className={"inline-flex items-center gap-1.5 "+micro}><BadgePercent size={15}/>Prochain avantage</p>
-            <p className="mt-1 text-sm font-bold">{g.suggestion.name} : {g.suggestion.free?g.suggestion.free+" offerte(s)": "−"+num.format(g.suggestion.discount/100)+" % au palier "+g.suggestion.target}</p>
-            <p className="mt-1 text-xs leading-5 text-[#515d6b]">{money(g.suggestion.addedCost)} HT de stock en plus{g.suggestion.moreMargin!==null?" · "+money(g.suggestion.moreMargin)+" de marge brute en plus si tout est vendu au prix conseillé":""}.</p>
-            <button type="button" className={"mt-2 "+nextAction} aria-label={"Ajouter "+g.suggestion.unitDelta+" unités de "+g.suggestion.name} onClick={()=>g.suggestion&&onQuantity(g.suggestion.productId,g.suggestion.target)}><Plus size={16}/>Ajouter {g.suggestion.unitDelta} u.</button>
-          </div>}
           <div className="mt-3 divide-y divide-[#ebe4da]">
             {g.lines.map(l=>{
               const max=l.levels.at(-1), min=l.levels[0], exact=l.product.exact;
@@ -90,7 +144,7 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
                 </div>
                 {l.error&&<p className="mt-1 text-xs font-bold text-[#9b4325]">Quantité non prévue au barème{min?" · minimum "+min.qty+" u.":""}.</p>}
                 {max&&(max.discount>0||max.free>0)&&<details className="mt-2">
-                  <summary className="flex min-h-8 cursor-pointer list-none flex-wrap items-center gap-1.5 text-xs font-bold text-[#254a72]"><ChevronDown size={14}/>Voir tous les paliers <span className="font-medium text-[#515d6b]">· Max {max.free?max.qty+" + "+max.free+" offerte(s)":"−"+num.format(max.discount/100)+" % à "+max.qty+" unités"}</span></summary>
+                  <summary className="flex min-h-8 cursor-pointer list-none flex-wrap items-center gap-1.5 text-xs font-bold text-[#254a72]"><ChevronDown size={14}/>Voir tous les paliers <span className="inline-flex items-center gap-1 rounded-full bg-[#f2ede4] px-2 py-1 font-semibold text-[#414f5d]"><BadgePercent size={12} aria-hidden="true"/>Max {max.free?max.qty+" + "+max.free+" offerte(s)":"−"+num.format(max.discount/100)+" % à "+max.qty+" unités"}</span></summary>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">{l.levels.map(t=><button type="button" key={t.qty} className="min-h-11 rounded-lg border border-[#e2dbd0] p-2 text-left text-xs hover:bg-[#faf4eb]" onClick={()=>onQuantity(l.product.id,t.qty)}><strong>{t.qty} u.{t.free?" + "+t.free+" offerte(s)":""}</strong> · {money(t.cost)} HT<br/>{money(t.effective)} HT par unité livrée</button>)}</div>
                 </details>}
               </div>;

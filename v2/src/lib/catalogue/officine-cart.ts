@@ -67,10 +67,36 @@ export function cartLine(product:OfficineProduct, qty:number) {
   let suggestion=null;
   if(level&&next&&next.effective<Math.round(cost/(productQty+free))){
     const moreMargin=next.margin===null||margin===null?null:next.margin-margin;
-    if(moreMargin===null||moreMargin>0)suggestion={productId:product.id,name:product.name,unitDelta:next.qty-productQty,target:next.qty,addedCost:next.cost-cost,moreMargin,discount:next.discount,free:next.free};
+    if(moreMargin===null||moreMargin>0)suggestion={
+      productId:product.id,name:product.name,unitDelta:next.qty-productQty,target:next.qty,
+      addedCost:next.cost-cost,moreMargin,discount:next.discount,free:next.free,
+      revenueDelta:revenue===null||next.revenue===null?null:next.revenue-revenue,
+      currentEffective:Math.round(cost/(productQty+free)),nextEffective:next.effective,
+    };
   }
   return {product,qty:productQty,error,unit:level?.unit??base,cost,revenue,free,margin,suggestion,levels};
 }
+
+type CartLine = ReturnType<typeof cartLine>;
+type CartSuggestion = NonNullable<CartLine["suggestion"]>;
+export type MarginComparison = {
+  scope:"brand"|"product"; current:number; projected:number; currentRate:number;
+  projectedRate:number; relativeGain:number|null;
+};
+
+function compareMargin(current:number|null,revenue:number|null,line:CartLine,suggestion:CartSuggestion):MarginComparison|null {
+  if(suggestion.moreMargin===null||suggestion.revenueDelta===null)return null;
+  const complete=current!==null&&revenue!==null;
+  const margin=complete?current:line.margin;
+  const sales=complete?revenue:line.revenue;
+  if(margin===null||sales===null||sales<=0)return null;
+  const projected=margin+suggestion.moreMargin, projectedSales=sales+suggestion.revenueDelta;
+  if(projectedSales<=0)return null;
+  return {scope:complete?"brand":"product",current:margin,projected,
+    currentRate:100*margin/sales,projectedRate:100*projected/projectedSales,
+    relativeGain:margin>0?100*suggestion.moreMargin/margin:null};
+}
+
 export function guidedCart(products:OfficineProduct[], brands:OfficineBrand[], selection:CartQuantities, freight:FreightGroup[]=[]) {
   const groups=brands.flatMap(brand=>{
     const lines=products.filter(p=>p.brand_slug===brand.slug&&Number(selection[p.id])>0).map(p=>cartLine(p,Number(selection[p.id])));
@@ -81,8 +107,10 @@ export function guidedCart(products:OfficineProduct[], brands:OfficineBrand[], s
     const unitsLeft=unitsMin===null?null:Math.max(0,unitsMin-paid), valueLeft=valueMin===null?null:Math.max(0,valueMin-amount);
     const invalid=lines.some(x=>x.error), allPriced=!invalid&&valid.every(x=>x.revenue!==null);
     const revenue=allPriced?valid.reduce((sum,x)=>sum+(x.revenue??0),0):null;
-    const suggestions=valid.flatMap(line=>line.suggestion?[line.suggestion]:[]).sort((a,b)=>a.addedCost-b.addedCost||(b.moreMargin??-1)-(a.moreMargin??-1));
-    return [{brand,lines,amount,paid,free:valid.reduce((sum,x)=>sum+x.free,0),invalid,revenue,margin:revenue===null?null:revenue-amount,
+    const margin=revenue===null?null:revenue-amount;
+    const suggestions=valid.flatMap(line=>line.suggestion?[{...line.suggestion,comparison:compareMargin(margin,revenue,line,line.suggestion)}]:[])
+      .sort((a,b)=>Number(b.comparison!==null)-Number(a.comparison!==null)||a.addedCost-b.addedCost||(b.moreMargin??-1)-(a.moreMargin??-1));
+    return [{brand,lines,amount,paid,free:valid.reduce((sum,x)=>sum+x.free,0),invalid,revenue,margin,
       unitsMin,valueMin,unitsLeft,valueLeft,hasMinimum:unitsMin!==null||valueMin!==null,
       minimumReached:!invalid&&(unitsMin!==null||valueMin!==null)&&(unitsLeft??0)===0&&(valueLeft??0)===0,
       suggestion:suggestions[0]??null}];
