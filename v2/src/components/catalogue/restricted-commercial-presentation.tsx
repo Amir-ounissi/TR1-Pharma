@@ -83,7 +83,12 @@ export function RestrictedCommercialPresentation({data,freight=[],initial={},pub
     if(selectable)cartProducts.push(cartProduct);
     purchaseItems.push({id,brandSlug:p.brand_slug,brand:name,name:storefrontName(p.name,p.ean,p.format),format:storefrontFormat(p.format),ean:p.ean,image,category:info?.category,description:p.ean&&unresolvedEditorial.has(p.ean)?null:info?.description,composition:lookupProductComposition(p.brand_slug,p.ean,info),cartProduct:selectable?cartProduct:null});
   }
-  const discoveries=data.discovery_brands.filter(b=>b.slug!=="vog-protect"&&(!names.has(b.slug)||protectedBrands.has(b.slug)));
+  // An approved brand can have public product sheets without any verified purchasing offer.
+  // Show those products in discovery using only the public projection, with no B2B fields.
+  const offeredSlugs=new Set(purchaseItems.filter(p=>p.cartProduct).map(p=>p.brandSlug));
+  const editorialSlugs=new Set(cleanPublic.map(p=>p.brand_slug));
+  const directory=new Map([...data.discovery_brands,...brands].map(b=>[b.slug,{slug:b.slug,name:b.name}]));
+  const discoveries=[...directory.values()].filter(b=>b.slug!=="vog-protect"&&editorialSlugs.has(b.slug)&&!offeredSlugs.has(b.slug));
   const discoveryNames=new Map(discoveries.map(b=>[b.slug,b.name]));
   const discoveryItems:BoutiqueItem[]=cleanPublic.filter(p=>discoveryNames.has(p.brand_slug)).map(p=>({
     id:p.id,brandSlug:p.brand_slug,brand:discoveryNames.get(p.brand_slug)!,name:storefrontName(p.name,p.ean,p.format),format:storefrontFormat(p.format),
