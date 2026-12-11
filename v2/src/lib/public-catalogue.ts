@@ -47,6 +47,9 @@ const vkRecommendedRetail:Record<string,number>={
  "7629999731837":31.90,
  "7629999149366":34.90,
 };
+export function recommendedVkRetail(ean:string|null|undefined){
+ return ean?vkRecommendedRetail[ean]??null:null;
+}
 export function formatRecommendedRetailPrice(value:number|null|undefined):string|null{
  if(value==null||!Number.isFinite(value)||value<=0)return null;
  return new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2}).format(value);

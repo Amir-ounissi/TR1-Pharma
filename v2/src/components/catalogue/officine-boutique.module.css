@@ -61,6 +61,12 @@
 .stepper button:not(:disabled):hover{background:#d6eadd}
 .stepper button:disabled{opacity:.42;cursor:default}
 .stepper output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.brandHeading{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;min-width:0;padding:4px 0}
+.brandServices{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;line-height:1.28}
+.brandServices span{display:inline-flex;align-items:center;gap:4px;border:1px solid #cfe0d4;border-radius:20px;padding:4px 8px;background:#e8f3eb;color:#254d3a;font-size:11px;font-weight:800}
+.brandServices span::before{content:"";flex-shrink:0;width:5px;height:5px;border-radius:50%;background:#347553}
+.brandServices small{color:var(--muted);font-size:10px;font-weight:600;white-space:normal}
+.termsServices{margin:0 0 12px}
 .mini{position:sticky;top:88px;min-width:0;padding:15px;border:1px solid var(--line);border-radius:15px;background:white;box-shadow:0 5px 15px #17283b08}
 .miniHeading{display:flex;align-items:center;gap:9px;margin-bottom:12px}
 .miniHeading span{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#f4ede2}
@@ -159,3 +165,4 @@
 .reviewAction .darkButton{width:auto;margin:0;padding:0 12px}
 .copySuccess{margin-top:5px;color:var(--green);font-size:12px}
 @media(max-width:760px){.reviewFooter{margin:10px -10px calc(-12px - env(safe-area-inset-bottom));padding-inline:10px}}
+.brandOffer{margin:0 0 8px;padding:8px 11px;background:#edf4ee;border:1px solid #d5e5d9;border-radius:8px;color:#24563f;font-size:12px;line-height:1.45}

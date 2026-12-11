@@ -2,7 +2,7 @@
 
 import {useState} from "react";
 import {ArrowDown, ArrowRight, BadgePercent, Check, ChevronDown, Minus, Plus, ShoppingBag, Target, Trash2, TrendingUp, Truck} from "lucide-react";
-import {guidedCart, type CartQuantities, type FreightGroup, type OfficineBrand, type OfficineProduct} from "@/lib/catalogue/officine-cart";
+import {guidedCart, neighbourQuantity, type BasketOptions, type CartQuantities, type FreightGroup, type OfficineBrand, type OfficineProduct} from "@/lib/catalogue/officine-cart";
 
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
 const num=new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2});
@@ -81,11 +81,31 @@ function NextTier({offer,brandName,onApply}:{offer:TierSuggestion;brandName:stri
     </div>
   </section>;
 }
-export function GuidedOfficineCart({products,brands,selection,onQuantity,freight=[],actionLabel,actionHref,onAction,mode="order"}:{
+type GroupRow=ReturnType<typeof guidedCart>["groups"][number];
+
+function ImplantationTier({group,onApply}:{group:GroupRow;onApply?:()=>void}){
+  const deal=group.implantation, rule=group.brand.implantation;
+  if(!deal||!rule||group.invalid)return null;
+  const reached=deal.achieved;
+  return <section aria-label="Offre d’implantation" className="mt-4 rounded-xl border border-[#d1e4d8] bg-[#f7faf6] p-3 sm:p-4">
+    <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.13em] text-[#426552]"><TrendingUp size={16}/> Palier d’implantation</p>
+    <p className="mt-1 font-bold">{reached?deal.gift+" unités offertes, appliquées":"12 unités par référence : "+deal.gift+" offertes"}</p>
+    <p className="mt-1 text-xs leading-5 text-[#455660]">{reached?"Une unité offerte par référence. Les unités offertes ne sont pas facturées.":"Une unité offerte par référence, sur les 6 références. Il manque "+deal.missing+" unité"+(deal.missing>1?"s":"")+" pour compléter l’implantation."}</p>
+    {!reached&&<dl className="mt-3 grid grid-cols-2 gap-2">
+      <div className="rounded-lg border border-[#e4ded2] bg-[#f8f5ef] p-2.5"><dt className="text-[11px] font-bold text-[#51453a]">Achat en plus</dt><dd className="mt-1 text-lg font-extrabold">+{money(deal.addedCost)} <small>HT</small></dd></div>
+      <div className="rounded-lg border border-[#c7e4d3] bg-[#e7f5eb] p-2.5"><dt className="text-[11px] font-bold text-[#225338]">{deal.marginDiff!==null?"Marge brute en plus":"Unités offertes"}</dt><dd className="mt-1 text-lg font-extrabold text-[#123f29]">{deal.marginDiff!==null?(deal.marginDiff>0?"+":"")+money(deal.marginDiff):"+"+deal.gift}</dd></div>
+    </dl>}
+    {reached&&deal.marginDiff!==null&&<p className="mt-2 text-sm font-bold text-[#225338]">+{money(deal.marginDiff)} de marge brute estimée grâce aux unités offertes.</p>}
+    {deal.marginDiff!==null&&<p className="mt-1 text-[11px] leading-5 text-[#455660]">Estimation si tout est vendu au prix conseillé, hors frais.</p>}
+    {!reached&&onApply&&<button type="button" className={"mt-3 w-full sm:w-auto "+nextAction} onClick={onApply}><Plus size={16}/>Compléter à 12 unités par référence</button>}
+  </section>;
+}
+
+export function GuidedOfficineCart({products,brands,selection,onQuantity,freight=[],actionLabel,actionHref,onAction,mode="order",basketOptions,onOrderMode,onBatch}:{
   products:OfficineProduct[];brands:OfficineBrand[];selection:CartQuantities;onQuantity:(id:string,n:number)=>void;
-  freight?:FreightGroup[];actionLabel?:string;actionHref?:string;onAction?:()=>void;mode?:"order"|"draft";
+  freight?:FreightGroup[];actionLabel?:string;actionHref?:string;onAction?:()=>void;mode?:"order"|"draft";basketOptions?:BasketOptions;onOrderMode?:(slug:string,reorder:boolean)=>void;onBatch?:(changes:CartQuantities)=>void;
 }) {
-  const cart=guidedCart(products,brands,selection,freight);
+  const cart=guidedCart(products,brands,selection,freight,basketOptions);
   const isDraft=mode==="draft";
   return <section id="panier" className="scroll-mt-24 text-[#142941]">
     <header className="rounded-2xl bg-[#142941] p-5 text-white sm:flex sm:items-end sm:justify-between sm:gap-6 sm:p-7">
@@ -107,6 +127,13 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
             <p className="text-xs text-[#515d6b]">{g.lines.length} références · {g.paid} facturées{g.free?" · "+g.free+" offertes":""}</p></div>
             <div className="sm:text-right"><p className="text-xs text-[#515d6b]">Achat actuel</p><p className="font-bold">{money(g.amount)} HT</p></div>
           </div>
+          {g.mode&&onOrderMode&&<div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label={"Type de demande "+g.brand.name}>
+            {[["Implantation",false],["Réassort",true]].map(([label,reorder])=><button type="button" key={String(label)}
+              aria-pressed={(g.mode==="reassort")===reorder} onClick={()=>onOrderMode(g.brand.slug,Boolean(reorder))}
+              className="min-h-10 rounded-lg border border-[#ded9cf] bg-white px-3 text-xs font-bold aria-pressed:border-[#142941] aria-pressed:bg-[#142941] aria-pressed:text-white">{label}</button>)}
+          </div>}
+          {g.mode==="reassort"&&<p className="mt-2 text-xs text-[#526474]">L’offre d’implantation ne s’applique pas au réassort. Conditions à confirmer.</p>}
+          {g.mode==="implantation"&&<ImplantationTier group={g} onApply={g.implantation&&onBatch?()=>onBatch(Object.fromEntries(g.implantation!.changes.map(x=>[x.id,x.qty]))):undefined}/>}
           {!g.invalid&&g.suggestion&&<NextTier offer={g.suggestion} brandName={g.brand.name} onApply={()=>g.suggestion&&onQuantity(g.suggestion.productId,g.suggestion.target)}/>}
           <div className="mt-4 space-y-3 rounded-xl bg-[#faf7f1] p-3">
             <div className="flex flex-wrap items-center justify-between gap-2"><p className="inline-flex items-center gap-1.5 text-xs font-bold"><Target size={15}/>Minimum de commande</p>
@@ -116,12 +143,8 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
           </div>
           <div className="mt-3 divide-y divide-[#ebe4da]">
             {g.lines.map(l=>{
-              const max=l.levels.at(-1), min=l.levels[0], exact=l.product.exact;
-              const change=(side:number)=>{
-                const prev=l.levels.filter(x=>x.qty<l.qty).at(-1)?.qty??0, next=l.levels.find(x=>x.qty>l.qty)?.qty??l.qty;
-                const to=exact?(side>0?next:prev):(side>0?Math.min(5000,l.qty+l.product.qty_step):l.qty<=l.product.min_qty?0:l.qty-l.product.qty_step);
-                onQuantity(l.product.id,to);
-              };
+              const max=l.levels.at(-1), min=l.levels[0];
+              const change=(side:-1|1)=>onQuantity(l.product.id,neighbourQuantity(l.product,l.qty,side));
               return <div className="py-3" key={l.product.id}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex min-w-0 items-start gap-2.5">
@@ -147,6 +170,7 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
           {cart.groups.map(g=><div key={g.brand.slug} className="flex justify-between gap-2"><dt>{g.brand.name}</dt><dd className="shrink-0 font-semibold">{money(g.amount)} HT</dd></div>)}
           <div className="flex justify-between gap-2 pt-2 font-extrabold"><dt>{cart.invalid?"Sous-total valide":"Total achat"}</dt><dd>{money(cart.amount)} HT</dd></div>
           {cart.revenuesComplete&&cart.revenue>0&&<div className="flex justify-between gap-2 text-xs"><dt>Marge brute estimée</dt><dd className="font-bold">{money(cart.revenue-cart.amount)} · {num.format(100*(cart.revenue-cart.amount)/cart.revenue)} %</dd></div>}
+          {!cart.revenuesComplete&&cart.groups.filter(g=>g.revenue!==null&&g.revenue>0).map(g=><div key={g.brand.slug+":margin"} className="flex justify-between gap-2 text-xs"><dt>Marge estimée · {g.brand.name}</dt><dd className="font-bold">{money(g.margin!)} · {num.format(100*g.margin!/g.revenue!)} %</dd></div>)}
         </dl>
         {cart.revenuesComplete ? <p className="mt-1 text-[11px] leading-5 text-[#515d6b]">Au prix conseillé si tout est vendu, hors frais et remises non confirmées.</p> : <p className="mt-1 text-[11px] leading-5 text-[#515d6b]">La marge globale n’est affichée que si tous les prix de vente et taux de TVA sont confirmés.</p>}
         {cart.shipping.map(x=><div key={x.brandSlugs.join("+")} className="mt-3 rounded-xl border border-[#ece5d9] p-3">

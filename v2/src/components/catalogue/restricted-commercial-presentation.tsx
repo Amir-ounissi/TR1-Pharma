@@ -1,9 +1,11 @@
 import {RestrictedDraftProvider} from "./restricted-draft-cart";
 import {OfficineBoutique,type BoutiqueItem} from "./officine-boutique";
-import {priceChoices,type CartQuantities,type FreightGroup,type OfficineProduct} from "@/lib/catalogue/officine-cart";
-import {sanitizePublicProduct} from "@/lib/public-catalogue";
+import {priceChoices,type CartQuantities,type FreightGroup,type OfficineProduct,type OfficineBrand} from "@/lib/catalogue/officine-cart";
+import {recommendedVkRetail,sanitizePublicProduct} from "@/lib/public-catalogue";
 import {storefrontName,storefrontFormat} from "@/app/(public)/vitrine/storefront-products";
-import {vogProducts,vogSnapshot} from "@/app/(public)/vitrine/vog-protect/catalogue-data";
+import {vogProducts,vogSnapshot,vogTiers} from "@/app/(public)/vitrine/vog-protect/catalogue-data";
+
+import {bloomsterTiers,includedInPrivateNoto,vkEligibleEan,vkImplantationOffer} from "@/lib/catalogue/restricted-trade-rules";
 
 type CommercialValue = number|string;
 type PresentationTerms = {
@@ -31,7 +33,7 @@ type PresentationOffer = {
   valid_until: string|null;
   lines: {product_id:string;product_name:string;paid_units:number;free_units:number;line_note:string|null}[];
 };
-export type PresentationBrand = {id:string;name:string;slug:string;terms:PresentationTerms|null;offers:PresentationOffer[]};
+export type PresentationBrand = OfficineBrand&{id:string;terms:PresentationTerms|null;offers:PresentationOffer[]};
 type Product = {
   id?:string;brand_slug:string;name:string;ean:string|null;format:string|null;image_url:string|null;
   retail_ttc?:CommercialValue|null;vat_rate?:CommercialValue|null;
@@ -68,8 +70,12 @@ export function RestrictedCommercialPresentation({data,freight=[],initial={},pub
     if(!name||counts.get(id)!==1)continue;
     const publicMatch=byId.get(id);
     const info=publicMatch?.brand_slug===p.brand_slug?publicMatch:undefined;
+    if(p.brand_slug==="noto"&&!includedInPrivateNoto(p.ean,info?.requestable))continue;
     const image=p.image_url||info?.image_url||null;
-    const cartProduct={...p,id,image_url:image};
+    const vk=p.brand_slug==="vk-swiss"&&vkEligibleEan(p.ean);
+    const cartProduct:OfficineProduct={...p,id,image_url:image,
+      ...(vk?{min_qty:1,qty_step:1,tiers:[],retail_ttc:p.retail_ttc??recommendedVkRetail(p.ean)}:{})};
+    cartProduct.tiers=bloomsterTiers(p.ean,cartProduct);
     const selectable=priceChoices(cartProduct).length>0;
     if(selectable)cartProducts.push(cartProduct);
     purchaseItems.push({id,brandSlug:p.brand_slug,brand:name,name:storefrontName(p.name,p.ean,p.format),format:storefrontFormat(p.format),ean:p.ean,image,category:info?.category,description:info?.description,cartProduct:selectable?cartProduct:null});
@@ -80,12 +86,27 @@ export function RestrictedCommercialPresentation({data,freight=[],initial={},pub
     id:p.id,brandSlug:p.brand_slug,brand:discoveryNames.get(p.brand_slug)!,name:storefrontName(p.name,p.ean,p.format),format:storefrontFormat(p.format),
     ean:p.ean,image:p.image_url,category:p.category,cartProduct:null,
   }));
-  const vogItems:BoutiqueItem[]=vogProducts.map(p=>({
-    id:"vog:"+p.ref,brandSlug:"vog-protect",brand:"Vog Protect",name:p.name,format:p.pcb?"Colis de "+p.pcb:null,
-    ean:p.ean,image:p.photo,category:p.family,cartProduct:null,vogPrice:p.price===null?null:p.price/100,
-  }));
-  return <RestrictedDraftProvider products={cartProducts} brands={brands} freight={freight} initial={initial}>
-    <OfficineBoutique pharmacy={data.pharmacy} expiresLabel={date.format(new Date(data.expires_at))} brands={brands}
+  const vogItems:BoutiqueItem[]=vogProducts.map(p=>{
+    const id="vog:"+p.ref,grid=vogTiers[p.ref];
+    // Use either the dated PDF grid for these SKUs or the supplier spreadsheet price, never a mixture.
+    const cents=grid?.values[0]?.[1]??p.price;
+    const canDraft=cents!==null&&cents>0&&p.pcb!==null&&Number.isSafeInteger(p.pcb)&&p.pcb>0;
+    const serum=p.ref==="SERUMPHYSIOSTER500"||p.ref==="SERUMPHYSIOSTERI1L";
+    const special=/brumisat|ventilat|commande exclusive|précommande|precommande/i.test([p.name,p.family,p.category].join(" "));
+    const format=p.pcb?"Colis de "+p.pcb:null;
+    const cartProduct:OfficineProduct|null=canDraft?{id,brand_slug:"vog-protect",name:p.name,format,image_url:p.photo,
+      min_qty:p.pcb!,qty_step:p.pcb!,price_ht:cents/100,
+      freightClass:serum?"vog-serum":special?"vog-special":undefined,
+      tiers:grid?.values.map(([quantity,price])=>({min_qty:quantity,price_ht:price/100,free_qty:grid.bonus&&quantity===24?2:0}))??[]}:null;
+    if(cartProduct)cartProducts.push(cartProduct);
+    return {id,brandSlug:"vog-protect",brand:"Vog Protect",name:p.name,format,
+      ean:p.ean,image:p.photo,category:p.family,cartProduct,vogPrice:cents===null?null:cents/100};
+  });
+  const merchandisingBrands=brands.map(b=>b.slug==="vk-swiss"?{...b,implantation:vkImplantationOffer(purchaseItems.filter(p=>p.brandSlug==="vk-swiss"&&!!p.cartProduct).map(p=>({id:p.id,ean:p.ean})))}:b);
+  const localFreight=freight.map(g=>g.brands.includes("vitalora")&&g.brands.includes("bloomster")
+    ?{...g,brands:[...g.brands.filter(slug=>slug!=="noto"),"noto"],franco:{...g.franco,"3":40000}}:g);
+  return <RestrictedDraftProvider products={cartProducts} brands={[...merchandisingBrands,{slug:"vog-protect",name:"Vog Protect",vogFreight:true}]} freight={localFreight} initial={initial}>
+    <OfficineBoutique pharmacy={data.pharmacy} expiresLabel={date.format(new Date(data.expires_at))} brands={merchandisingBrands}
       purchaseItems={purchaseItems} discoveryItems={discoveryItems} discoveryBrands={discoveries} vogItems={vogItems} vogSnapshot={vogSnapshot}/>
   </RestrictedDraftProvider>;
 }
