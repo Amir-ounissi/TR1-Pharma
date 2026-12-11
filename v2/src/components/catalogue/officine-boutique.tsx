@@ -1,16 +1,17 @@
 "use client";
 
 import {useEffect,useMemo,useRef,useState,type ReactNode} from "react";
-import {ArrowRight,ChevronDown,ChevronRight,LockKeyhole,Minus,Plus,Search,ShoppingBag,TrendingUp,Truck,X} from "lucide-react";
+import {ArrowRight,ChevronDown,ChevronRight,ClipboardList,ExternalLink,LockKeyhole,Minus,Plus,Search,ShoppingBag,TrendingUp,Truck,X} from "lucide-react";
 import {ProductImage} from "@/app/(public)/vitrine/product-image";
 import {cartCents,cartLine,neighbourQuantity,priceChoices,type OfficineProduct} from "@/lib/catalogue/officine-cart";
 import {RestrictedDraftSummary,useRestrictedDraft} from "./restricted-draft-cart";
+import type {CompositionView} from "@/lib/catalogue/product-composition";
 import type {PresentationBrand} from "./restricted-commercial-presentation";
 import styles from "./officine-boutique.module.css";
 
 export type BoutiqueItem={
   id:string;brandSlug:string;brand:string;name:string;format?:string|null;ean:string|null;image:string|null;
-  category?:string|null;description?:string|null;cartProduct:OfficineProduct|null;vogPrice?:number|null;
+  category?:string|null;description?:string|null;composition?:CompositionView|null;cartProduct:OfficineProduct|null;vogPrice?:number|null;
 };
 type Shelf="achats"|"decouvrir"|"vog";
 type Props={
@@ -30,10 +31,7 @@ const initialLimit=(shelf:Shelf)=>shelf==="achats"?96:BATCH;
 
 function BrandServices({slug}:{slug:string}){
   if(slug==="vog-protect")return null;
-  return <div className={styles.brandServices}>
-    <span>Animation et formation possibles</span>
-    <small>Selon les conditions d’implantation</small>
-  </div>;
+  return <p className={styles.brandServices}><span>Animation et formation possibles</span><small>Selon les conditions d’implantation</small></p>;
 }
 
 function ItemPrice({item}:{item:BoutiqueItem}){
@@ -66,36 +64,50 @@ function ItemQuantity({product}:{product:OfficineProduct}){
   </div>;
 }
 
-function ItemCard({item,onDetails}:{item:BoutiqueItem;onDetails:()=>void}){
+function ProductMentions({item,compact=false}:{item:BoutiqueItem;compact?:boolean}) {
+  const mentions=item.composition?.mentions??[];
+  if(!mentions.length)return null;
+  return <ul aria-label="Mentions de la marque" className={styles.mentions}>{(compact?mentions.slice(0,1):mentions).map(m=>
+    <li className={m.startsWith("Contient")?styles.allergen:undefined} key={m}>{m}</li>)}</ul>;
+}
+
+function ItemCard({item,onDetails}:{item:BoutiqueItem;onDetails:(composition?:boolean)=>void}){
   const product=item.cartProduct, levels=product?priceChoices(product):[];
   return <article className={styles.card}>
-    <button type="button" className={styles.media} onClick={onDetails} aria-label={"Voir la fiche de "+item.name}>
+    <button type="button" className={styles.media} onClick={()=>onDetails()} aria-label={"Voir la fiche de "+item.name}>
       <ProductImage src={item.image} name={item.name} brand={item.brand} compact className={styles.productImage}/>
     </button>
     <div className={styles.cardBody}>
       <span className={styles.cardBrand}>{item.brand}</span>
-      <h3><button type="button" onClick={onDetails}>{item.name}</button></h3>
+      <h3><button type="button" onClick={()=>onDetails()}>{item.name}</button></h3>
       <p className={styles.format}>{item.format||item.category||"\u00a0"}</p>
+      <ProductMentions item={item} compact/>
       <div className={styles.cardBottom}>
         <ItemPrice item={item}/>
-        {product?<><p className={styles.orderHint}>{countLabel(levels[0]?.qty??product.min_qty,"unité")} min.{levels.length>1&&<> · <button type="button" onClick={onDetails}>Paliers</button></>}</p><ItemQuantity product={product}/></>
-          :<button type="button" className={styles.secondary} onClick={onDetails}>Voir la fiche <ChevronRight size={14} aria-hidden="true"/></button>}
+        {product?<><p className={styles.orderHint}>{countLabel(levels[0]?.qty??product.min_qty,"unité")} min.{levels.length>1&&<> · <button type="button" onClick={()=>onDetails()}>Paliers</button></>}</p><ItemQuantity product={product}/></>
+          :<button type="button" className={styles.secondary} onClick={()=>onDetails()}>Voir la fiche <ChevronRight size={14} aria-hidden="true"/></button>}
+        {item.composition&&(item.composition.ingredients||item.composition.actives)&&<button type="button" className={styles.compositionLink} onClick={()=>onDetails(true)} aria-label={"Composition : "+item.name}><ClipboardList size={14} aria-hidden="true"/>Composition</button>}
       </div>
     </div>
   </article>;
 }
 
-function Dialog({children,label,wide,onClose}:{children:ReactNode;label:string;wide?:boolean;onClose:()=>void}){
+function Dialog({children,label,wide,startAtComposition,onClose}:{children:ReactNode;label:string;wide?:boolean;startAtComposition?:boolean;onClose:()=>void}){
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     const dialog=ref.current;
     const previouslyFocused=document.activeElement instanceof HTMLElement?document.activeElement:null;
     dialog?.showModal();
+    if(startAtComposition){
+      const section=dialog?.querySelector<HTMLElement>("[data-product-composition]");
+      section?.focus({preventScroll:true});
+      section?.scrollIntoView({block:"start"});
+    }
     return ()=>{
       dialog?.close();
       if(previouslyFocused?.isConnected)previouslyFocused.focus({preventScroll:true});
     };
-  },[]);
+  },[startAtComposition]);
   return <dialog ref={ref} className={wide?styles.wideDialog:styles.dialog} aria-label={label}
     onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
     <div className={styles.dialogInner}>
@@ -103,6 +115,20 @@ function Dialog({children,label,wide,onClose}:{children:ReactNode;label:string;w
       <div className={styles.dialogBody}>{children}</div>
     </div>
   </dialog>;
+}
+
+function CompositionPanel({item}:{item:BoutiqueItem}){
+  const composition=item.composition;
+  return <section tabIndex={-1} data-product-composition className={styles.compositionPanel} aria-labelledby="titre-composition">
+    <h3 id="titre-composition">Composition</h3>
+    <ProductMentions item={item}/>
+    {composition?.actives&&<div><h4>Actifs / ingrédients principaux</h4><p>{composition.actives}</p></div>}
+    {composition?.ingredients?
+      <div><h4>Liste des ingrédients{item.brandSlug==="mayilor"||item.brandSlug==="mel-uniq"||korean.has(item.brandSlug)?" / INCI":""}</h4><p>{composition.ingredients}</p></div>:
+      <p className={styles.compositionNote}>{composition?.actives?"Liste complète non renseignée dans le catalogue.":"Composition non renseignée dans le catalogue."}</p>}
+    {composition?.source&&<a href={composition.source} target="_blank" rel="noopener noreferrer">Source marque <ExternalLink size={13} aria-hidden="true"/></a>}
+    <p className={styles.compositionNote}>Vérifiez la liste sur l’emballage de la référence.</p>
+  </section>;
 }
 
 function ItemDetails({item}:{item:BoutiqueItem}){
@@ -115,7 +141,8 @@ function ItemDetails({item}:{item:BoutiqueItem}){
       <p className={styles.cardBrand}>{item.brand}</p><h2>{item.name}</h2>
       <p className={styles.format}>{[item.format,item.category,item.ean?"EAN "+item.ean:null].filter(Boolean).join(" · ")}</p>
       <ItemPrice item={item}/>
-      {item.description&&<p className={styles.description}>{item.description}</p>}
+      <CompositionPanel item={item}/>
+      {item.description&&item.description!==item.composition?.actives&&<details className={styles.productDescription}><summary>Présentation du produit</summary><p className={styles.description}>{item.description}</p></details>}
       {p?<div className={styles.detailOrder}><ItemQuantity product={p}/>
         <p className={styles.orderHint}>Minimum : {countLabel(levels[0]?.qty??p.min_qty,"unité")}{p.qty_step>1&&!p.exact?" · par "+p.qty_step+" unités":""}</p>
         {p.retail_ttc!=null&&Number(p.retail_ttc)>0&&<p className={styles.orderHint}>Prix de vente conseillé : {euro.format(Number(p.retail_ttc))} TTC</p>}
@@ -192,6 +219,7 @@ export function OfficineBoutique({pharmacy,expiresLabel,brands,purchaseItems,dis
   const [filter,setFilter]=useState("");
   const [limit,setLimit]=useState(()=>initialLimit(shelf));
   const [dialog,setDialog]=useState<"cart"|"terms"|BoutiqueItem|null>(null);
+  const [startAtComposition,setStartAtComposition]=useState(false);
   const browserTop=useRef<HTMLDivElement>(null);
   const source=shelf==="achats"?purchaseItems:shelf==="decouvrir"?discoveryItems:vogItems;
   const vocab=useMemo(()=>{
@@ -226,11 +254,11 @@ export function OfficineBoutique({pharmacy,expiresLabel,brands,purchaseItems,dis
   return <main className={styles.main} id="contenu">
     <div className={styles.shell}>
       <header className={styles.masthead}>
-        <div><p className={styles.eyebrow}>TR1 PHARMA <span/> BOUTIQUE OFFICINE</p>
+        <div><p className={styles.eyebrow}>Catalogue professionnel</p>
           <h1>{pharmacy.name}</h1>
-          <p>{pharmacy.city&&pharmacy.city+" · "}Vos gammes, vos tarifs professionnels et votre panier sur cette page.</p>
+          <p>{pharmacy.city&&pharmacy.city+" · "}Tarifs et conditions de votre officine</p>
         </div>
-        <div className={styles.access}><LockKeyhole size={17} aria-hidden="true"/><div><strong>Accès privé</strong><small>Jusqu’au {expiresLabel}</small></div></div>
+        <div className={styles.access}><LockKeyhole size={15} aria-hidden="true"/><div><strong>Accès privé</strong><small>Jusqu’au {expiresLabel}</small></div></div>
       </header>
       <div className={styles.layout}>
         <div ref={browserTop} className={styles.browse}>
@@ -248,7 +276,7 @@ export function OfficineBoutique({pharmacy,expiresLabel,brands,purchaseItems,dis
               <label className={styles.select}>
                 <span className="sr-only">{shelf==="vog"?"Famille de produit":"Marque"}</span>
                 <select value={filter} onChange={e=>{setFilter(e.currentTarget.value);setLimit(initialLimit(shelf));}}>
-                  <option value="">{shelf==="vog"?"Familles":"Marques : toutes"}</option>
+                  <option value="">{shelf==="vog"?"Familles":"Marques"}</option>
                   {vocab.map(v=><option key={v.slug} value={v.slug}>{v.name}</option>)}
                 </select>
                 <ChevronDown size={16} aria-hidden="true"/>
@@ -271,7 +299,7 @@ export function OfficineBoutique({pharmacy,expiresLabel,brands,purchaseItems,dis
                 {g.conditions&&!commercialBrand&&<button type="button" className={styles.textButton} onClick={()=>openTerms(g.label)}>Conditions <ChevronRight size={15}/></button>}</div>
               {g.slug==="vk-swiss"&&<p className={styles.brandOffer}><strong>Implantation : 24 unités panachées minimum.</strong> 12 par référence sur les 6, et 6 unités offertes.</p>}
               {g.slug==="bloomster"&&<p className={styles.brandOffer}><strong>6 + 1 ou 12 + 3</strong> par référence au barème confirmé.</p>}
-              <div className={styles.grid}>{g.items.map(item=><ItemCard key={item.id} item={item} onDetails={()=>setDialog(item)}/>)}</div>
+              <div className={styles.grid}>{g.items.map(item=><ItemCard key={item.id} item={item} onDetails={composition=>{setStartAtComposition(Boolean(composition));setDialog(item);}}/>)}</div>
             </section>)}
             {cards.length>limit&&<button type="button" className={styles.more} onClick={()=>setLimit(n=>n+BATCH)}>Afficher plus de références <Plus size={16} aria-hidden="true"/></button>}
           </div>
@@ -284,6 +312,6 @@ export function OfficineBoutique({pharmacy,expiresLabel,brands,purchaseItems,dis
       <span>Mon panier <small>{countLabel(cart.references,"référence")}</small></span><strong>{cash(cart.amount)} HT</strong><ChevronRight size={18} aria-hidden="true"/></button></div>
     {dialog==="cart"&&<Dialog label="Votre sélection officine" wide onClose={()=>setDialog(null)}><RestrictedDraftSummary/></Dialog>}
     {dialog==="terms"&&termsBrand&&<Dialog label="Conditions commerciales" onClose={()=>setDialog(null)}><BrandTerms brand={termsBrand}/></Dialog>}
-    {dialog&&typeof dialog==="object"&&<Dialog label="Fiche produit" onClose={()=>setDialog(null)}><ItemDetails item={dialog}/></Dialog>}
+    {dialog&&typeof dialog==="object"&&<Dialog label="Fiche produit" startAtComposition={startAtComposition} onClose={()=>setDialog(null)}><ItemDetails item={dialog}/></Dialog>}
   </main>;
 }

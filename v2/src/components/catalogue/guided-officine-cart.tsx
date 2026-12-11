@@ -108,19 +108,20 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
   const cart=guidedCart(products,brands,selection,freight,basketOptions);
   const isDraft=mode==="draft";
   return <section id="panier" className="scroll-mt-24 text-[#142941]">
-    <header className="rounded-2xl bg-[#142941] p-5 text-white sm:flex sm:items-end sm:justify-between sm:gap-6 sm:p-7">
-      <div><p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#fac59d]">Espace officine · TR1 PHARMA</p><h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Mon panier</h2>
-      <p className="mt-2 max-w-xl text-sm leading-6 text-[#e7edf3]">Vérifiez vos achats, les paliers de prix et la livraison par marque.</p></div>
-      <div className="mt-4 shrink-0 sm:mt-0 sm:text-right"><p className="text-xl font-bold">{money(cart.amount)} HT</p><p className="text-xs text-[#e7edf3]">{cart.references} réf. · {cart.paid} facturées{cart.free?" · "+cart.free+" offertes":""}</p></div>
+    <header className={isDraft?"flex items-end justify-between gap-3 border-b border-[#e4e6e5] px-0.5 pb-3":"rounded-2xl bg-[#142941] p-5 text-white sm:flex sm:items-end sm:justify-between sm:gap-6 sm:p-7"}>
+      <div>{!isDraft&&<p className="text-[11px] font-bold uppercase tracking-[.18em] text-[#fac59d]">Espace officine · TR1 PHARMA</p>}
+        <h2 className={isDraft?"text-xl font-bold tracking-tight":"mt-1 text-2xl font-bold tracking-tight sm:text-3xl"}>Mon panier</h2>
+        {!isDraft&&<p className="mt-2 max-w-xl text-sm leading-6 text-[#e7edf3]">Vérifiez vos achats, les paliers de prix et la livraison par marque.</p>}</div>
+      <div className={isDraft?"shrink-0 text-right":"mt-4 shrink-0 sm:mt-0 sm:text-right"}><p className={isDraft?"text-base font-bold":"text-xl font-bold"}>{money(cart.amount)} HT</p><p className={isDraft?"text-[11px] text-[#515d6b]":"text-xs text-[#e7edf3]"}>{cart.references} réf. · {cart.paid} facturées{cart.free?" · "+cart.free+" offertes":""}</p></div>
     </header>
     {!cart.references ? <div className={"mt-4 p-6 text-center "+surface}><ShoppingBag size={25} className="mx-auto text-[#8e6e52]" aria-hidden="true"/><p className="mt-2 font-semibold">Votre panier est vide</p><p className="mt-1 text-sm text-[#515d6b]">Ajoutez une référence du catalogue pour voir les conditions qui s’appliquent à votre sélection.</p><a className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold underline" href="#produits">Explorer les références <ArrowDown size={16}/></a></div>
-    : <div className="mt-4 grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(155px,.75fr)_minmax(0,2.4fr)_minmax(255px,1.15fr)]">
-      <nav aria-label="Marques du panier" className={"flex min-w-0 gap-2 overflow-auto p-2 xl:sticky xl:top-24 xl:flex-col "+surface}>
-        <p className={"hidden px-2 pt-2 xl:block "+micro}>Dans le panier</p>
+    : <div className={"mt-3 grid min-w-0 items-start gap-3 "+(isDraft?"md:grid-cols-[minmax(0,1fr)_minmax(240px,.51fr)]":"xl:grid-cols-[minmax(155px,.75fr)_minmax(0,2.4fr)_minmax(255px,1.15fr)]")}>
+      {(!isDraft||cart.groups.length>1)&&<nav aria-label="Marques du panier" className={"flex min-w-0 gap-2 overflow-auto p-2 "+(isDraft?"md:col-span-2 ":"xl:sticky xl:top-24 xl:flex-col ")+surface}>
+        {!isDraft&&<p className={"hidden px-2 pt-2 xl:block "+micro}>Dans le panier</p>}
         {cart.groups.map(g=><a key={g.brand.slug} href={"#panier-"+g.brand.slug} className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-2 py-2 text-xs font-bold hover:bg-[#faf4eb]">
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#f5efe5] text-[10px]">{g.brand.name.slice(0,2).toLocaleUpperCase("fr")}</span><span>{g.brand.name}<span className="block font-medium text-[#515d6b]">{g.lines.length} réf.</span></span></a>)}
-      </nav>
-      <div className="space-y-4">
+      </nav>}
+      <div className="space-y-3">
         {cart.groups.map(g=><article id={"panier-"+g.brand.slug} key={g.brand.slug} className={"min-w-0 scroll-mt-24 p-3 sm:p-5 "+surface}>
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div><h3 className="text-xl font-bold">{g.brand.name}</h3>

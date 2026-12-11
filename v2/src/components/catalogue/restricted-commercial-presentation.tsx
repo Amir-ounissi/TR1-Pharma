@@ -1,3 +1,4 @@
+import {lookupProductComposition} from "@/lib/catalogue/product-composition";
 import {RestrictedDraftProvider} from "./restricted-draft-cart";
 import {OfficineBoutique,type BoutiqueItem} from "./officine-boutique";
 import {priceChoices,type CartQuantities,type FreightGroup,type OfficineProduct,type OfficineBrand} from "@/lib/catalogue/officine-cart";
@@ -64,6 +65,8 @@ export function RestrictedCommercialPresentation({data,freight=[],initial={},pub
   const counts=new Map<string,number>();
   for(const p of data.products)counts.set(productKey(p),(counts.get(productKey(p))??0)+1);
   const purchaseItems:BoutiqueItem[]=[];
+  // Conflicting product summaries are not used in the professional technical sheet.
+  const unresolvedEditorial=new Set(["3770019227329","3770034273127"]);
   const cartProducts:OfficineProduct[]=[];
   for(const p of data.products){
     const id=productKey(p),name=names.get(p.brand_slug);
@@ -78,13 +81,13 @@ export function RestrictedCommercialPresentation({data,freight=[],initial={},pub
     cartProduct.tiers=bloomsterTiers(p.ean,cartProduct);
     const selectable=priceChoices(cartProduct).length>0;
     if(selectable)cartProducts.push(cartProduct);
-    purchaseItems.push({id,brandSlug:p.brand_slug,brand:name,name:storefrontName(p.name,p.ean,p.format),format:storefrontFormat(p.format),ean:p.ean,image,category:info?.category,description:info?.description,cartProduct:selectable?cartProduct:null});
+    purchaseItems.push({id,brandSlug:p.brand_slug,brand:name,name:storefrontName(p.name,p.ean,p.format),format:storefrontFormat(p.format),ean:p.ean,image,category:info?.category,description:p.ean&&unresolvedEditorial.has(p.ean)?null:info?.description,composition:lookupProductComposition(p.brand_slug,p.ean,info),cartProduct:selectable?cartProduct:null});
   }
   const discoveries=data.discovery_brands.filter(b=>b.slug!=="vog-protect"&&(!names.has(b.slug)||protectedBrands.has(b.slug)));
   const discoveryNames=new Map(discoveries.map(b=>[b.slug,b.name]));
   const discoveryItems:BoutiqueItem[]=cleanPublic.filter(p=>discoveryNames.has(p.brand_slug)).map(p=>({
     id:p.id,brandSlug:p.brand_slug,brand:discoveryNames.get(p.brand_slug)!,name:storefrontName(p.name,p.ean,p.format),format:storefrontFormat(p.format),
-    ean:p.ean,image:p.image_url,category:p.category,cartProduct:null,
+    ean:p.ean,image:p.image_url,category:p.category,composition:lookupProductComposition(p.brand_slug,p.ean,p),cartProduct:null,
   }));
   const vogItems:BoutiqueItem[]=vogProducts.map(p=>{
     const id="vog:"+p.ref,grid=vogTiers[p.ref];
@@ -100,7 +103,7 @@ export function RestrictedCommercialPresentation({data,freight=[],initial={},pub
       tiers:grid?.values.map(([quantity,price])=>({min_qty:quantity,price_ht:price/100,free_qty:grid.bonus&&quantity===24?2:0}))??[]}:null;
     if(cartProduct)cartProducts.push(cartProduct);
     return {id,brandSlug:"vog-protect",brand:"Vog Protect",name:p.name,format,
-      ean:p.ean,image:p.photo,category:p.family,cartProduct,vogPrice:cents===null?null:cents/100};
+      ean:p.ean,image:p.photo,category:p.family,composition:lookupProductComposition("vog-protect",p.ean),cartProduct,vogPrice:cents===null?null:cents/100};
   });
   const merchandisingBrands=brands.map(b=>b.slug==="vk-swiss"?{...b,implantation:vkImplantationOffer(purchaseItems.filter(p=>p.brandSlug==="vk-swiss"&&!!p.cartProduct).map(p=>({id:p.id,ean:p.ean})))}:b);
   const localFreight=freight.map(g=>g.brands.includes("vitalora")&&g.brands.includes("bloomster")
