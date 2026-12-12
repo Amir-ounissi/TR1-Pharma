@@ -299,3 +299,6 @@
 .requestLinks{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:3px}
 .requestLinks button{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:4px 0;font:inherit;font-size:11px;text-decoration:underline;color:#345573;cursor:pointer;min-height:30px}
 .requestLinks button:disabled{opacity:.5;cursor:default}
+
+.limitNotice{position:fixed;z-index:25;right:16px;bottom:16px;max-width:min(360px,calc(100vw - 32px));padding:12px 14px;border:1px solid #e4cbb9;border-radius:8px;background:#fff9f3;color:#763521;font-size:13px;font-weight:650;box-shadow:0 6px 20px #14294122}
+@media(max-width:1023px){.limitNotice{bottom:calc(76px + env(safe-area-inset-bottom))}}

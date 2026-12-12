@@ -94,7 +94,7 @@ export function restrictedCommercialInventory(data:RestrictedPresentationData,fr
     id:p.id,brandSlug:p.brand_slug,brand:discoveryNames.get(p.brand_slug)!,name:storefrontName(p.name,p.ean,p.format),format:storefrontFormat(p.format),
     ean:p.ean,image:p.image_url,category:p.category,composition:lookupProductComposition(p.brand_slug,p.ean,p),cartProduct:null,
   }));
-  const vogItems:BoutiqueItem[]=vogProducts.map(p=>{
+  const vogItemsUnfiltered:BoutiqueItem[]=vogProducts.map(p=>{
     const id="vog:"+p.ref,grid=vogTiers[p.ref];
     // Use either the dated PDF grid for these SKUs or the supplier spreadsheet price, never a mixture.
     const cents=grid?.values[0]?.[1]??p.price;
@@ -109,6 +109,13 @@ export function restrictedCommercialInventory(data:RestrictedPresentationData,fr
     if(cartProduct)cartProducts.push(cartProduct);
     return {id,brandSlug:"vog-protect",brand:"Vog Protect",name:p.name,format,
       ean:p.ean,image:p.photo,category:p.family,composition:lookupProductComposition("vog-protect",p.ean),cartProduct,vogPrice:cents===null?null:cents/100};
+  });
+  // The supplier export lists a legacy alias for the same EAN without a pack.
+  // Keep the confirmed orderable reference; never collapse two purchasing references.
+  const vogItems=vogItemsUnfiltered.filter(p=>{
+    if(p.id!=="vog:APPUIETETEMEMFORME"||p.ean!=="3561869111728"||p.cartProduct)return true;
+    return !vogItemsUnfiltered.some(q=>q.id==="vog:APPUIETETEMEMFORM"&&q.ean===p.ean&&
+      q.name===p.name&&q.vogPrice===p.vogPrice&&!!q.cartProduct);
   });
   const merchandisingBrands=brands.map(b=>b.slug==="vk-swiss"?{...b,implantation:vkImplantationOffer(purchaseItems.filter(p=>p.brandSlug==="vk-swiss"&&!!p.cartProduct).map(p=>({id:p.id,ean:p.ean})))}:b);
   const localFreight=freight.map(g=>g.brands.includes("vitalora")&&g.brands.includes("bloomster")

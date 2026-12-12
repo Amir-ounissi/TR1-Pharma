@@ -82,7 +82,7 @@ export function useRestrictedDraft(){
   return state;
 }
 
-export function RestrictedDraftSummary(){
+export function RestrictedDraftSummary({onBrowse}:{onBrowse?:()=>void}={}){
   const {products,brands,freight,selection,cart,set,options,setMultiple,setOrderMode,requestAction,savedOnDevice,selectionLimit}=useRestrictedDraft();
   const [feedback,setFeedback]=useState<{selection:CartQuantities;options:BasketOptions;status:"ok"|"no";message:string}|null>(null);
   const [expanded,setExpanded]=useState(false);
@@ -102,7 +102,7 @@ export function RestrictedDraftSummary(){
     catch{setFeedback({selection,options,status:"no",message});}
   }
   return <>
-    <GuidedOfficineCart products={products} brands={brands} freight={freight} selection={selection} mode="draft" onQuantity={set} basketOptions={options} onOrderMode={setOrderMode} onBatch={setMultiple} requestAvailable={!!requestAction}/>
+    <GuidedOfficineCart products={products} brands={brands} freight={freight} selection={selection} mode="draft" onQuantity={set} basketOptions={options} onOrderMode={setOrderMode} onBatch={setMultiple} onBrowse={onBrowse} requestAvailable={!!requestAction}/>
     {savedOnDevice&&<p className="mt-2 text-xs text-[#526474]">Panier conservé dans ce navigateur pour ce lien.</p>}
     {selectionLimit&&<p role="alert" className={styles.orderHint}>Limite de 100 références par demande. Retirez une ligne avant d’en ajouter une autre.</p>}
     <div className={styles.reviewFooter}>

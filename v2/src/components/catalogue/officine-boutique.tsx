@@ -250,7 +250,8 @@ function VogConditions({snapshot}:{snapshot:string}){
 }
 
 export function OfficineBoutique({pharmacy,expiresLabel,brands,purchaseItems,discoveryItems,vogItems,vogSnapshot}:Props){
-  const {cart}=useRestrictedDraft();
+  const {cart,selectionLimit}=useRestrictedDraft();
+  const browseRef=useRef<HTMLDivElement>(null);
   const [query,setQuery]=useState("");
   const [active,setActive]=useState<ActiveFacets>({brands:[],categories:[],orderableOnly:false});
   const [limit,setLimit]=useState(INITIAL);
@@ -285,6 +286,13 @@ export function OfficineBoutique({pharmacy,expiresLabel,brands,purchaseItems,dis
   function resetFilters(){
     setActive({brands:[],categories:[],orderableOnly:false});resetPage();
   }
+  function browseFromCart(){
+    setDialog(null);
+    requestAnimationFrame(()=>{
+      browseRef.current?.focus({preventScroll:true});
+      browseRef.current?.scrollIntoView({block:"start"});
+    });
+  }
   function openTerms(slug:string){
     if(slug==="vog-protect"){setDialog("vog-terms");return;}
     const match=termsBySlug.get(slug);
@@ -310,7 +318,7 @@ export function OfficineBoutique({pharmacy,expiresLabel,brands,purchaseItems,dis
       </header>
       <div className={styles.layout}>
         <aside className={styles.facetRail} aria-label="Filtres du catalogue"><FiltersPanel {...filtersProps}/></aside>
-        <div id="grille-officine" className={styles.browse}>
+        <div ref={browseRef} id="grille-officine" className={styles.browse} tabIndex={-1} aria-label="Recherche et références du catalogue">
           <div className={styles.controls}>
             <div className={styles.search}>
               <Search size={19} aria-hidden="true"/><input type="search" aria-label="Chercher un produit, une marque ou un EAN" placeholder="Produit, marque ou EAN" value={query} onChange={e=>{setQuery(e.currentTarget.value);setLimit(INITIAL);}}/>
@@ -342,7 +350,8 @@ export function OfficineBoutique({pharmacy,expiresLabel,brands,purchaseItems,dis
     </div>
     <div className={styles.mobileBar}><button type="button" onClick={()=>setDialog("cart")} disabled={!cart.references}><ShoppingBag size={20} aria-hidden="true"/>
       <span>Mon panier <small>{countLabel(cart.references,"référence")}</small></span><strong>{cash(cart.amount)} HT</strong><ChevronRight size={18} aria-hidden="true"/></button></div>
-    {dialog==="cart"&&<Dialog label="Votre sélection officine" wide onClose={()=>setDialog(null)}><RestrictedDraftSummary/></Dialog>}
+    {selectionLimit&&!dialog&&<p role="status" className={styles.limitNotice}>Limite de 100 références atteinte. Retirez une ligne du panier avant un nouvel ajout.</p>}
+    {dialog==="cart"&&<Dialog label="Votre sélection officine" wide onClose={()=>setDialog(null)}><RestrictedDraftSummary onBrowse={browseFromCart}/></Dialog>}
     {dialog==="terms"&&termsBrand&&<Dialog label="Conditions commerciales" onClose={()=>setDialog(null)}><BrandTerms brand={termsBrand}/></Dialog>}
     {dialog==="vog-terms"&&<Dialog label="Conditions commerciales" onClose={()=>setDialog(null)}><VogConditions snapshot={vogSnapshot}/></Dialog>}
     {dialog==="filters"&&<Dialog label="Filtres du catalogue" onClose={()=>setDialog(null)}>
