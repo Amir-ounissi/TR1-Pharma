@@ -57,15 +57,16 @@ function NextTier({offer,brandName,onApply}:{offer:TierSuggestion;brandName:stri
           <dd className="mt-1 text-[clamp(1.2rem,4.9vw,1.8rem)] leading-tight font-extrabold tracking-tight [overflow-wrap:anywhere] text-[#142941]">{offer.addedCost>0?"+":""}{money(Math.abs(offer.addedCost))} <span className="text-[10px] font-semibold tracking-normal text-[#515d6b]">HT</span></dd>
         </div>
         <div className="min-w-0 rounded-lg border border-[#c7e4d3] bg-[#e7f5eb] px-2.5 py-3 sm:px-4">
-          <dt className="text-[11px] leading-4 font-bold text-[#225338] sm:text-xs">{hasGain?"Marge brute en plus":"Nouveau coût par unité"}</dt>
+          <dt className="text-[11px] leading-4 font-bold text-[#225338] sm:text-xs">Coût HT par unité livrée</dt>
           <dd className="mt-1 text-[clamp(1.2rem,4.9vw,1.8rem)] leading-tight font-extrabold tracking-tight [overflow-wrap:anywhere] text-[#123f29]">
-            {hasGain?"+"+money(moreMargin):money(offer.nextEffective)}
-            {!hasGain&&<span className="ml-1 text-[10px] font-semibold tracking-normal">HT</span>}
+            {money(offer.nextEffective)}<span className="ml-1 text-[10px] font-semibold tracking-normal text-[#515d6b]">HT</span>
           </dd>
         </div>
       </dl>
+      {offer.unitPriceSavings>0&&<p className="mt-2 text-xs leading-5 text-[#225338]"><strong>{money(offer.unitPriceSavings)} HT de baisse de prix</strong> sur le nouveau volume, par rapport au tarif unitaire actuel.</p>}
+      {offer.extraFree>0&&<p className="mt-1 text-xs font-semibold text-[#225338]">{offer.extraFree} unité{offer.extraFree>1?"s":""} offerte{offer.extraFree>1?"s":""} de plus par rapport au panier actuel.</p>}
       {hasGain ? <p className="mt-2 text-xs leading-5 text-[#455660]">
-        {basketScope}{hasRelative&&<> : <strong className="text-[#225338]">{percent.format(relative)} % de marge brute</strong> par rapport à la sélection actuelle</>}. Estimation si tout est vendu au prix conseillé, hors frais.
+        <strong>Marge brute totale estimée : +{money(moreMargin)}</strong>{hasRelative&&<> ({percent.format(relative)} %)</>} avec le nouveau volume. {basketScope}, si tout est vendu au prix conseillé, hors frais.
       </p> : <p className="mt-2 text-xs leading-5 text-[#455660]">Marge non estimée : prix de vente conseillé ou TVA à confirmer.</p>}
       <button type="button" className={"mt-3 w-full sm:w-auto "+nextAction} aria-label={"Ajouter "+offer.unitDelta+" unités de "+offer.name} onClick={onApply}><Plus size={16} aria-hidden="true"/>Ajouter {offer.unitDelta} unité{offer.unitDelta>1?"s":""}</button>
 
@@ -94,17 +95,18 @@ function ImplantationTier({group,onApply}:{group:GroupRow;onApply?:()=>void}){
     <p className="mt-1 text-xs leading-5 text-[#455660]">{reached?"Une unité offerte par référence. Les unités offertes ne sont pas facturées.":"Une unité offerte par référence, sur les 6 références. Il manque "+deal.missing+" unité"+(deal.missing>1?"s":"")+" pour compléter l’implantation."}</p>
     {!reached&&<dl className="mt-3 grid grid-cols-2 gap-2">
       <div className="rounded-lg border border-[#e4ded2] bg-[#f8f5ef] p-2.5"><dt className="text-[11px] font-bold text-[#51453a]">Achat en plus</dt><dd className="mt-1 text-lg font-extrabold">+{money(deal.addedCost)} <small>HT</small></dd></div>
-      <div className="rounded-lg border border-[#c7e4d3] bg-[#e7f5eb] p-2.5"><dt className="text-[11px] font-bold text-[#225338]">{deal.marginDiff!==null?"Marge brute en plus":"Unités offertes"}</dt><dd className="mt-1 text-lg font-extrabold text-[#123f29]">{deal.marginDiff!==null?(deal.marginDiff>0?"+":"")+money(deal.marginDiff):"+"+deal.gift}</dd></div>
+      <div className="rounded-lg border border-[#c7e4d3] bg-[#e7f5eb] p-2.5"><dt className="text-[11px] font-bold text-[#225338]">{deal.giftMargin!==null?"Marge liée aux unités offertes":"Unités offertes"}</dt><dd className="mt-1 text-lg font-extrabold text-[#123f29]">{deal.giftMargin!==null?"+"+money(deal.giftMargin):"+"+deal.gift}</dd></div>
     </dl>}
-    {reached&&deal.marginDiff!==null&&<p className="mt-2 text-sm font-bold text-[#225338]">+{money(deal.marginDiff)} de marge brute estimée grâce aux unités offertes.</p>}
-    {deal.marginDiff!==null&&<p className="mt-1 text-[11px] leading-5 text-[#455660]">Estimation si tout est vendu au prix conseillé, hors frais.</p>}
+    {reached&&deal.giftMargin!==null&&<p className="mt-2 text-sm font-bold text-[#225338]">+{money(deal.giftMargin)} de marge brute estimée grâce aux unités offertes.</p>}
+    {!reached&&deal.marginDiff!==null&&deal.volumeMargin!==null&&<p className="mt-2 text-xs leading-5 text-[#455660]">Marge brute projetée en plus : <strong>{deal.marginDiff>=0?"+":""}{money(deal.marginDiff)}</strong> au total, dont {money(deal.volumeMargin)} sur les unités payantes supplémentaires.</p>}
+    {deal.giftMargin!==null&&<p className="mt-1 text-[11px] leading-5 text-[#455660]">Estimation si tout est vendu au prix conseillé, hors frais.</p>}
     {!reached&&onApply&&<button type="button" className={"mt-3 w-full sm:w-auto "+nextAction} onClick={onApply}><Plus size={16}/>Compléter à 12 unités par référence</button>}
   </section>;
 }
 
-export function GuidedOfficineCart({products,brands,selection,onQuantity,freight=[],actionLabel,actionHref,onAction,mode="order",basketOptions,onOrderMode,onBatch}:{
+export function GuidedOfficineCart({products,brands,selection,onQuantity,freight=[],actionLabel,actionHref,onAction,mode="order",basketOptions,onOrderMode,onBatch,requestAvailable=false}:{
   products:OfficineProduct[];brands:OfficineBrand[];selection:CartQuantities;onQuantity:(id:string,n:number)=>void;
-  freight?:FreightGroup[];actionLabel?:string;actionHref?:string;onAction?:()=>void;mode?:"order"|"draft";basketOptions?:BasketOptions;onOrderMode?:(slug:string,reorder:boolean)=>void;onBatch?:(changes:CartQuantities)=>void;
+  freight?:FreightGroup[];actionLabel?:string;actionHref?:string;onAction?:()=>void;mode?:"order"|"draft";basketOptions?:BasketOptions;onOrderMode?:(slug:string,reorder:boolean)=>void;onBatch?:(changes:CartQuantities)=>void;requestAvailable?:boolean;
 }) {
   const cart=guidedCart(products,brands,selection,freight,basketOptions);
   const isDraft=mode==="draft";
@@ -188,7 +190,7 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
         
         {actionLabel&&(actionHref&&!cart.invalid&&!cart.knownMinimumBlocked?<a className={"mt-3 w-full "+action} href={actionHref}>{actionLabel}<ArrowRight size={16}/></a>:
           <button type="button" className={"mt-3 w-full "+action} disabled={cart.invalid||cart.knownMinimumBlocked||!onAction} onClick={onAction}>{actionLabel}<ArrowRight size={16}/></button>)}
-        <p className="mt-1 text-[11px] text-[#515d6b]">{isDraft?"Brouillon uniquement. Aucun envoi à l’officine ou aux marques.":"Aucun paiement. La demande reste à confirmer par TR1 et les marques."}</p>
+        <p className="mt-1 text-[11px] text-[#515d6b]">{isDraft?(requestAvailable?"Demande de devis sans engagement, destinée uniquement à TR1 PHARMA.":"Brouillon uniquement. Aucun envoi à l’officine ou aux marques."):"Aucun paiement. La demande reste à confirmer par TR1 et les marques."}</p>
       </aside>
     </div>}
   </section>;

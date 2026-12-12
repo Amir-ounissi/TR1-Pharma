@@ -1,7 +1,7 @@
 export type Amount = number | string | null | undefined;
 export type RateTier = {min_qty: number; price_ht: Amount; free_qty?: number; offerQuantity?: boolean};
 export type OfficineProduct = {
-  id: string; brand_slug: string; name: string; format?: string|null; image_url?: string|null;
+  id: string; brand_slug: string; name: string; ean?: string|null; format?: string|null; image_url?: string|null;
   price_ht: Amount; retail_ttc?: Amount; vat_rate?: Amount; min_qty: number; qty_step: number;
   tiers: RateTier[]; exact?: boolean; freightClass?:"vog-serum"|"vog-special";
 };
@@ -74,6 +74,8 @@ export function cartLine(product:OfficineProduct, qty:number, additionalFree=0) 
     if(moreMargin===null||moreMargin>0)suggestion={
       productId:product.id,name:product.name,unitDelta:next.qty-productQty,target:next.qty,
       addedCost:next.cost-cost,moreMargin,discount:next.discount,free:next.free,
+      unitPriceSavings:(level.unit-next.unit)*next.qty,
+      extraFree:next.free-free,
       revenueDelta:revenue===null||next.revenue===null?null:next.revenue-revenue,
       currentEffective:Math.round(cost/(productQty+free)),nextEffective:next.effective,
     };
@@ -128,12 +130,18 @@ function evaluateImplantation(groupProducts:OfficineProduct[], initial:CartLine[
   const updated=achieved?initial.map(x=>ids.has(x.product.id)?cartLine(x.product,x.qty,offer.giftPerReference):x):initial;
   const sum=(lines:CartLine[],field:"cost"|"revenue")=>lines.reduce((n,x)=>n+(x[field]??0),0);
   const potential=[...initial.filter(x=>!ids.has(x.product.id)),...planned.map(x=>cartLine(x.product!,x.qty,offer.giftPerReference))];
+  const giftRevenue=planned.map(x=>{
+    const paid=cartLine(x.product!,x.qty),withGift=cartLine(x.product!,x.qty,offer.giftPerReference);
+    return paid.revenue===null||withGift.revenue===null?null:withGift.revenue-paid.revenue;
+  });
+  const giftMargin=giftRevenue.every(x=>x!==null)?giftRevenue.reduce((n,x)=>n+(x??0),0):null;
   const canCompare=[...initial,...potential].every(x=>!x.error&&x.revenue!==null);
   const currentBuy=sum(initial,"cost"), projectedBuy=sum(potential,"cost");
   const currentRevenue=sum(initial,"revenue"), projectedRevenue=sum(potential,"revenue");
   const marginDiff=canCompare?projectedRevenue-projectedBuy-currentRevenue+currentBuy:null;
   return {lines:updated,achieved,changes,gift:planned.length*offer.giftPerReference,
-    missing:changes.reduce((n,x)=>n+x.delta,0),addedCost:projectedBuy-currentBuy,marginDiff,
+    missing:changes.reduce((n,x)=>n+x.delta,0),addedCost:projectedBuy-currentBuy,marginDiff,giftMargin,
+    volumeMargin:marginDiff!==null&&giftMargin!==null?marginDiff-(achieved?0:giftMargin):null,
     currentMargin:canCompare?currentRevenue-currentBuy:null,projectedMargin:canCompare?projectedRevenue-projectedBuy:null};
 }
 

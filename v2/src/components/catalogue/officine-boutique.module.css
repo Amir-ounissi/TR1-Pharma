@@ -287,3 +287,15 @@
 .packDuration svg{flex-shrink:0;margin-top:0.5px}
 .packDuration strong{color:var(--ink);font-weight:770}
 .packDurationDetail{margin-top:7px;gap:6px;font-size:12px}
+
+.requestForm{display:grid;gap:8px;margin-bottom:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#faf8f3}
+.requestForm h3{margin:0;color:#142941;font-size:15px;font-weight:750}
+.requestForm p{margin:0;color:#455660;font-size:12px;line-height:1.4}
+.requestForm label{display:grid;gap:3px;font-size:12px;font-weight:650;color:#142941;min-width:0}
+.requestForm label[hidden]{display:none}
+.requestFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.requestForm input,.requestForm textarea{width:100%;padding:7px;border:1px solid #d5dad6;border-radius:6px;background:#fff;color:#142941;font-size:16px;font-weight:400}
+.requestForm textarea{resize:vertical;min-height:44px}
+.requestLinks{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:3px}
+.requestLinks button{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:4px 0;font:inherit;font-size:11px;text-decoration:underline;color:#345573;cursor:pointer;min-height:30px}
+.requestLinks button:disabled{opacity:.5;cursor:default}

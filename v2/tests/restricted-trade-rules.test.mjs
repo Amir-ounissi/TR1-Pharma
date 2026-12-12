@@ -81,3 +81,11 @@ test("une référence Nōto bloquée n’est pas ajoutée au panier",()=>{
   assert.equal(includedInPrivateNoto("3770019227558",true),true);
   assert.equal(includedInPrivateNoto("3770019227558",false),false);
 });
+
+test("la marge des six boîtes offertes reste la même avant et après le palier; le volume est à part",()=>{
+  const entry=basket([8,8,8]).groups[0].implantation;
+  const full=basket([12,12,12,12,12,12]).groups[0].implantation;
+  assert.equal(entry.giftMargin,full.giftMargin);
+  assert.equal(entry.marginDiff,entry.giftMargin+entry.volumeMargin);
+  assert.equal(full.marginDiff,full.giftMargin);
+});

@@ -1,3 +1,4 @@
+import {RestrictedRequests,type RestrictedRequestRow} from "./restricted-requests";
 import Link from "next/link";
 import { requireOwner } from "@/lib/auth";
 import { ExternalLink, Mail, Store } from "lucide-react";
@@ -15,7 +16,7 @@ const euro = (value: number | string) => Number(value).toLocaleString("fr-FR",{s
 
 export default async function PublicCatalogueRequestsPage() {
   const { db } = await requireOwner();
-  const [requests,leads,brands,items,terms,leadBrandLinks,partnerLeads,shareLinks] = await Promise.all([
+  const [requests,leads,brands,items,terms,leadBrandLinks,partnerLeads,shareLinks,restrictedRequests] = await Promise.all([
     db.from("public_catalogue_requests").select("id,lead_id,brand_id,status,total_ht,admin_note,forwarded_at,created_at").order("created_at",{ascending:false}).limit(100),
     db.from("public_catalogue_leads").select("id,pharmacy_name,contact_name,email,phone,city,postal_code,siret,note,matched_pharmacy_id,interest_brand_id,interest_status,catalogue_link_id,public_share_link_id,selection_items,created_at").order("created_at",{ascending:false}).limit(100),
     db.from("brands").select("id,name,slug"),
@@ -25,6 +26,10 @@ export default async function PublicCatalogueRequestsPage() {
     db.from("leads").select("id,company_name,full_name,email,city,note,created_at")
       .eq("audience","pharmacy").like("note","[TR1 Partner]%").order("created_at",{ascending:false}).limit(75),
     db.from("public_catalogue_share_links").select("id,label").order("created_at",{ascending:false}).limit(500),
+    process.env.TR1_RESTRICTED_REQUEST_KEY
+      ?db.from("restricted_catalogue_requests").select("id,pharmacy_name,city,contact_name,contact_email,matches_invitation_email,note,quote_snapshot,created_at").order("created_at",{ascending:false}).limit(100)
+      :Promise.resolve({data:null,error:null}),
+
   ]);
   if ([requests,leads,brands,items,terms,leadBrandLinks,partnerLeads,shareLinks].some(x=>x.error)) throw new Error("Impossible de charger les demandes du catalogue public.");
 
@@ -72,6 +77,8 @@ export default async function PublicCatalogueRequestsPage() {
       </div>
       <div className="flex flex-wrap gap-2"><Link href="/app/catalogue-public/liens-publics" className="inline-flex items-center gap-2 rounded-lg bg-[#254237] px-4 py-3 text-sm font-bold text-white">Créer un lien public</Link><Link href="/app/catalogue-public/liens" className="inline-flex items-center gap-2 rounded-lg border px-4 py-3 text-sm font-bold">Générer un lien privé</Link><Link href="/vitrine" target="_blank" className="inline-flex items-center gap-2 rounded-lg bg-[#142941] px-4 py-3 text-sm font-bold text-white"><ExternalLink size={15}/> Ouvrir la vitrine publique</Link></div>
     </header>
+
+    {process.env.TR1_RESTRICTED_REQUEST_KEY&&<RestrictedRequests rows={(restrictedRequests.data??[]) as RestrictedRequestRow[]} unavailable={!!restrictedRequests.error}/>}
 
     <section className="rounded-xl border border-[#dce5e9] bg-white p-5">
       <p className="text-xs font-bold uppercase tracking-wider text-[#617b8c]">Lien à partager aux prospects</p>

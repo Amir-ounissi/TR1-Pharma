@@ -1,3 +1,5 @@
+import {createHash} from "node:crypto";
+import {transmitRestrictedRequest} from "./restricted-request-action";
 import {z} from "zod";
 import {catalogueFreightGroups} from "@/lib/catalogue/officine-freight.server";
 import type {Metadata} from "next";
@@ -34,7 +36,10 @@ export default async function PrivateCatalogue({params,searchParams}:{params:Pro
    // Use only the catalogue’s public projection to enrich imagery and show non-orderable ranges.
    const publicResult=await db.rpc("public_catalogue_data");
    const projection=publicResult.data as {products?:unknown[]}|null;
-   return <RestrictedCommercialPresentation data={data} freight={freight} publicProducts={Array.isArray(projection?.products)?projection.products:[]}/>;
+   const storageKey="tr1-basket-v1:"+createHash("sha256").update("tr1-draft:"+token).digest("hex");
+   const requestAction=/^[a-f0-9]{64}$/.test(process.env.TR1_RESTRICTED_REQUEST_KEY??"")?transmitRestrictedRequest.bind(null,token):undefined;
+   return <RestrictedCommercialPresentation data={data} freight={freight} publicProducts={Array.isArray(projection?.products)?projection.products:[]}
+     storageKey={storageKey} requestAction={requestAction}/>;
  }
  const estimateResult=await db.rpc("invitation_supplier_estimates",{p_token:token});
  if(estimateResult.error)throw new Error("Impossible de charger les devis indicatifs.");
