@@ -2,12 +2,25 @@
 
 import {useId,useState} from "react";
 import {Check,Minus,Plus} from "lucide-react";
-import {cartLine,giftPriceComparison,neighbourQuantity,priceChoices,type OfficineProduct} from "@/lib/catalogue/officine-cart";
+import {cartLine,giftPriceComparison,neighbourQuantity,priceChoices,tierUnitPrices,type OfficineProduct} from "@/lib/catalogue/officine-cart";
 import styles from "./officine-boutique.module.css";
 
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
 const money=(cents:number)=>eur.format(cents/100);
 const count=(n:number,singular:string,plural=singular+"s")=>n+" "+(n===1?singular:plural);
+const percent=new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2});
+
+export function TierUnitPrices({product,tier}:{product:OfficineProduct;tier:ReturnType<typeof priceChoices>[number]}){
+  const {catalogue,billed,discount,effectiveWithGifts}=tierUnitPrices(product,tier);
+  return <span className={styles.tierPrices} data-tier-unit-prices>
+    {catalogue!==null&&<span className={styles.tierPriceRow}><span>Catalogue avant remise</span>
+      {discount>0?<s>{money(catalogue)} HT</s>:<span>{money(catalogue)} HT</span>}</span>}
+    <span className={styles.tierPriceRow}><span>Facturé au palier {discount>0&&<small>−{percent.format(discount/100)} %</small>}</span>
+      <strong>{money(billed)} HT</strong></span>
+    {effectiveWithGifts!==null&&<span className={styles.tierPriceRow+" "+styles.tierEffective}><span>Par unité livrée, offertes incluses</span>
+      <strong>{money(effectiveWithGifts)} HT</strong></span>}
+  </span>;
+}
 
 export function OfficineQuantity({product,currentQty,onCommit,variant="card",onTiers,implantationGift}:{
   product:OfficineProduct;currentQty:number;onCommit:(qty:number)=>void;variant?:"card"|"detail"|"cart";onTiers?:()=>void;
@@ -40,7 +53,7 @@ export function OfficineQuantity({product,currentQty,onCommit,variant="card",onT
   function change(n:number){setDraft({base:currentQty,value:String(n/pack)});}
   return <form className={styles.quantityPanel+(cartMode?" "+styles.quantityCart:variant==="detail"?" "+styles.quantityDetail:"")}
     onSubmit={e=>{e.preventDefault();if(valid&&qty!==currentQty)onCommit(qty);}}>
-    {!cartMode&&summary&&<p className={styles.price} aria-live="polite">{summary} <small>HT / unité</small></p>}
+    {!cartMode&&summary&&<p className={styles.price} aria-live="polite">{summary} <small>HT / unité{variant==="detail"?" facturée":""}</small></p>}
     <div className={styles.quantityMeta}>
       <label htmlFor={inputId}>{pack>1?"Colis":"Quantité"}</label>
       <span id={hintId}>{rule}</span>
@@ -69,11 +82,12 @@ export function OfficineQuantity({product,currentQty,onCommit,variant="card",onT
         <p className={styles.giftUnit}>{money(gift.effective)} HT par unité livrée</p>
       </div>:<p className={styles.quantityTotal}>{money(line.cost)} HT la ligne</p>}
     </div>}
-    {onTiers&&levels.length>1&&<button type="button" className={styles.quantityTierLink} onClick={onTiers}>Voir les paliers</button>}
+    {onTiers&&levels.length>1&&<button type="button" className={styles.quantityTierLink} onClick={onTiers}>Voir tous les paliers</button>}
     {variant==="detail"&&levels.length>1&&<div className={styles.tierList}>
-      <p>Choisir un palier</p>
+      <p>Choisir un palier <small>Prix par unité, hors port</small></p>
       {levels.map(level=><button type="button" key={level.qty} aria-pressed={valid&&qty===level.qty} onClick={()=>change(level.qty)}>
-        <span><strong>{count(level.qty,"unité")}</strong>{level.free>0&&" + "+count(level.free,"offerte")}</span><span>{money(level.unit)} HT / unité</span>
+        <span><strong>{count(level.qty,"unité")}</strong>{level.free>0&&" + "+count(level.free,"offerte")}</span>
+        <TierUnitPrices product={product} tier={level}/>
       </button>)}
     </div>}
   </form>;

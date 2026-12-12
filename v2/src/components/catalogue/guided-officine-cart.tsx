@@ -2,7 +2,7 @@
 
 import {useState} from "react";
 import {ArrowDown, ArrowRight, BadgePercent, Check, ChevronDown, Minus, Plus, ShoppingBag, Target, Trash2, TrendingUp, Truck} from "lucide-react";
-import {OfficineQuantity} from "./officine-quantity";
+import {OfficineQuantity,TierUnitPrices} from "./officine-quantity";
 import {guidedCart, neighbourQuantity, previewImplantationGift, type BasketOptions, type CartQuantities, type FreightGroup, type OfficineBrand, type OfficineProduct} from "@/lib/catalogue/officine-cart";
 
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
@@ -164,9 +164,13 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
                   </div>
                 </div>
                 {l.error&&<p className="mt-1 text-xs font-bold text-[#9b4325]">Quantité non prévue au barème{min?" · minimum "+min.qty+" u.":""}.</p>}
-                {max&&(max.discount>0||max.free>0)&&<details className="mt-2">
-                  <summary className="flex min-h-8 cursor-pointer list-none flex-wrap items-center gap-1.5 text-xs font-bold text-[#254a72]"><ChevronDown size={14}/>Voir tous les paliers <span className="inline-flex items-center gap-1 rounded-full bg-[#f2ede4] px-2 py-1 font-semibold text-[#414f5d]"><BadgePercent size={12} aria-hidden="true"/>Max {max.free?max.qty+" + "+max.free+" offerte(s)":"−"+num.format(max.discount/100)+" % à "+max.qty+" unités"}</span></summary>
-                  <div className="mt-2 grid gap-2 sm:grid-cols-2">{l.levels.map(t=><button type="button" key={t.qty} className="min-h-11 rounded-lg border border-[#e2dbd0] p-2 text-left text-xs hover:bg-[#faf4eb]" onClick={()=>onQuantity(l.product.id,t.qty)}><strong>{t.qty} u.{t.free?" + "+t.free+" offerte(s)":""}</strong> · {money(t.cost)} HT<br/>{money(t.effective)} HT par unité livrée</button>)}</div>
+                {max&&l.levels.length>1&&<details className="mt-2">
+                  <summary className="flex min-h-8 cursor-pointer list-none flex-wrap items-center gap-1.5 text-xs font-bold text-[#254a72]"><ChevronDown size={14}/>Voir tous les paliers {(max.free>0||max.discount>0)&&<span className="inline-flex items-center gap-1 rounded-full bg-[#f2ede4] px-2 py-1 font-semibold text-[#414f5d]"><BadgePercent size={12} aria-hidden="true"/>Max {max.free?max.qty+" + "+max.free+" offerte(s)":"−"+num.format(max.discount/100)+" % à "+max.qty+" unités"}</span>}</summary>
+                  <p className="text-[11px] text-[#52616a]">Prix par unité, hors port</p>
+                  <div className="mt-2 grid gap-2 lg:grid-cols-2">{l.levels.map(t=><button type="button" key={t.qty} aria-pressed={l.qty===t.qty} className="min-w-0 min-h-11 rounded-lg border border-[#e2dbd0] p-2 text-left text-xs hover:bg-[#faf4eb] aria-pressed:border-[#9bb3a1] aria-pressed:bg-[#edf2ed]" onClick={()=>onQuantity(l.product.id,t.qty)}>
+                    <strong>{t.qty} u.{t.free?" + "+t.free+" offerte"+(t.free>1?"s":""):""}</strong> · {money(t.cost)} HT la ligne
+                    <TierUnitPrices product={l.product} tier={t}/>
+                  </button>)}</div>
                 </details>}
               </div>;
             })}

@@ -83,6 +83,12 @@ export function cartLine(product:OfficineProduct, qty:number, additionalFree=0) 
   return {product,qty:productQty,error,unit:level?.unit??base,cost,revenue,free,margin,suggestion,levels};
 }
 
+// Show the published base, what is billed, and how gifts change the received-unit cost.
+export function tierUnitPrices(product:OfficineProduct,tier:ReturnType<typeof priceChoices>[number]) {
+  return {catalogue:cartCents(product.price_ht),billed:tier.unit,discount:tier.discount,
+    effectiveWithGifts:tier.free>0?tier.effective:null};
+}
+
 // Compare the same number of delivered units at the applied line tariff.
 export function giftPriceComparison(line:Pick<ReturnType<typeof cartLine>,"qty"|"free"|"cost"|"unit"|"error">) {
   if(line.error||line.free<=0||line.unit===null||line.unit<=0)return null;

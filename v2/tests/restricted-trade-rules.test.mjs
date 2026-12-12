@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {guidedCart,cartLine,giftPriceComparison,neighbourQuantity,previewImplantationGift} from "../src/lib/catalogue/officine-cart.ts";
+import {guidedCart,cartLine,giftPriceComparison,neighbourQuantity,previewImplantationGift,priceChoices,tierUnitPrices} from "../src/lib/catalogue/officine-cart.ts";
 import {registerHooks} from "node:module";
 const hook=registerHooks({resolve(specifier,context,next){
   return next(specifier==="./officine-cart"&&context.parentURL?.endsWith("/restricted-trade-rules.ts")?specifier+".ts":specifier,context);
@@ -106,6 +106,22 @@ test("le comparatif utilise le tarif du palier, pas un prix plein fictif",()=>{
   const line=cartLine(product,6);
   assert.equal(line.cost,9000);
   assert.deepEqual(giftPriceComparison(line),{delivered:7,withoutGifts:10500,effective:1286});
+});
+test("les paliers distinguent le catalogue, la remise et les offertes même quand elles se cumulent",()=>{
+  const product=p("pilulier","vog-protect",{price_ht:2.49,min_qty:6,qty_step:6,tiers:[
+    {min_qty:12,price_ht:1.99},{min_qty:24,price_ht:1.89,free_qty:2}
+  ]});
+  const levels=priceChoices(product);
+  assert.deepEqual(levels.map(t=>tierUnitPrices(product,t)),[
+    {catalogue:249,billed:249,discount:0,effectiveWithGifts:null},
+    {catalogue:249,billed:199,discount:2008,effectiveWithGifts:null},
+    {catalogue:249,billed:189,discount:2410,effectiveWithGifts:174},
+  ]);
+  assert.equal(cartLine(product,24).cost,4536);
+  const q=p("b","bloomster",{price_ht:18.5,min_qty:3,qty_step:3});
+  const bloomster={...q,tiers:bloomsterTiers("3770034273035",q)};
+  assert.deepEqual(tierUnitPrices(bloomster,priceChoices(bloomster)[2]),
+    {catalogue:1850,billed:1850,discount:0,effectiveWithGifts:1480});
 });
 test("VK : le dernier ajout peut déclencher le comparatif, jamais en réassort",()=>{
   const offer=brands[0].implantation;

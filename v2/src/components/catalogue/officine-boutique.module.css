@@ -122,8 +122,16 @@
 .detailOrder{margin-top:8px}
 .tierList{display:grid;gap:5px;margin-top:10px;font-size:12px;color:var(--muted)}
 .tierList p{font-weight:730;color:var(--ink)}
-.tierList button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px;min-height:40px;border:1px solid var(--line);border-radius:4px;background:#fff;text-align:left;cursor:pointer}
+.tierList p small{margin-left:4px;color:var(--muted);font-size:11px;font-weight:500}
+.tierList button{display:grid;gap:4px;padding:8px;min-height:44px;border:1px solid var(--line);border-radius:4px;background:#fff;text-align:left;cursor:pointer}
 .tierList button[aria-pressed=true]{background:#edf2ed;border-color:#9bb3a1;color:var(--green)}
+.tierPrices{display:grid;gap:2px;margin-top:3px;line-height:1.35;color:#52616a;font-size:11px;font-variant-numeric:tabular-nums}
+.tierPriceRow{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;min-width:0}
+.tierPriceRow>:last-child{flex-shrink:0;white-space:nowrap}
+.tierPriceRow strong{color:#142941;font-size:12px}
+.tierPriceRow small{display:inline-block;margin-left:2px;color:#245b41;font-size:10px;font-weight:750;white-space:nowrap}
+.tierEffective{border-top:1px solid #dfe7df;padding-top:3px;color:#245b41;font-weight:675}
+.tierEffective strong{color:#245b41}
 .termsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .termsGrid div,.conditions section{padding:8px;border:1px solid var(--line);border-radius:4px;background:#fff;font-size:13px}
 .termsGrid dt{color:var(--muted);font-size:11px}
