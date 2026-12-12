@@ -1,5 +1,6 @@
 import "server-only";
 import {readProductDuration} from "@/lib/catalogue/product-duration";
+import {vogTechnicalDetails} from "@/lib/catalogue/vog-technical";
 import {lookupProductComposition} from "@/lib/catalogue/product-composition";
 import type {BoutiqueItem} from "@/components/catalogue/officine-boutique";
 import {priceChoices,type FreightGroup,type OfficineProduct,type OfficineBrand} from "@/lib/catalogue/officine-cart";
@@ -108,7 +109,7 @@ export function restrictedCommercialInventory(data:RestrictedPresentationData,fr
       tiers:grid?.values.map(([quantity,price])=>({min_qty:quantity,price_ht:price/100,free_qty:grid.bonus&&quantity===24?2:0}))??[]}:null;
     if(cartProduct)cartProducts.push(cartProduct);
     return {id,brandSlug:"vog-protect",brand:"Vog Protect",name:p.name,format,
-      ean:p.ean,image:p.photo,category:p.family,composition:lookupProductComposition("vog-protect",p.ean),cartProduct,vogPrice:cents===null?null:cents/100};
+      ean:p.ean,image:p.photo,category:p.family,technical:vogTechnicalDetails(p),composition:lookupProductComposition("vog-protect",p.ean),cartProduct,vogPrice:cents===null?null:cents/100};
   });
   // The supplier export lists a legacy alias for the same EAN without a pack.
   // Keep the confirmed orderable reference; never collapse two purchasing references.

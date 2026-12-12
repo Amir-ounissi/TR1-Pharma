@@ -8,7 +8,7 @@ const labelPattern=/^(?:(cure|durée de la cure)\s*(?:(?:de|:)\s*)?|(?:environ\s
 
 // Exact reference coverage from the manufacturer files: Vitalora 09/2026 pp.3–20
 // and Althesia 09/2026 pp.4–5 & 8–11; Bloomster technical catalogue pp.3–7;
-// VK SWISS six-SKU brochure (30 capsules, one daily). These are box durations, not cures.
+// VK SWISS SKU coverage only where sources do not conflict. These are box durations, not cures.
 const coverage:Record<string,Record<string,string>>={
   vitalora:{
     "3770034273097":"1 mois","3770034273042":"1 mois","3770034273134":"1 mois",
@@ -23,14 +23,16 @@ const coverage:Record<string,Record<string,string>>={
     "3770019227336":"4 semaines","3770034273141":"15 semaines",
   },
   "vk-swiss":{
-    "7629999810969":"30 jours","7629999601949":"30 jours","7629999608559":"30 jours",
     "7629999637191":"30 jours","7629999731837":"30 jours","7629999149366":"30 jours",
   },
   noto:{"3770019227558":"1 mois","3770019227565":"1 mois","3770019227572":"1 mois"},
 };
 
+// Same pack in France and Switzerland. Compl’Alim and the brand site disagree on daily use.
+const vkDurationToVerify=new Set(["7629999810969","7629999601949","7629999608559"]);
 export function readProductDuration(brand:string,format:string|null|undefined,ean?:string|null):DisplayFormat {
   const clean=format?.trim()||null;
+  if(brand==="vk-swiss"&&ean&&vkDurationToVerify.has(ean))return {format:"30 gélules",duration:null};
   if(!documentedFeeds.has(brand))return {format:clean,duration:null};
   const verified=ean?coverage[brand]?.[ean]:undefined;
   const fallback:ProductDuration|null=verified?{kind:"box",label:verified}:null;

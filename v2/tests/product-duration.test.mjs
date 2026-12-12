@@ -17,8 +17,14 @@ test("ni déduction cachée ni confusion avec la durée après ouverture",()=>{
   assert.deepEqual(readProductDuration("vitalora","30 ml – 1 mois après ouverture"),{format:"30 ml – 1 mois après ouverture",duration:null});
 });
 test("couverture fabricant exacte, sans assimilation à une cure",()=>{
-  assert.deepEqual(readProductDuration("vk-swiss","30 gélules","7629999601949"),{format:"30 gélules",duration:{kind:"box",label:"30 jours"}});
+  assert.deepEqual(readProductDuration("vk-swiss","30 gélules","7629999637191"),{format:"30 gélules",duration:{kind:"box",label:"30 jours"}});
   assert.deepEqual(readProductDuration("noto","60 gélules","3770019227558"),{format:"60 gélules",duration:{kind:"box",label:"1 mois"}});
   assert.deepEqual(readProductDuration("bloomster","Spray 15 ml · 105 pulvérisations","3770034273141"),{format:"Spray 15 ml · 105 pulvérisations",duration:{kind:"box",label:"15 semaines"}});
   assert.equal(readProductDuration("vk-swiss","30 gélules","3770019227558").duration,null);
+});
+
+test("VK : format conservé et durée masquée sur les trois références contradictoires",()=>{
+  for(const ean of ["7629999810969","7629999601949","7629999608559"]){
+    assert.deepEqual(readProductDuration("vk-swiss","30 gélules · cure de 30 jours",ean),{format:"30 gélules",duration:null});
+  }
 });

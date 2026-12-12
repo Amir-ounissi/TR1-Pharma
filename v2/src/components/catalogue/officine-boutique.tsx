@@ -9,12 +9,14 @@ import {RestrictedDraftSummary,useRestrictedDraft} from "./restricted-draft-cart
 import {prepareCatalogue,refineCatalogue,uniqueCatalogue,type FacetOption} from "@/lib/catalogue/officine-facets";
 import type {ProductDuration} from "@/lib/catalogue/product-duration";
 import type {CompositionView} from "@/lib/catalogue/product-composition";
+import type {vogTechnicalDetails} from "@/lib/catalogue/vog-technical";
 import type {PresentationBrand} from "./restricted-commercial-presentation";
 import styles from "./officine-boutique.module.css";
 
 export type BoutiqueItem={
   id:string;brandSlug:string;brand:string;name:string;format?:string|null;ean:string|null;image:string|null;
   category?:string|null;description?:string|null;composition?:CompositionView|null;duration?:ProductDuration|null;cartProduct:OfficineProduct|null;vogPrice?:number|null;
+  technical?:ReturnType<typeof vogTechnicalDetails>;
 };
 type Props={
   pharmacy:{name:string;city:string|null};expiresLabel:string;brands:PresentationBrand[];
@@ -67,6 +69,9 @@ function PackDuration({duration,detail=false}:{duration?:ProductDuration|null;de
   return <p className={styles.packDuration+(detail?" "+styles.packDurationDetail:"")}><CalendarDays size={13} aria-hidden="true"/><span>{label} : <strong>{duration.label}</strong></span></p>;
 }
 
+const hasComposition=(c?:CompositionView|null)=>Boolean(c&&(c.ingredients||c.actives||c.declaration||c.verificationNote));
+const declaredCompositionUrl="https://www.data.gouv.fr/datasets/declarations-de-complements-alimentaires/";
+
 function ItemCard({item,onDetails}:{item:BoutiqueItem;onDetails:(composition?:boolean)=>void}){
   const product=item.cartProduct;
   return <article className={styles.card}>
@@ -82,7 +87,9 @@ function ItemCard({item,onDetails}:{item:BoutiqueItem;onDetails:(composition?:bo
       <div className={styles.cardBottom}>
         {product?<ItemQuantity product={product} onTiers={()=>onDetails()}/>
           :<><ItemPrice item={item}/><button type="button" className={styles.secondary} onClick={()=>onDetails()}>Voir la fiche <ChevronRight size={14} aria-hidden="true"/></button></>}
-        {item.composition&&(item.composition.ingredients||item.composition.actives)&&<button type="button" className={styles.compositionLink} onClick={()=>onDetails(true)} aria-label={"Composition : "+item.name}><ClipboardList size={14} aria-hidden="true"/>Composition</button>}
+        {(hasComposition(item.composition)||item.technical)&&<button type="button" className={styles.compositionLink} onClick={()=>onDetails(true)}
+          aria-label={(hasComposition(item.composition)?"Composition":"Détails techniques")+" : "+item.name}>
+          <ClipboardList size={14} aria-hidden="true"/>{hasComposition(item.composition)?"Composition":"Détails techniques"}</button>}
       </div>
     </div>
   </article>;
@@ -114,16 +121,39 @@ function Dialog({children,label,wide,startAtComposition,onClose}:{children:React
 }
 
 function CompositionPanel({item}:{item:BoutiqueItem}){
-  const composition=item.composition;
+  const composition=item.composition, declared=composition?.declaration, tech=item.technical;
+  const technicalOnly=Boolean(tech&&!hasComposition(composition));
+  const isInci=item.brandSlug==="mayilor"||item.brandSlug==="mel-uniq"||item.brandSlug==="vog-protect"||korean.has(item.brandSlug);
   return <section tabIndex={-1} data-product-composition className={styles.compositionPanel} aria-labelledby="titre-composition">
-    <h3 id="titre-composition">Composition</h3>
+    <h3 id="titre-composition">{technicalOnly?"Détails techniques":"Composition"}</h3>
     <ProductMentions item={item}/>
-    {composition?.actives&&<div><h4>Actifs / ingrédients principaux</h4><p>{composition.actives}</p></div>}
     {composition?.ingredients?
-      <div><h4>Liste des ingrédients{item.brandSlug==="mayilor"||item.brandSlug==="mel-uniq"||korean.has(item.brandSlug)?" / INCI":""}</h4><p>{composition.ingredients}</p></div>:
+      <div><h4>{isInci?"Liste INCI":"Liste des ingrédients"}</h4><p>{composition.ingredients}</p></div>:
+      !declared&&!technicalOnly&&composition?.actives&&<div><h4>Actifs / ingrédients principaux</h4><p>{composition.actives}</p></div>}
+    {declared&&<div>
+      <h4>Ingrédients déclarés dans Compl’Alim</h4>
+      <dl className={styles.detailFacts}>
+        {!!declared.actives.length&&<div><dt>Actifs</dt><dd>{declared.actives.join(" ; ")}</dd></div>}
+        {!!declared.excipients.length&&<div><dt>Excipients</dt><dd>{declared.excipients.join(" ; ")}</dd></div>}
+        {!!declared.additives.length&&<div><dt>Additifs</dt><dd>{declared.additives.join(" ; ")}</dd></div>}
+      </dl>
+      <p className={styles.compositionNote}>Données du déclarant, distinctes de la liste imprimée sur l’emballage.</p>
+      <a href={declaredCompositionUrl} target="_blank" rel="noopener noreferrer">Compl’Alim, déclaration n° {declared.id} <ExternalLink size={13} aria-hidden="true"/></a>
+    </div>}
+    {composition?.verificationNote&&<p className={styles.evidenceNote}>{composition.verificationNote}</p>}
+    {!composition?.ingredients&&!declared&&!technicalOnly&&!composition?.verificationNote&&
       <p className={styles.compositionNote}>{composition?.actives?"Liste complète non renseignée dans le catalogue.":"Composition non renseignée dans le catalogue."}</p>}
-    {composition?.source&&<a href={composition.source} target="_blank" rel="noopener noreferrer">Source marque <ExternalLink size={13} aria-hidden="true"/></a>}
-    <p className={styles.compositionNote}>Vérifiez la liste sur l’emballage de la référence.</p>
+    {composition?.source&&<a href={composition.source} target="_blank" rel="noopener noreferrer">{item.brandSlug==="vog-protect"?"Fiche fournisseur":"Source marque"} <ExternalLink size={13} aria-hidden="true"/></a>}
+    {!technicalOnly&&<p className={styles.compositionNote}>Vérifiez la liste sur l’emballage de la référence.</p>}
+    {tech&&<>
+      {!technicalOnly&&<h4>Détails techniques</h4>}
+      <dl className={styles.detailFacts}>
+        <div><dt>Référence fournisseur</dt><dd>{tech.reference}</dd></div>
+        {tech.dimensions&&<div><dt>Dimensions indiquées</dt><dd>{tech.dimensions}</dd></div>}
+        {tech.unitsPerPack!==null&&<div><dt>Conditionnement</dt><dd>{tech.unitsPerPack} unité{tech.unitsPerPack===1?"":"s"} par colis</dd></div>}
+      </dl>
+      {tech.page!==null&&<p className={styles.compositionNote}>Référence repérée dans le catalogue Vog Protect, décembre 2026, page {tech.page}.</p>}
+    </>}
   </section>;
 }
 
