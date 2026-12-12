@@ -8,9 +8,9 @@ export type CompositionInput={inci?:string|null;actives?:string|null;editorial_s
 
 const mayilorPack="https://www.mayilor.com/products/pack-rituel-capillaire";
 const mayilor:Record<string,Profile>={
-  "3770038810014":{mentions:["Ingrédients véganes"],actives:"Huile de rose musquée ; extrait de grenade.",source:"https://www.mayilor.com/products/shampoing-doux-a-la-rose-musquee"},
-  "3770038810007":{mentions:["Ingrédients véganes"],actives:"Huile de moringa ; beurre de mangue ; huiles de passiflore et de brocoli.",source:"https://www.mayilor.com/products/creme-capillaire-au-moringa"},
-  "3770038810021":{mentions:["Ingrédients véganes"],actives:"Huiles de nigelle, de coco et de ricin ; beurres de cacao et de karité ; spiruline.",source:"https://www.mayilor.com/products/masque-nourrissant-a-la-nigelle"},
+  "3770038810014":{mentions:["Ingrédients véganes"],actives:"Huile de rose musquée ; extrait de grenade.",source:"https://www.mayilor.com/products/shampoing-douceur-a-la-rose-musquee"},
+  "3770038810007":{mentions:["Ingrédients véganes"],actives:"Huile de moringa ; beurre de mangue ; huiles de passiflore et de brocoli.",source:"https://www.mayilor.com/products/creme-restructurante-au-moringa"},
+  "3770038810021":{mentions:["Ingrédients véganes"],actives:"Huiles de nigelle, de coco et de ricin ; beurres de cacao et de karité ; spiruline.",source:"https://www.mayilor.com/products/masque-reparateur-a-la-nigelle"},
   "3770038810069":{mentions:["Ingrédients véganes"],actives:"Trois formules distinctes : shampoing à la rose musquée, crème au moringa et masque à la nigelle. Les listes INCI de chaque soin sont publiées sur la fiche du coffret.",source:mayilorPack},
 };
 const beautyFaq="https://beautyofjoseon.com/pages/faq-products";
@@ -58,14 +58,14 @@ const official:Record<string,Record<string,Profile>>={
       mentions:["Sans parfum","Sans sulfates"],
       ingredients:"Snail Secretion Filtrate; Betaine; Butylene Glycol; 1,2-Hexanediol; Sodium Polyacrylate; Phenoxyethanol; Sodium Hyaluronate; Allantoin; Ethyl Hexanediol; Carbomer; Panthenol; Arginine; Aqua/Water.",
       actives:"Filtrat de sécrétion d’escargot : 96,3 %. Hyaluronate de sodium : 1 000 ppm.",
-      source:"https://www.cosrx.com/products/advanced-snail-96-mucin-power-essence",
+      source:"https://www.cosrx.com/pages/advanced-snail-96-mucin-power-essence",
     },
   },
   biodance:{
     "8809937361718":{mentions:["Sans parfum"],actives:"Collagène de faible poids moléculaire, acides hyaluroniques et ferments.",source:"https://biodance.com/pages/bio-collagen-real-deep-mask"},
   },
   "dr-althea":{
-    "8809447256221":{mentions:["Vegan"],actives:"Niacinamide, panthénol et extrait de Centella asiatica.",source:"https://doctoraltheaofficial.com/products/dr-althea-345-relief-cream"},
+    "8809447256221":{mentions:["Vegan"],actives:"Niacinamide, panthénol et extrait de Centella asiatica.",source:"https://doctoraltheaglobal.com/products/345-relief-cream"},
   },
   "vog-protect":{
     // Same exact EAN/volume in the December supplier catalogue, p.20, not the general name alone.
