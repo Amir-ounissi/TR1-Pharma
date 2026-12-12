@@ -83,6 +83,17 @@ export function cartLine(product:OfficineProduct, qty:number, additionalFree=0) 
   return {product,qty:productQty,error,unit:level?.unit??base,cost,revenue,free,margin,suggestion,levels};
 }
 
+// Compare the same number of delivered units at the applied line tariff.
+export function giftPriceComparison(line:Pick<ReturnType<typeof cartLine>,"qty"|"free"|"cost"|"unit"|"error">) {
+  if(line.error||line.free<=0||line.unit===null||line.unit<=0)return null;
+  const delivered=line.qty+line.free;
+  return {delivered,withoutGifts:delivered*line.unit,effective:Math.round(line.cost/delivered)};
+}
+
+export function previewImplantationGift(offer:ImplantationOffer|undefined,selection:CartQuantities,id:string) {
+  if(!offer?.productIds.includes(id)||offer.productIds.some(other=>other!==id&&(selection[other]??0)<offer.unitsPerReference))return undefined;
+  return {minimum:offer.unitsPerReference,free:offer.giftPerReference};
+}
 
 export function neighbourQuantity(product:OfficineProduct, qty:number, direction:-1|1) {
   const levels=priceChoices(product),first=levels[0];

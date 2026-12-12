@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {guidedCart,cartLine,neighbourQuantity} from "../src/lib/catalogue/officine-cart.ts";
+import {guidedCart,cartLine,giftPriceComparison,neighbourQuantity,previewImplantationGift} from "../src/lib/catalogue/officine-cart.ts";
 import {registerHooks} from "node:module";
 const hook=registerHooks({resolve(specifier,context,next){
   return next(specifier==="./officine-cart"&&context.parentURL?.endsWith("/restricted-trade-rules.ts")?specifier+".ts":specifier,context);
@@ -88,4 +88,30 @@ test("la marge des six boîtes offertes reste la même avant et après le palier
   assert.equal(entry.giftMargin,full.giftMargin);
   assert.equal(entry.marginDiff,entry.giftMargin+entry.volumeMargin);
   assert.equal(full.marginDiff,full.giftMargin);
+});
+
+test("comparatif UG à quantité livrée égale, sans modifier le total facturé",()=>{
+  const q=p("b","bloomster",{price_ht:18.5,min_qty:3,qty_step:3});
+  const product={...q,tiers:bloomsterTiers("3770034273035",q)};
+  const six=cartLine(product,6), twelve=cartLine(product,12);
+  assert.equal(six.cost,11100);
+  assert.deepEqual(giftPriceComparison(six),{delivered:7,withoutGifts:12950,effective:1586});
+  assert.equal(twelve.cost,22200);
+  assert.deepEqual(giftPriceComparison(twelve),{delivered:15,withoutGifts:27750,effective:1480});
+  assert.equal(giftPriceComparison(cartLine(product,9)),null);
+  assert.equal(giftPriceComparison(cartLine(product,5)),null);
+});
+test("le comparatif utilise le tarif du palier, pas un prix plein fictif",()=>{
+  const product=p("tier","vitalora",{tiers:[{min_qty:6,price_ht:15,free_qty:1}]});
+  const line=cartLine(product,6);
+  assert.equal(line.cost,9000);
+  assert.deepEqual(giftPriceComparison(line),{delivered:7,withoutGifts:10500,effective:1286});
+});
+test("VK : le dernier ajout peut déclencher le comparatif, jamais en réassort",()=>{
+  const offer=brands[0].implantation;
+  const almost=select([12,12,12,12,12]);
+  assert.deepEqual(previewImplantationGift(offer,almost,"vk5"),{minimum:12,free:1});
+  assert.equal(previewImplantationGift(offer,almost,"vk0"),undefined);
+  assert.deepEqual(giftPriceComparison(basket([12,12,12,12,12,12]).groups[0].lines[0]),{delivered:13,withoutGifts:23400,effective:1662});
+  assert.equal(giftPriceComparison(basket([12,12,12,12,12,12],true).groups[0].lines[0]),null);
 });

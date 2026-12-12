@@ -3,7 +3,7 @@
 import {useState} from "react";
 import {ArrowDown, ArrowRight, BadgePercent, Check, ChevronDown, Minus, Plus, ShoppingBag, Target, Trash2, TrendingUp, Truck} from "lucide-react";
 import {OfficineQuantity} from "./officine-quantity";
-import {guidedCart, neighbourQuantity, type BasketOptions, type CartQuantities, type FreightGroup, type OfficineBrand, type OfficineProduct} from "@/lib/catalogue/officine-cart";
+import {guidedCart, neighbourQuantity, previewImplantationGift, type BasketOptions, type CartQuantities, type FreightGroup, type OfficineBrand, type OfficineProduct} from "@/lib/catalogue/officine-cart";
 
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
 const num=new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2});
@@ -154,10 +154,11 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
                   <div className="flex min-w-0 items-start gap-2.5">
                     <CartThumbnail image={l.product.image_url} brand={g.brand.name}/>
                     <div className="min-w-0"><p className="break-words text-sm font-bold">{l.product.name}</p>
-                      <p className="text-xs leading-5 text-[#515d6b]">{l.product.format&&l.product.format+" · "}{l.unit===null?"Tarif à confirmer":money(l.unit)+" HT / unité"}{l.free?" · "+l.free+" offerte(s)":""}</p></div>
+                      <p className="text-xs leading-5 text-[#515d6b]">{l.product.format&&l.product.format+" · "}{l.unit===null?"Tarif à confirmer":money(l.unit)+" HT / unité"}{!isDraft&&l.free?" · "+l.free+" offerte(s)":""}</p></div>
                   </div>
                   <div className="flex min-w-0 items-end gap-1.5">
-                    {isDraft?<OfficineQuantity product={l.product} currentQty={l.qty} variant="cart" onCommit={qty=>onQuantity(l.product.id,qty)}/>
+                    {isDraft?<OfficineQuantity product={l.product} currentQty={l.qty} variant="cart" onCommit={qty=>onQuantity(l.product.id,qty)}
+                      implantationGift={previewImplantationGift(g.mode==="implantation"?g.brand.implantation:undefined,selection,l.product.id)}/>
                       :<><button type="button" aria-label={"Diminuer "+l.product.name} className={icon} onClick={()=>change(-1)}><Minus size={14}/></button><span className="min-w-7 text-center text-sm font-bold tabular-nums">{l.qty}</span><button type="button" aria-label={"Augmenter "+l.product.name} className={icon} onClick={()=>change(1)}><Plus size={14}/></button></>}
                     <button type="button" aria-label={"Retirer "+l.product.name} className={icon} onClick={()=>onQuantity(l.product.id,0)}><Trash2 size={14}/></button>
                   </div>

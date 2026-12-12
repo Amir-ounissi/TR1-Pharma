@@ -3,7 +3,7 @@
 import {useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {ArrowRight,CalendarDays,ChevronRight,ClipboardList,ExternalLink,LockKeyhole,Plus,Search,ShoppingBag,SlidersHorizontal,TrendingUp,Truck,X} from "lucide-react";
 import {ProductImage} from "@/app/(public)/vitrine/product-image";
-import {cartCents,cartLine,priceChoices,type OfficineProduct} from "@/lib/catalogue/officine-cart";
+import {cartCents,cartLine,previewImplantationGift,priceChoices,type OfficineProduct} from "@/lib/catalogue/officine-cart";
 import {OfficineQuantity} from "./officine-quantity";
 import {RestrictedDraftSummary,useRestrictedDraft} from "./restricted-draft-cart";
 import {prepareCatalogue,refineCatalogue,uniqueCatalogue,type FacetOption} from "@/lib/catalogue/officine-facets";
@@ -51,9 +51,10 @@ function ItemPrice({item}:{item:BoutiqueItem}){
 }
 
 function ItemQuantity({product,detail=false,onTiers}:{product:OfficineProduct;detail?:boolean;onTiers?:()=>void}){
-  const {selection,set}=useRestrictedDraft();
+  const {selection,set,brands,options}=useRestrictedDraft();
+  const offer=options.reorderBrands?.includes(product.brand_slug)?undefined:brands.find(brand=>brand.slug===product.brand_slug)?.implantation;
   return <OfficineQuantity product={product} currentQty={selection[product.id]??0} variant={detail?"detail":"card"}
-    onCommit={qty=>set(product.id,qty)} onTiers={onTiers}/>;
+    onCommit={qty=>set(product.id,qty)} onTiers={onTiers} implantationGift={previewImplantationGift(offer,selection,product.id)}/>;
 }
 
 function ProductMentions({item,compact=false}:{item:BoutiqueItem;compact?:boolean}) {

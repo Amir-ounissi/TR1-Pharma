@@ -2,15 +2,16 @@
 
 import {useId,useState} from "react";
 import {Check,Minus,Plus} from "lucide-react";
-import {cartLine,neighbourQuantity,priceChoices,type OfficineProduct} from "@/lib/catalogue/officine-cart";
+import {cartLine,giftPriceComparison,neighbourQuantity,priceChoices,type OfficineProduct} from "@/lib/catalogue/officine-cart";
 import styles from "./officine-boutique.module.css";
 
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
 const money=(cents:number)=>eur.format(cents/100);
 const count=(n:number,singular:string,plural=singular+"s")=>n+" "+(n===1?singular:plural);
 
-export function OfficineQuantity({product,currentQty,onCommit,variant="card",onTiers}:{
+export function OfficineQuantity({product,currentQty,onCommit,variant="card",onTiers,implantationGift}:{
   product:OfficineProduct;currentQty:number;onCommit:(qty:number)=>void;variant?:"card"|"detail"|"cart";onTiers?:()=>void;
+  implantationGift?:{minimum:number;free:number};
 }){
   const [draft,setDraft]=useState<{base:number;value:string}|null>(null);
   const inputId=useId(),hintId=useId(),errorId=useId();
@@ -20,7 +21,8 @@ export function OfficineQuantity({product,currentQty,onCommit,variant="card",onT
   const initial=currentQty||first.qty;
   const raw=draft?.base===currentQty?draft.value:String(initial/pack);
   const qty=/^\d{1,4}$/.test(raw)?Number(raw)*pack:0;
-  const line=cartLine(product,qty);
+  const line=cartLine(product,qty,implantationGift&&qty>=implantationGift.minimum?implantationGift.free:0);
+  const gift=giftPriceComparison(line);
   const valid=qty>0&&!line.error;
   const dirty=raw!==String(initial/pack);
   const inCart=currentQty>0&&valid&&qty===currentQty;
@@ -59,9 +61,14 @@ export function OfficineQuantity({product,currentQty,onCommit,variant="card",onT
       </button>
     </div>
     {showError&&<p id={errorId} className={styles.quantityError} role="status">{pack>1?"Vérifiez le nombre de colis.":"Quantité hors barème pour cette référence."}</p>}
-    {!cartMode&&valid&&(qty>1||line.free>0)&&<p className={styles.quantityTotal} aria-live="polite">
-      {line.free>0&&<strong>+ {count(line.free,"offerte")}</strong>} <span>{money(line.cost)} HT la ligne</span>
-    </p>}
+    {valid&&(gift||cartMode||qty>1)&&<div aria-live="polite">
+      {gift?<div className={styles.giftComparison} data-gift-comparison>
+        <p className={styles.giftCount}>{qty} facturée{qty>1?"s":""} + {count(line.free,"offerte")}</p>
+        <p className={styles.giftBaseline}><span>{gift.delivered} u. si toutes facturées</span> <s>{money(gift.withoutGifts)} HT</s></p>
+        <p className={styles.giftTotal}><strong>{money(line.cost)} HT</strong> <span>facturés</span></p>
+        <p className={styles.giftUnit}>{money(gift.effective)} HT par unité livrée</p>
+      </div>:<p className={styles.quantityTotal}>{money(line.cost)} HT la ligne</p>}
+    </div>}
     {onTiers&&levels.length>1&&<button type="button" className={styles.quantityTierLink} onClick={onTiers}>Voir les paliers</button>}
     {variant==="detail"&&levels.length>1&&<div className={styles.tierList}>
       <p>Choisir un palier</p>
