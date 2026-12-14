@@ -90,23 +90,6 @@ export default function BrandsPage() {
         </div>
       </section>
 
-      <section className={styles.followUp} aria-labelledby="brand-example-title">
-        <div className={`${styles.container} ${styles.followUpGrid}`}>
-          <div>
-            <p className={styles.eyebrow}>Un exemple de test</p>
-            <h2 id="brand-example-title">Grande ou petite pharmacie&nbsp;?</h2>
-            <p className={styles.bodyCopy}>Une grande officine peut vous donner plus de visibilité. Une plus petite peut mieux conseiller votre gamme si l’équipe se l’approprie. Pour comparer, je testerais les mêmes références dans les deux, sur la même durée.</p>
-          </div>
-          <div className={styles.scenario}>
-            <dl>
-              <div><dt>Ventes</dt><dd>Quelles références les clients achètent-ils vraiment&nbsp;?</dd></div>
-              <div><dt>Marge</dt><dd>Que vous reste-t-il après les remises et les coûts de lancement&nbsp;?</dd></div>
-              <div><dt>Réassort</dt><dd>Quelle officine repasse commande, et sur quels produits&nbsp;?</dd></div>
-            </dl>
-          </div>
-        </div>
-      </section>
-
       <section id="contact-marque" tabIndex={-1} className={styles.pharmacyFormSection} aria-labelledby="brand-contact-title">
         <div className={`${styles.container} ${styles.pharmacyFormGrid}`}>
           <div>
