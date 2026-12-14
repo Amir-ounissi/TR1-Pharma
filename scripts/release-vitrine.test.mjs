@@ -57,10 +57,13 @@ test("le garde contrôle l’ascendance, la liste exacte des fichiers et leurs e
   git("add", ".");
   git("commit", "-qm", "reviewed");
   const target = git("rev-parse", "HEAD");
-  const manifest = { base, target, previousDeployment: approved.previousDeployment, baselineHealth: approved.baselineHealth,
+  const manifest = { base, target, previousDeployment: approved.previousDeployment, baselineHealth: { appEnv: "production", releaseSha: base },
     files: { [file]: { status: "M", blob: git("rev-parse", target + ":" + file) } } };
   const gitRef = "refs/heads/main";
   assert.deepEqual(gate({ manifest, repository, target, gitRef }), [["M", file]]);
+  assert.throws(() => gate({
+    manifest: { ...manifest, baselineHealth: { appEnv: "production", releaseSha: target } }, repository, target, gitRef,
+  }), /Empreinte applicative de départ divergente/);
   assert.throws(() => gate({ manifest, repository, target: base, gitRef }), /SHA/);
   assert.throws(() => gate({ manifest: { ...manifest, files: {} }, repository, target, gitRef }), /diff/);
   assert.throws(() => gate({
