@@ -1,0 +1,21 @@
+.page .signature { margin-top: 20px; font-size: .88rem; font-weight: 650; }
+.page section[tabindex="-1"]:focus { outline: none; }
+.method { padding-block: clamp(52px, 7vw, 88px); }
+.steps { margin: 0; padding: 0; list-style: none; border-top: 1px solid #dce3ea; }
+.steps li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: baseline;
+  gap: clamp(14px, 3vw, 40px);
+  padding-block: 25px;
+  border-bottom: 1px solid #dce3ea;
+}
+.stepIndex { color: var(--accent); font-size: .86rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.steps h3 { font-size: clamp(1.13rem, 2.2vw, 1.45rem); line-height: 1.38; letter-spacing: -.025em; }
+.steps p { color: var(--muted); line-height: 1.65; }
+.steps p.question { margin-top: 9px; color: var(--ink); font-size: .91rem; font-weight: 650; }
+@media (max-width: 760px) {
+  .steps li { grid-template-columns: 1.6rem minmax(0, 1fr); gap: 7px 12px; padding-block: 18px; }
+  .steps li > div { grid-column: 2; }
+  .steps p { font-size: .94rem; }
+}
