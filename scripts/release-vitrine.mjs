@@ -19,8 +19,20 @@ const pageFiles = new Set([
   "src/app/(public)/page.tsx", "src/app/(public)/layout.tsx",
   "src/app/(public)/landing-editorial.module.css", "src/app/(public)/pharmacy-journey.tsx",
   "src/components/marketing/mobile-public-nav.tsx",
+  "src/app/(public)/marques/page.tsx", "src/app/(public)/marques/marques.module.css",
+  "src/app/robots.ts", "src/app/sitemap.ts",
   "e2e/sprint12-go-to-market.spec.ts", ".ops/production-release-request",
   "package.json", "package-lock.json",
+]);
+
+/** Accept only already-merged release tooling, byte for byte, when it is present in the application SHA. */
+const releaseToolingBaseline = "3792fe0e651bb2caacb324035057905d41ddfea4";
+const releaseToolingFiles = new Set([
+  ".github/workflows/release-vitrine.yml",
+  ".ops/vitrine-release.json",
+  "docs/runbooks/release-vitrine.md",
+  "scripts/release-vitrine.mjs",
+  "scripts/release-vitrine.test.mjs",
 ]);
 
 function expect(ok, error) {
@@ -31,7 +43,7 @@ function git(cwd, args) {
   return execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
 }
 
-export function parseChanges(raw) {
+export function parseChanges(raw, acceptsReleaseTooling = () => false) {
   if (raw === "") return [];
   const tokens = raw.split("\0");
   expect(tokens.pop() === "" && tokens.length % 2 === 0, "Diff Git illisible.");
@@ -39,7 +51,7 @@ export function parseChanges(raw) {
   for (let i = 0; i < tokens.length; i += 2) {
     const [status, path] = tokens.slice(i, i + 2);
     expect(["M", "A"].includes(status), "Modification de type non autorisé.");
-    expect(pageFiles.has(path), "Fichier hors périmètre vitrine : " + path);
+    expect(pageFiles.has(path) || acceptsReleaseTooling(path), "Fichier hors périmètre vitrine : " + path);
     pairs.push([status, path]);
   }
   expect(pairs.length === new Set(pairs.map((entry) => entry[1])).size, "Diff avec un fichier en double.");
@@ -54,10 +66,14 @@ export function gate({ manifest, repository, target, gitRef = "refs/remotes/orig
   if (manifest.baselineHealth.releaseSha !== null) {
     expect(manifest.baselineHealth.releaseSha === manifest.base, "Empreinte applicative de départ divergente.");
   }
-  // Aucun autre fichier de marketing, backend, catalogue, infra ou migration n’est admissible.
+  // Aucun changement de backend, catalogue, configuration du runtime ou migration n’est admissible.
   git(repository, ["merge-base", "--is-ancestor", manifest.base, target]);
   git(repository, ["merge-base", "--is-ancestor", target, gitRef]);
-  const entries = parseChanges(git(repository, ["diff", "--name-status", "--no-renames", "-z", manifest.base, target, "--"]));
+  const entries = parseChanges(git(repository, ["diff", "--name-status", "--no-renames", "-z", manifest.base, target, "--"]), (path) => {
+    if (!releaseToolingFiles.has(path)) return false;
+    const known = git(repository, ["ls-tree", "-z", releaseToolingBaseline, "--", path]);
+    return known !== "" && known === git(repository, ["ls-tree", "-z", target, "--", path]);
+  });
   expect(entries.length > 0 && entries.length === Object.keys(manifest.files).length, "Périmètre du manifeste différent du diff.");
   for (const [status, path] of entries) {
     const approved = Object.hasOwn(manifest.files, path) && manifest.files[path];
@@ -247,6 +263,25 @@ export function isAnonymousCandidateProtected(response, origin) {
   }
 }
 
+export async function verifyBrandsHtml(origin, headers = {}, fetchImpl = fetch) {
+  const page = await get(new URL("/marques", origin), headers, fetchImpl);
+  expect(page.status === 200, "Page Marques indisponible.");
+  const html = await page.text();
+  for (const expected of ["Comment lancer ma gamme", 'id="brand-method-title"', 'id="contact-marque"',
+    'value="brand"', 'href="https://www.tr1pharma.com/marques"']) {
+    expect(html.includes(expected), "Page Marques incomplète : " + expected);
+  }
+  expect(!html.includes('id="brand-example-title"'), "L’exemple retiré est revenu.");
+  const [robots, sitemap] = await Promise.all([
+    get(new URL("/robots.txt", origin), headers, fetchImpl),
+    get(new URL("/sitemap.xml", origin), headers, fetchImpl),
+  ]);
+  expect(robots.status === 200 && (await robots.text()).includes("https://www.tr1pharma.com/sitemap.xml"),
+    "Plan du site non annoncé.");
+  expect(sitemap.status === 200 && (await sitemap.text()).includes("<loc>https://www.tr1pharma.com/marques</loc>"),
+    "Page Marques absente du plan du site.");
+}
+
 async function checkCandidate(candidate, manifest) {
   const origin = parseCandidate(candidate);
   const anonymous = await get(origin);
@@ -259,6 +294,7 @@ async function checkCandidate(candidate, manifest) {
   const headers = { "x-vercel-protection-bypass": bypass };
   checkHealth(await getJson(new URL("/api/release-health", origin), headers), { appEnv: "production", releaseSha: manifest.target });
   await verifyHtml(origin, headers);
+  if (Object.hasOwn(manifest.files, "src/app/(public)/marques/page.tsx")) await verifyBrandsHtml(origin, headers);
   console.log("Candidate protégée vérifiée en lecture seule : " + id);
   if (process.env.GITHUB_OUTPUT) {
     const { appendFileSync } = await import("node:fs");
@@ -281,6 +317,7 @@ async function promote(candidate, manifest) {
       checkDeployment(await deploymentFor(new URL(PROD.url).hostname), { id });
       checkHealth(await getJson(PROD.url + "/api/release-health"), { appEnv: "production", releaseSha: manifest.target });
       await verifyHtml(PROD.url);
+      if (Object.hasOwn(manifest.files, "src/app/(public)/marques/page.tsx")) await verifyBrandsHtml(PROD.url);
       console.log("Nouvelle vitrine vérifiée sur le domaine public.");
       return;
     } catch (error) {
