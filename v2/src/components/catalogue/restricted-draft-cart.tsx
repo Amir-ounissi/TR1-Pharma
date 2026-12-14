@@ -10,7 +10,7 @@ import {restrictedRequestSnapshot,restrictedRequestText,type RestrictedRequestAc
 
 type DraftState={
   products:OfficineProduct[];brands:OfficineBrand[];freight:FreightGroup[];
-  selection:CartQuantities;cart:ReturnType<typeof guidedCart>;set:(id:string,n:number)=>void;
+  selection:CartQuantities;cart:ReturnType<typeof guidedCart>;set:(id:string,n:number)=>"limit"|"invalid"|undefined;
   options:BasketOptions;setOrderMode:(brand:string,reorder:boolean)=>void;setMultiple:(changes:CartQuantities)=>void;
   requestAction?:RestrictedRequestAction;savedOnDevice:boolean;selectionLimit:boolean;
 };
@@ -58,16 +58,17 @@ export function RestrictedDraftProvider({products,brands,freight=[],initial={},s
     });
     return ()=>{active=false;};
   },[storageReady,storageKey,expiresAt,selection,reorderBrands]);
-  function setMultiple(changes:CartQuantities){
+  function setMultiple(changes:CartQuantities):"limit"|"invalid"|undefined{
     const checked=Object.entries(changes).filter(([id,n])=>{
       const product=byId.get(id);
       return !!product&&Number.isSafeInteger(n)&&n>=0&&n<=5000&&(n===0||!cartLine(product,n).error);
     });
-    if(!checked.length||checked.length!==Object.keys(changes).length)return;
+    if(!checked.length||checked.length!==Object.keys(changes).length)return "invalid";
     const next={...selection};
     for(const [id,n] of checked){if(n===0)delete next[id];else next[id]=n;}
-    if(Object.keys(next).length>maxRestrictedReferences){setSelectionLimit(true);return;}
+    if(Object.keys(next).length>maxRestrictedReferences){setSelectionLimit(true);return "limit";}
     setSelectionLimit(false);setSelection(next);
+    return undefined;
   }
   function setOrderMode(brand:string,reorder:boolean){
     if(!brands.some(b=>b.slug===brand&&b.implantation))return;

@@ -23,10 +23,11 @@ export function TierUnitPrices({product,tier}:{product:OfficineProduct;tier:Retu
 }
 
 export function OfficineQuantity({product,currentQty,onCommit,variant="card",onTiers,implantationGift}:{
-  product:OfficineProduct;currentQty:number;onCommit:(qty:number)=>void;variant?:"card"|"detail"|"cart";onTiers?:()=>void;
+  product:OfficineProduct;currentQty:number;onCommit:(qty:number)=>void|"limit"|"invalid";variant?:"card"|"detail"|"cart";onTiers?:()=>void;
   implantationGift?:{minimum:number;free:number};
 }){
   const [draft,setDraft]=useState<{base:number;value:string}|null>(null);
+  const [submitted,setSubmitted]=useState<{before:number;qty:number;issue:void|"limit"|"invalid"}|null>(null);
   const inputId=useId(),hintId=useId(),errorId=useId();
   const levels=priceChoices(product),first=levels[0];
   if(!first)return null;
@@ -47,12 +48,23 @@ export function OfficineQuantity({product,currentQty,onCommit,variant="card",onT
   const cartMode=variant==="cart";
   const rule=pack>1?(valid?count(qty/pack,"colis","colis")+" · "+count(qty,"unité"):count(pack,"unité")+" par colis")
     :product.exact?"Quantités par palier":product.qty_step>1?"Min. "+first.qty+" · par "+product.qty_step:first.qty>1?"Minimum "+count(first.qty,"unité"):"À l’unité";
-  const action=currentQty===0?"Ajouter":inCart?"Au panier":"Valider";
+  const confirmed=inCart&&submitted?.qty===currentQty&&!submitted.issue?submitted:null;
+  const freshAdd=confirmed?.before===0;
+  const issue=submitted?.before===currentQty&&submitted.qty===qty&&!inCart?submitted.issue:undefined;
+  const packedCount=(n:number)=>count(n/pack,"colis","colis");
+  const quantityLabel=pack>1?packedCount(qty):String(qty);
+  const addedLabel=quantityLabel+(pack>1?(qty===pack?" ajouté":" ajoutés"):(qty===1?" ajoutée":" ajoutées"));
+  const inCartLabel=cartMode?"Au panier":freshAdd?addedLabel:quantityLabel+" au panier";
+  const action=inCart?inCartLabel:currentQty===0?(valid?"Ajouter "+quantityLabel:"Ajouter"):"Valider";
   const summary=shown.unit!==null?money(shown.unit):null;
   const addLabel=(currentQty>0?"Mettre à jour à ":"Ajouter ")+count(qty,"unité")+" de "+product.name;
-  function change(n:number){setDraft({base:currentQty,value:String(n/pack)});}
+  const status=issue==="limit"?"Panier limité à 100 références. Retirez une ligne avant d’en ajouter une autre."
+    :issue==="invalid"?"La quantité n’a pas été enregistrée. Vérifiez le conditionnement."
+    :confirmed?(freshAdd?count(qty,"unité ajoutée","unités ajoutées")+" au panier pour "+product.name:"Quantité mise à jour : "+count(qty,"unité")+" au panier pour "+product.name):"";
+  function changeValue(value:string){setSubmitted(null);setDraft({base:currentQty,value});}
+  function change(n:number){changeValue(String(n/pack));}
   return <form className={styles.quantityPanel+(cartMode?" "+styles.quantityCart:variant==="detail"?" "+styles.quantityDetail:"")}
-    onSubmit={e=>{e.preventDefault();if(valid&&qty!==currentQty)onCommit(qty);}}>
+    onSubmit={e=>{e.preventDefault();if(valid&&qty!==currentQty)setSubmitted({before:currentQty,qty,issue:onCommit(qty)});}}>
     {!cartMode&&summary&&<p className={styles.price} aria-live="polite">{summary} <small>HT / unité{variant==="detail"?" facturée":""}</small></p>}
     <div className={styles.quantityMeta}>
       <label htmlFor={inputId}>{pack>1?"Colis":"Quantité"}</label>
@@ -64,15 +76,16 @@ export function OfficineQuantity({product,currentQty,onCommit,variant="card",onT
         <input id={inputId} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={4} value={raw}
           aria-label={(pack>1?"Nombre de colis : ":"Quantité : ")+product.name}
           aria-describedby={hintId+(showError?" "+errorId:"")} aria-invalid={showError||undefined}
-          onChange={e=>{const value=e.currentTarget.value;if(/^\d{0,4}$/.test(value))setDraft({base:currentQty,value});}}
+          onChange={e=>{const value=e.currentTarget.value;if(/^\d{0,4}$/.test(value))changeValue(value);}}
           onKeyDown={e=>{if(e.key==="ArrowUp"){e.preventDefault();change(higher);}if(e.key==="ArrowDown"){e.preventDefault();change(lower);}}}/>
         <button type="button" disabled={valid&&higher===qty} aria-label={"Augmenter la quantité de "+product.name} onClick={()=>change(higher)}><Plus size={14} aria-hidden="true"/></button>
       </div>
-      <button type="submit" className={styles.quantitySubmit} disabled={!valid||inCart} data-in-cart={inCart}
+      <button type="submit" className={styles.quantitySubmit} disabled={!valid} aria-disabled={inCart||undefined} data-in-cart={inCart}
         aria-label={inCart?count(currentQty,"unité")+" au panier pour "+product.name:valid?addLabel:action}>
         {inCart&&<Check size={14} aria-hidden="true"/>}{action}
       </button>
     </div>
+    <p className={issue?styles.quantityError:"sr-only"} role="status" aria-atomic="true" data-cart-feedback>{status}</p>
     {showError&&<p id={errorId} className={styles.quantityError} role="status">{pack>1?"Vérifiez le nombre de colis.":"Quantité hors barème pour cette référence."}</p>}
     {valid&&(gift||cartMode||qty>1)&&<div aria-live="polite">
       {gift?<div className={styles.giftComparison} data-gift-comparison>

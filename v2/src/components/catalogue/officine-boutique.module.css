@@ -274,7 +274,7 @@
 .quantitySubmit{display:flex;align-items:center;justify-content:center;gap:4px;min-height:39px;padding:2px 3px;border-radius:4px;background:var(--ink);color:#fff;font-size:12px;font-weight:760;text-align:center;cursor:pointer}
 .quantitySubmit:disabled:not([data-in-cart=true]){background:#e8e9e7;color:#52616a;cursor:default}
 .quantitySubmit[data-in-cart=true]{border:1px solid #cbd9ce;background:#edf2ed;color:var(--green);cursor:default}
-.quantitySubmit:hover:not(:disabled){background:#2b4257}
+.quantitySubmit:hover:not(:disabled):not([aria-disabled=true]){background:#2b4257}
 .quantityTotal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px;margin-top:3px;color:var(--muted);font-size:10px;line-height:1.45;font-variant-numeric:tabular-nums}
 .giftComparison{margin-top:7px;padding-top:6px;border-top:1px solid var(--line);font-size:11px;line-height:1.45;font-variant-numeric:tabular-nums}
 .giftCount,.giftUnit{color:var(--green);font-weight:720}

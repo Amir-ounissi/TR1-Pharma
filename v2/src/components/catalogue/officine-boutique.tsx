@@ -380,7 +380,7 @@ export function OfficineBoutique({pharmacy,expiresLabel,brands,purchaseItems,dis
       <footer className={styles.foot}>Prix et conditions à confirmer auprès de TR1 PHARMA. Votre sélection reste un brouillon.</footer>
     </div>
     <div className={styles.mobileBar}><button type="button" onClick={()=>setDialog("cart")} disabled={!cart.references}><ShoppingBag size={20} aria-hidden="true"/>
-      <span>Mon panier <small>{countLabel(cart.references,"référence")}</small></span><strong>{cash(cart.amount)} HT</strong><ChevronRight size={18} aria-hidden="true"/></button></div>
+      <span>Mon panier <small>{countLabel(cart.references,"référence")}{cart.paid>0&&" · "+cart.paid+" u. facturée"+(cart.paid===1?"":"s")}</small></span><strong>{cash(cart.amount)} HT</strong><ChevronRight size={18} aria-hidden="true"/></button></div>
     {selectionLimit&&!dialog&&<p role="status" className={styles.limitNotice}>Limite de 100 références atteinte. Retirez une ligne du panier avant un nouvel ajout.</p>}
     {dialog==="cart"&&<Dialog label="Votre sélection officine" wide onClose={()=>setDialog(null)}><RestrictedDraftSummary onBrowse={browseFromCart}/></Dialog>}
     {dialog==="terms"&&termsBrand&&<Dialog label="Conditions commerciales" onClose={()=>setDialog(null)}><BrandTerms brand={termsBrand}/></Dialog>}
