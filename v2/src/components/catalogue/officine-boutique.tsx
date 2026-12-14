@@ -317,7 +317,12 @@ export function OfficineBoutique({pharmacy,expiresLabel,brands,purchaseItems,dis
   function resetFilters(){
     setActive({brands:[],categories:[],orderableOnly:false});resetPage();
   }
-  function browseFromCart(){
+  function browseFromCart(brandSlug?:string){
+    if(brandSlug){
+      setQuery("");
+      setActive({brands:[brandSlug],categories:[],orderableOnly:true});
+      setLimit(INITIAL);
+    }
     setDialog(null);
     requestAnimationFrame(()=>{
       browseRef.current?.focus({preventScroll:true});

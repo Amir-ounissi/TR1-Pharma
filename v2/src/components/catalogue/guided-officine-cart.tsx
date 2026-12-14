@@ -3,7 +3,9 @@
 import {useState} from "react";
 import {ArrowDown, ArrowRight, BadgePercent, Check, ChevronDown, Minus, Plus, ShoppingBag, Target, Trash2, TrendingUp, Truck} from "lucide-react";
 import {OfficineQuantity,TierUnitPrices} from "./officine-quantity";
-import {guidedCart, neighbourQuantity, previewImplantationGift, type BasketOptions, type CartQuantities, type FreightGroup, type OfficineBrand, type OfficineProduct} from "@/lib/catalogue/officine-cart";
+import {CartCheckoutGuidance,cartLineId,cartMinimumId,goToCartTarget,missingMinimum} from "./cart-checkout-guidance";
+import styles from "./officine-boutique.module.css";
+import {cartCheckoutBlockers, guidedCart, neighbourQuantity, previewImplantationGift, type BasketOptions, type CartQuantities, type FreightGroup, type OfficineBrand, type OfficineProduct} from "@/lib/catalogue/officine-cart";
 
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
 const num=new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2});
@@ -106,7 +108,7 @@ function ImplantationTier({group,onApply}:{group:GroupRow;onApply?:()=>void}){
 
 export function GuidedOfficineCart({products,brands,selection,onQuantity,freight=[],actionLabel,actionHref,onAction,mode="order",basketOptions,onOrderMode,onBatch,onBrowse,requestAvailable=false}:{
   products:OfficineProduct[];brands:OfficineBrand[];selection:CartQuantities;onQuantity:(id:string,n:number)=>void;
-  freight?:FreightGroup[];actionLabel?:string;actionHref?:string;onAction?:()=>void;mode?:"order"|"draft";basketOptions?:BasketOptions;onOrderMode?:(slug:string,reorder:boolean)=>void;onBatch?:(changes:CartQuantities)=>void;onBrowse?:()=>void;requestAvailable?:boolean;
+  freight?:FreightGroup[];actionLabel?:string;actionHref?:string;onAction?:()=>void;mode?:"order"|"draft";basketOptions?:BasketOptions;onOrderMode?:(slug:string,reorder:boolean)=>void;onBatch?:(changes:CartQuantities)=>void;onBrowse?:(brandSlug?:string)=>void;requestAvailable?:boolean;
 }) {
   const cart=guidedCart(products,brands,selection,freight,basketOptions);
   const isDraft=mode==="draft";
@@ -117,6 +119,7 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
         {!isDraft&&<p className="mt-2 max-w-xl text-sm leading-6 text-[#e7edf3]">Vérifiez vos achats, les paliers de prix et la livraison par marque.</p>}</div>
       <div className={isDraft?"shrink-0 text-right":"mt-4 shrink-0 sm:mt-0 sm:text-right"}><p className={isDraft?"text-base font-bold":"text-xl font-bold"}>{money(cart.amount)} HT</p><p className={isDraft?"text-[11px] text-[#515d6b]":"text-xs text-[#e7edf3]"}>{cart.references} réf. · {cart.paid} facturées{cart.free?" · "+cart.free+" offertes":""}</p></div>
     </header>
+    {isDraft&&<CartCheckoutGuidance blockers={cartCheckoutBlockers(cart)}/>}
     {!cart.references ? <div className={"mt-4 p-6 text-center "+surface}><ShoppingBag size={25} className="mx-auto text-[#8e6e52]" aria-hidden="true"/><p className="mt-2 font-semibold">Votre panier est vide</p><p className="mt-1 text-sm text-[#515d6b]">Ajoutez une référence du catalogue pour voir les conditions qui s’appliquent à votre sélection.</p><a className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold underline" href="#produits" onClick={onBrowse?event=>{event.preventDefault();onBrowse();}:undefined}>Explorer les références <ArrowDown size={16}/></a></div>
     : <div className={"mt-3 grid min-w-0 items-start gap-3 "+(isDraft?"md:grid-cols-[minmax(0,1fr)_minmax(240px,.51fr)]":"xl:grid-cols-[minmax(155px,.75fr)_minmax(0,2.4fr)_minmax(255px,1.15fr)]")}>
       {(!isDraft||cart.groups.length>1)&&<nav aria-label="Marques du panier" className={"flex min-w-0 gap-2 overflow-auto p-2 "+(isDraft?"md:col-span-2 ":"xl:sticky xl:top-24 xl:flex-col ")+surface}>
@@ -137,23 +140,40 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
               className="min-h-10 rounded-lg border border-[#ded9cf] bg-white px-3 text-xs font-bold aria-pressed:border-[#142941] aria-pressed:bg-[#142941] aria-pressed:text-white">{label}</button>)}
           </div>}
           {g.mode==="reassort"&&<p className="mt-2 text-xs text-[#526474]">L’offre d’implantation ne s’applique pas au réassort. Conditions à confirmer.</p>}
-          {g.mode==="implantation"&&<ImplantationTier group={g} onApply={g.implantation&&onBatch?()=>onBatch(Object.fromEntries(g.implantation!.changes.map(x=>[x.id,x.qty]))):undefined}/>}
-          {!g.invalid&&g.suggestion&&<NextTier offer={g.suggestion} brandName={g.brand.name} onApply={()=>g.suggestion&&onQuantity(g.suggestion.productId,g.suggestion.target)}/>}
-          <div className="mt-4 space-y-3 rounded-xl bg-[#faf7f1] p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2"><p className="inline-flex items-center gap-1.5 text-xs font-bold"><Target size={15}/>Minimum de commande</p>
-              {g.minimumReached?<CheckPill>Atteint</CheckPill>:<span className="text-xs font-semibold">{g.invalid?"Quantités à ajuster":!g.hasMinimum?"Non renseigné":(g.valueLeft?money(g.valueLeft)+" HT à ajouter":"")+(g.unitsLeft?(g.valueLeft?" · ":"")+g.unitsLeft+" u. à ajouter":"")}</span>}</div>
+          <div id={cartMinimumId(g.brand.slug)} tabIndex={-1} role="group" aria-labelledby={cartMinimumId(g.brand.slug)+"-titre"}
+            className={styles.cartCorrectionTarget+" mt-4 space-y-3 rounded-xl bg-[#faf7f1] p-3"}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p id={cartMinimumId(g.brand.slug)+"-titre"} className="inline-flex items-center gap-1.5 text-xs font-bold"><Target size={15} aria-hidden="true"/>Minimum de commande{g.mode==="implantation"?" · Implantation":""}</p>
+              {g.minimumReached?<CheckPill>Atteint</CheckPill>:<span className="text-xs font-semibold">{g.invalid?"Quantités à ajuster":!g.hasMinimum?"Non renseigné":missingMinimum({unitsLeft:g.unitsLeft??0,valueLeft:g.valueLeft??0})+" à ajouter"}</span>}
+            </div>
             {g.valueMin!==null&&!g.invalid&&<Meter value={g.amount} max={g.valueMin} label={"Minimum HT de "+g.brand.name} success={!g.valueLeft}/>}
             {g.unitsMin!==null&&!g.invalid&&<Meter value={g.paid} max={g.unitsMin} label={"Minimum en unités de "+g.brand.name} success={!g.unitsLeft}/>}
+            {!g.invalid&&g.hasMinimum&&!g.minimumReached&&isDraft&&<>
+              <p className="text-xs text-[#515d6b]">{[
+                g.unitsMin!==null?g.paid+" / "+g.unitsMin+" u. facturées":null,
+                g.valueMin!==null?money(g.amount)+" / "+money(g.valueMin)+" HT":null,
+              ].filter(Boolean).join(" · ")}</p>
+              <div className={styles.cartCorrectionActions}>
+                <button type="button" className={styles.cartCorrectionButton}
+                  aria-label={"Ajuster les quantités de "+g.brand.name}
+                  onClick={()=>goToCartTarget(cartLineId(g.lines[0].product.id),true)}>Ajuster les quantités <ArrowDown size={14} aria-hidden="true"/></button>
+                {onBrowse&&<button type="button" className={styles.cartCorrectionButton}
+                  aria-label={"Ajouter des références de "+g.brand.name}
+                  onClick={()=>onBrowse(g.brand.slug)}>Ajouter des références <ArrowRight size={14} aria-hidden="true"/></button>}
+              </div>
+            </>}
           </div>
+          {g.mode==="implantation"&&<ImplantationTier group={g} onApply={g.implantation&&onBatch?()=>onBatch(Object.fromEntries(g.implantation!.changes.map(x=>[x.id,x.qty]))):undefined}/>}
+          {!g.invalid&&g.suggestion&&<NextTier offer={g.suggestion} brandName={g.brand.name} onApply={()=>g.suggestion&&onQuantity(g.suggestion.productId,g.suggestion.target)}/>}
           <div className="mt-3 divide-y divide-[#ebe4da]">
             {g.lines.map(l=>{
               const max=l.levels.at(-1), min=l.levels[0];
               const change=(side:-1|1)=>onQuantity(l.product.id,neighbourQuantity(l.product,l.qty,side));
-              return <div className="py-3" key={l.product.id}>
+              return <div className={styles.cartCorrectionTarget+" py-3"} id={cartLineId(l.product.id)} tabIndex={-1} role="group" aria-labelledby={cartLineId(l.product.id)+"-titre"} key={l.product.id}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex min-w-0 items-start gap-2.5">
                     <CartThumbnail image={l.product.image_url} brand={g.brand.name}/>
-                    <div className="min-w-0"><p className="break-words text-sm font-bold">{l.product.name}</p>
+                    <div className="min-w-0"><p id={cartLineId(l.product.id)+"-titre"} className="break-words text-sm font-bold">{l.product.name}</p>
                       <p className="text-xs leading-5 text-[#515d6b]">{l.product.format&&l.product.format+" · "}{l.unit===null?"Tarif à confirmer":money(l.unit)+" HT / unité"}{!isDraft&&l.free?" · "+l.free+" offerte(s)":""}</p></div>
                   </div>
                   <div className="flex min-w-0 items-end gap-1.5">
@@ -163,7 +183,7 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
                     <button type="button" aria-label={"Retirer "+l.product.name} className={icon} onClick={()=>onQuantity(l.product.id,0)}><Trash2 size={14}/></button>
                   </div>
                 </div>
-                {l.error&&<p className="mt-1 text-xs font-bold text-[#9b4325]">Quantité non prévue au barème{min?" · minimum "+min.qty+" u.":""}.</p>}
+                {l.error&&(!isDraft||!min)&&<p className="mt-1 text-xs font-bold text-[#9b4325]">{!min?"Prix ou conditionnement non disponible. Retirez cette référence pour continuer.":"Quantité non prévue au barème · minimum "+min.qty+" u."}</p>}
                 {max&&l.levels.length>1&&<details className="mt-2">
                   <summary className="flex min-h-8 cursor-pointer list-none flex-wrap items-center gap-1.5 text-xs font-bold text-[#254a72]"><ChevronDown size={14}/>Voir tous les paliers {(max.free>0||max.discount>0)&&<span className="inline-flex items-center gap-1 rounded-full bg-[#f2ede4] px-2 py-1 font-semibold text-[#414f5d]"><BadgePercent size={12} aria-hidden="true"/>Max {max.free?max.qty+" + "+max.free+" offerte(s)":"−"+num.format(max.discount/100)+" % à "+max.qty+" unités"}</span>}</summary>
                   <p className="text-[11px] text-[#52616a]">Prix par unité, hors port</p>
@@ -186,12 +206,18 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
           {!cart.revenuesComplete&&cart.groups.filter(g=>g.revenue!==null&&g.revenue>0).map(g=><div key={g.brand.slug+":margin"} className="flex justify-between gap-2 text-xs"><dt>Marge estimée · {g.brand.name}</dt><dd className="font-bold">{money(g.margin!)} · {num.format(100*g.margin!/g.revenue!)} %</dd></div>)}
         </dl>
         {cart.revenuesComplete ? <p className="mt-1 text-[11px] leading-5 text-[#515d6b]">Au prix conseillé si tout est vendu, hors frais et remises non confirmées.</p> : <p className="mt-1 text-[11px] leading-5 text-[#515d6b]">La marge globale n’est affichée que si tous les prix de vente et taux de TVA sont confirmés.</p>}
-        {cart.shipping.map(x=><div key={x.brandSlugs.join("+")} className="mt-3 rounded-xl border border-[#ece5d9] p-3">
-          <p className="flex items-center gap-1.5 text-xs font-bold"><Truck size={15}/>Livraison · {x.name}</p>
+        {cart.shipping.length>0&&<div className="mt-4 border-t border-[#ece5d9] pt-3" aria-label="Frais de livraison">
+          <p className="flex items-center gap-1.5 text-sm font-bold"><Truck size={17} aria-hidden="true"/>Livraison</p>
+          <p className="mt-1 text-xs text-[#515d6b]">Le franco correspond à la livraison offerte, pas au minimum de commande.</p>
+        {cart.shipping.map(x=><div key={x.brandSlugs.join("+")} className="mt-2 rounded-xl border border-[#ece5d9] p-3">
+          <p className="text-xs font-bold">{x.name}</p>
           {x.labels.length>1&&<p className="text-[11px] text-[#515d6b]">{x.labels.join(" + ")}</p>}
-          {x.threshold!==null&&x.valid&&<div className="my-2 space-y-1.5"><p className="flex justify-between gap-2 text-[11px] font-semibold tabular-nums text-[#515d6b]"><span>{money(x.amount)} HT</span><span>Seuil : {money(x.threshold)} HT</span></p><Meter value={x.amount} max={x.threshold} label={"Franco de "+x.name} success={x.left===0}/></div>}
-          {!x.valid?<p className="mt-1 text-xs">Vérifiez les quantités.</p>:x.left===0?<CheckPill>Livraison offerte</CheckPill>:x.left===null?<p className="mt-1 text-xs">Seuil à confirmer</p>:<p className="mt-1 text-xs"><strong>{money(x.left)} HT</strong> pour la livraison offerte. {x.fee!==null?"Port : "+money(x.fee)+" HT.":"Frais de port à confirmer."}</p>}
+          {x.threshold!==null&&x.valid&&<div className="my-2 space-y-1.5"><p className="flex flex-wrap justify-between gap-x-2 text-[11px] font-semibold tabular-nums text-[#515d6b]"><span>{money(x.amount)} HT</span><span>Franco : {money(x.threshold)} HT</span></p><Meter value={x.amount} max={x.threshold} label={"Franco de "+x.name} success={x.left===0}/></div>}
+          {!x.valid?<p className="mt-1 text-xs">Le port sera calculé après correction des quantités.</p>:x.left===0?<CheckPill>Livraison offerte</CheckPill>:
+            x.left===null?<p className="mt-1 text-xs">Conditions de livraison à confirmer.</p>:
+            <p className="mt-1 text-xs"><strong>{money(x.left)} HT</strong> pour la livraison offerte. {x.fee!==null?"Port : "+money(x.fee)+" HT.":"Frais de port à confirmer."}</p>}
         </div>)}
+        </div>}
         
         {actionLabel&&(actionHref&&!cart.invalid&&!cart.knownMinimumBlocked?<a className={"mt-3 w-full "+action} href={actionHref}>{actionLabel}<ArrowRight size={16}/></a>:
           <button type="button" className={"mt-3 w-full "+action} disabled={cart.invalid||cart.knownMinimumBlocked||!onAction} onClick={onAction}>{actionLabel}<ArrowRight size={16}/></button>)}

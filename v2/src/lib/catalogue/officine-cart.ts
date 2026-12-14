@@ -207,3 +207,37 @@ export function guidedCart(products:OfficineProduct[], brands:OfficineBrand[], s
     revenuesComplete:groups.length>0&&groups.every(g=>g.revenue!==null),revenue:groups.reduce((sum,g)=>sum+(g.revenue??0),0),
     references:groups.reduce((sum,g)=>sum+g.lines.length,0)};
 }
+
+export type CartBlocker =
+  | {kind:"quantity";brandSlug:string;brandName:string;productId:string;productName:string;rule:string;editable:boolean}
+  | {kind:"minimum";brandSlug:string;brandName:string;unitsLeft:number;valueLeft:number};
+
+/** Describe the actual line constraint; extra offer quantities can sit outside the usual lot. */
+export function quantityCorrection(product:OfficineProduct,levels=priceChoices(product)) {
+  const first=levels[0];
+  if(!first)return "Prix ou conditionnement non disponible. Retirez cette référence pour continuer.";
+  if(product.exact){
+    const choices=levels.map(level=>level.qty);
+    return "Quantités prévues : "+choices.slice(0,5).join(", ")+(choices.length>5?"… (voir tous les paliers)":"")+" "+(choices.length===1&&choices[0]===1?"unité":"unités")+".";
+  }
+  if(product.qty_step===1&&first.qty===1)return "Choisissez entre 1 et 5 000 unités.";
+  const minimum=first.qty+" "+(first.qty===1?"unité":"unités");
+  const step=product.qty_step;
+  const base=step===1?"Minimum "+minimum+".":first.qty===step
+    ?"Par lots de "+step+" unités, minimum "+minimum+"."
+    :"Minimum "+minimum+", puis par pas de "+step+".";
+  return base+(levels.some(level=>level.offerQuantity&&allowedBatch(product,level.qty)!==level.qty)?" Autres quantités proposées dans les paliers.":"");
+}
+
+/** A shipping gap never blocks submission. Fix invalid lines before quoting a brand shortfall. */
+export function cartCheckoutBlockers(cart:Pick<ReturnType<typeof guidedCart>,"groups">):CartBlocker[] {
+  return cart.groups.flatMap<CartBlocker>(group=>{
+    const brand={brandSlug:group.brand.slug,brandName:group.brand.name};
+    if(group.invalid)return group.lines.filter(line=>line.error).map(line=>({
+      kind:"quantity" as const,...brand,productId:line.product.id,productName:line.product.name,
+      rule:quantityCorrection(line.product,line.levels),editable:line.levels.length>0,
+    }));
+    const unitsLeft=group.unitsLeft??0,valueLeft=group.valueLeft??0;
+    return unitsLeft>0||valueLeft>0?[{kind:"minimum",...brand,unitsLeft,valueLeft}]:[];
+  });
+}

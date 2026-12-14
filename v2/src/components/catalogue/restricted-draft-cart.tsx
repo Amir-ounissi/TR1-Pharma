@@ -4,6 +4,7 @@ import {createContext,useActionState,useContext,useEffect,useMemo,useRef,useStat
 import {ArrowRight,Copy} from "lucide-react";
 import styles from "./officine-boutique.module.css";
 import {GuidedOfficineCart} from "./guided-officine-cart";
+import {checkoutGuidanceId,goToCartTarget} from "./cart-checkout-guidance";
 import {guidedCart,cartLine,type BasketOptions,type CartQuantities,type FreightGroup,type OfficineBrand,type OfficineProduct} from "@/lib/catalogue/officine-cart";
 import {maxRestrictedReferences,readRestrictedDraft,type RestrictedDraft} from "@/lib/catalogue/restricted-draft-storage";
 import {restrictedRequestSnapshot,restrictedRequestText,type RestrictedRequestAction,type RestrictedRequestState} from "@/lib/catalogue/restricted-request";
@@ -83,7 +84,7 @@ export function useRestrictedDraft(){
   return state;
 }
 
-export function RestrictedDraftSummary({onBrowse}:{onBrowse?:()=>void}={}){
+export function RestrictedDraftSummary({onBrowse}:{onBrowse?:(brandSlug?:string)=>void}={}){
   const {products,brands,freight,selection,cart,set,options,setMultiple,setOrderMode,requestAction,savedOnDevice,selectionLimit}=useRestrictedDraft();
   const [feedback,setFeedback]=useState<{selection:CartQuantities;options:BasketOptions;status:"ok"|"no";message:string}|null>(null);
   const [expanded,setExpanded]=useState(false);
@@ -94,6 +95,7 @@ export function RestrictedDraftSummary({onBrowse}:{onBrowse?:()=>void}={}){
   const review=JSON.stringify(snapshot);
   const sent=Boolean(state.code&&state.review===review);
   const blocked=!cart.references||cart.invalid||cart.knownMinimumBlocked;
+  const hasCorrections=cart.invalid||cart.knownMinimumBlocked;
   const currentFeedback=feedback?.selection===selection&&feedback.options===options?feedback:null;
   useEffect(()=>{if(expanded)firstField.current?.focus();},[expanded]);
   async function copyDraft(){
@@ -132,7 +134,8 @@ export function RestrictedDraftSummary({onBrowse}:{onBrowse?:()=>void}={}){
         <button type="button" onClick={copyDraft} disabled={blocked||pending}><Copy size={13} aria-hidden="true"/> Copier le récapitulatif</button>
         {expanded&&!sent&&<button type="button" onClick={()=>setExpanded(false)} disabled={pending}>Retour au panier</button>}
       </div>}
-      {(cart.invalid||cart.knownMinimumBlocked)&&<p className={styles.orderHint}>Ajustez les quantités et les minimums de commande.</p>}
+      {hasCorrections&&<button type="button" className={styles.cartCorrectionButton+" "+styles.cartCorrectionFooter}
+        aria-controls={checkoutGuidanceId} onClick={()=>goToCartTarget(checkoutGuidanceId)}>Voir ce qui bloque <ArrowRight size={14} aria-hidden="true"/></button>}
       {currentFeedback?.status==="ok"&&<p role="status" className={styles.copySuccess}>Récapitulatif copié, avec les montants HT et le port. Cette copie n’envoie rien.</p>}
       {currentFeedback?.status==="no"&&<label className="mt-2 block text-sm">Copie automatique indisponible. Sélectionnez le texte et copiez-le.
         <textarea className="mt-2 block w-full rounded-md border p-2" rows={3} readOnly value={currentFeedback.message} onFocus={e=>e.currentTarget.select()}/>

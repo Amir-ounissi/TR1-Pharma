@@ -2,7 +2,7 @@
 
 import {useId,useState} from "react";
 import {Check,Minus,Plus} from "lucide-react";
-import {cartLine,giftPriceComparison,neighbourQuantity,priceChoices,tierUnitPrices,type OfficineProduct} from "@/lib/catalogue/officine-cart";
+import {cartLine,giftPriceComparison,neighbourQuantity,priceChoices,quantityCorrection,tierUnitPrices,type OfficineProduct} from "@/lib/catalogue/officine-cart";
 import styles from "./officine-boutique.module.css";
 
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
@@ -44,7 +44,7 @@ export function OfficineQuantity({product,currentQty,onCommit,variant="card",onT
   const lower=baseForStep===first.qty?first.qty:Math.max(first.qty,neighbourQuantity(product,baseForStep,-1));
   const higher=neighbourQuantity(product,baseForStep,1);
   const shown=valid?line:cartLine(product,initial);
-  const showError=dirty&&!valid&&raw!=="";
+  const showError=!valid&&raw!==""&&(dirty||currentQty>0);
   const cartMode=variant==="cart";
   const rule=pack>1?(valid?count(qty/pack,"colis","colis")+" · "+count(qty,"unité"):count(pack,"unité")+" par colis")
     :product.exact?"Quantités par palier":product.qty_step>1?"Min. "+first.qty+" · par "+product.qty_step:first.qty>1?"Minimum "+count(first.qty,"unité"):"À l’unité";
@@ -86,7 +86,10 @@ export function OfficineQuantity({product,currentQty,onCommit,variant="card",onT
       </button>
     </div>
     <p className={issue?styles.quantityError:"sr-only"} role="status" aria-atomic="true" data-cart-feedback>{status}</p>
-    {showError&&<p id={errorId} className={styles.quantityError} role="status">{pack>1?"Vérifiez le nombre de colis.":"Quantité hors barème pour cette référence."}</p>}
+    {showError&&<p id={errorId} className={styles.quantityError} role="status">
+      {quantityCorrection(product,levels)}
+      {dirty&&cartMode&&!cartLine(product,currentQty).error&&" Le panier conserve "+count(currentQty,"unité")+" tant que la quantité n’est pas validée."}
+    </p>}
     {valid&&(gift||cartMode||qty>1)&&<div aria-live="polite">
       {gift?<div className={styles.giftComparison} data-gift-comparison>
         <p className={styles.giftCount}>{qty} facturée{qty>1?"s":""} + {count(line.free,"offerte")}</p>
