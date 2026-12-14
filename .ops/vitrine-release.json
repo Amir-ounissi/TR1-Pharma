@@ -1,47 +1,63 @@
 {
-  "base": "627ccb043ac4bca3587d563ff69eca5f75d8fc4b",
-  "target": "e0bf247d2979378e89c5123c7519379b418d98dc",
-  "previousDeployment": "dpl_FsDGvxYJGXGBw3fdpKSmR9sn7GUZ",
+  "base": "e0bf247d2979378e89c5123c7519379b418d98dc",
+  "target": "7faa6b100b662f5e94e79ff727102e9310bae1f5",
+  "previousDeployment": "dpl_DZnMMDsZ4iqCpWqnAcH8rBX8xjmb",
   "baselineHealth": {
-    "appEnv": "staging",
-    "releaseSha": null
+    "appEnv": "production",
+    "releaseSha": "e0bf247d2979378e89c5123c7519379b418d98dc"
   },
   "files": {
-    ".ops/production-release-request": {
-      "status": "M",
-      "blob": "8bd0333b67181cc7b7fd3adc5e8e33472a57e2b6"
+    ".github/workflows/release-vitrine.yml": {
+      "status": "A",
+      "blob": "79ff4685a3bac9f6596a79702843de195e3b6b7e"
+    },
+    ".ops/vitrine-release.json": {
+      "status": "A",
+      "blob": "5c8372203de3707bce8bf5ea0eedb0f2b79b1ebf"
+    },
+    "docs/runbooks/release-vitrine.md": {
+      "status": "A",
+      "blob": "5eaac5f83e2d0f1efa72deced0e4b12eeda81acc"
     },
     "e2e/sprint12-go-to-market.spec.ts": {
       "status": "M",
-      "blob": "996523a3c459a30925e44a689b5bedc6c027239e"
+      "blob": "8490d0f875b6616713d5c51cb69748420b11ce24"
     },
-    "package-lock.json": {
-      "status": "M",
-      "blob": "7a2d7e7af7d662eef8bb73286967b32cc4065fb7"
+    "scripts/release-vitrine.mjs": {
+      "status": "A",
+      "blob": "38a9463ffcd3e7ebaa58300727f345ea16e849dd"
     },
-    "package.json": {
-      "status": "M",
-      "blob": "0ec14948cf278be33dc6756b483d456bb28952b9"
-    },
-    "src/app/(public)/landing-editorial.module.css": {
-      "status": "M",
-      "blob": "1cf0a56b75bd81a91f277b19bad128b9911c249b"
+    "scripts/release-vitrine.test.mjs": {
+      "status": "A",
+      "blob": "00e7d644452081ca99c57babd20ea4a1fa13a2a4"
     },
     "src/app/(public)/layout.tsx": {
       "status": "M",
-      "blob": "c7391fe00e4554c17258f71b8ea9d0cfd7f91380"
+      "blob": "9732911c71a2fb461ba8591c2b5f92def6fa5f9f"
+    },
+    "src/app/(public)/marques/marques.module.css": {
+      "status": "A",
+      "blob": "b5bf08963167f5135e2acf9e0fe1256d4ac6a7c6"
+    },
+    "src/app/(public)/marques/page.tsx": {
+      "status": "A",
+      "blob": "8b0ec0ac8a1eb73328cb277983496a9572bcb494"
     },
     "src/app/(public)/page.tsx": {
       "status": "M",
-      "blob": "976952d6867df543c7607c8de461a5dffcf55e43"
+      "blob": "14d52da05bf7c5540e8615faac269d11df8dbd66"
     },
-    "src/app/(public)/pharmacy-journey.tsx": {
+    "src/app/robots.ts": {
       "status": "A",
-      "blob": "66d565fb4d7a5936179c2006740bd34512db6d9b"
+      "blob": "6995e7a59c6615450c9c8037c31b0c4ead77d0dd"
+    },
+    "src/app/sitemap.ts": {
+      "status": "A",
+      "blob": "34042303f820053228966120910c1eba5519bfd8"
     },
     "src/components/marketing/mobile-public-nav.tsx": {
       "status": "M",
-      "blob": "ff889068ce1fbf11f2c6c9c8b4365266d7e70dff"
+      "blob": "1323e03e4ac9ec57647a7e5070601aba97c58bc9"
     }
   }
 }

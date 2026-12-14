@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   PROD, checkConfirmation, checkDeployment, checkHealth, checkHome, compareLedger,
-  gate, isAnonymousCandidateProtected, ledgerConnection, parseCandidate, parseChanges, readDatabaseUrl, verifyHtml,
+  gate, isAnonymousCandidateProtected, ledgerConnection, parseCandidate, parseChanges, readDatabaseUrl, verifyHtml, verifyBrandsHtml,
 } from "./release-vitrine.mjs";
 
 const scriptPath = fileURLToPath(new URL("./release-vitrine.mjs", import.meta.url));
@@ -31,6 +31,7 @@ test("les migrations, le catalogue, les workflows et le backend sont hors périm
   for (const path of [
     "supabase/migrations/20261209000000_change.sql", "src/app/(public)/actions.ts",
     "v2/src/app/page.tsx", "vercel.json", ".github/workflows/release-production.yml",
+    ".github/workflows/release-vitrine.yml", ".ops/vitrine-release.json", "scripts/arbitrary.mjs",
   ]) assert.throws(() => parseChanges("M\0" + path + "\0"), /hors périmètre/);
   for (const status of ["D", "R100", "T"]) {
     assert.throws(() => parseChanges(status + "\0src/app/(public)/page.tsx\0"), /type non autorisé/);
@@ -204,4 +205,20 @@ test("la candidate n’est pas publique : seuls un refus d’accès ou son écra
   assert.equal(isAnonymousCandidateProtected(new Response(null, { status: 302, headers: { location: "/" } }), origin), false);
   const duplicate = "https://vercel.com/sso-api?nonce=test&url=" + encodeURIComponent(origin) + "&url=https%3A%2F%2Fcatalogue.tr1pharma.com";
   assert.equal(isAnonymousCandidateProtected(new Response(null, { status: 302, headers: { location: duplicate } }), origin), false);
+});
+
+test("la publication de Marques vérifie le formulaire, le plan du site et le retrait de l’exemple en GET", async () => {
+  const url = "https://tr-1-pharma-example.vercel.app";
+  const page = '<h1>Comment lancer ma gamme</h1><h2 id="brand-method-title">Méthode</h2><section id="contact-marque"><input value="brand"></section><link rel="canonical" href="https://www.tr1pharma.com/marques">';
+  const mock = (payload) => async (request, options) => {
+    assert.equal(request.origin, url);
+    assert.equal(options.method, "GET");
+    if (request.pathname === "/marques") return new Response(payload);
+    if (request.pathname === "/robots.txt") return new Response("Sitemap: https://www.tr1pharma.com/sitemap.xml");
+    if (request.pathname === "/sitemap.xml") return new Response("<loc>https://www.tr1pharma.com/marques</loc>");
+    return new Response(null, { status: 404 });
+  };
+  await verifyBrandsHtml(url, {}, mock(page));
+  await assert.rejects(verifyBrandsHtml(url, {}, mock(page + '<section id="brand-example-title" />')), /exemple retiré/);
+  await assert.rejects(verifyBrandsHtml(url, {}, mock(page.replace('value="brand"', ""))), /incomplète/);
 });
