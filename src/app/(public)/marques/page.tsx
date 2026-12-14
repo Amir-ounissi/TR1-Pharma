@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { ArrowDown } from "lucide-react";
 import { LeadForm } from "@/components/marketing/lead-form";
 import styles from "../landing-editorial.module.css";
@@ -52,14 +51,15 @@ export default function BrandsPage() {
             <p className={styles.heroTerritory}>En PACA, dans le Gard et l’Hérault.</p>
           </div>
           <figure className={styles.heroVisual}>
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element -- Image JPG statique déjà optimisée, sans traitement serveur Sharp. */}
+            <img
               src="/marketing/tr1-parcours-implantation.jpg"
               width={1360}
               height={766}
               alt="Illustration d’une présentation de gamme à une pharmacienne."
-              sizes="(max-width: 820px) 90vw, (max-width: 1300px) 44vw, 550px"
               fetchPriority="high"
               loading="eager"
+              decoding="async"
             />
             <figcaption>Illustration : choisir les premières références avec l’officine.</figcaption>
           </figure>
