@@ -16,7 +16,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           <p className="hidden max-w-40 text-xs leading-5 text-[#515d6b] 2xl:block">Développement<br/>en officine</p>
           <nav aria-label="Navigation principale" className="ml-auto hidden items-center gap-6 text-sm font-semibold text-[var(--tr1-navy)] lg:flex">
             <Link className="py-3 transition hover:text-[#ad4b08]" href="/#pharmacies">Notre accompagnement</Link>
-            <Link className="py-3 transition hover:text-[#ad4b08]" href="/#marques">Vous êtes une marque ?</Link>
+            <Link className="py-3 transition hover:text-[#ad4b08]" href="/marques">Vous êtes une marque ?</Link>
           </nav>
           <MarketingTrackedLink className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-[5px] bg-[var(--tr1-orange)] px-3 text-xs font-bold text-[var(--tr1-navy)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--tr1-orange)] sm:gap-3 sm:px-4 sm:text-sm lg:ml-3" event="primary_cta_click" href="/#contact-pharmacie" properties={{ placement: "header_pharmacy" }}>
             <span className="sm:hidden">Mon officine</span><span className="hidden sm:inline">Échanger pour mon officine</span>

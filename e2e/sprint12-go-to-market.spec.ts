@@ -56,8 +56,11 @@ test("landing desktop, parcours marque/pharmacie et capture des leads", async ({
   await page.screenshot({ path: `${artifacts}/landing-desktop.png`, fullPage: true });
 
   await page.locator("header nav").getByRole("link", { name: "Vous êtes une marque ?" }).first().click();
-  await expect(page.locator("#marques")).toBeInViewport();
-  await page.getByRole("link", { name: "Échanger pour ma marque", exact: true }).click();
+  await expect(page).toHaveURL(/\/marques$/);
+  await expect(page.getByRole("heading", { level: 1, name: /Comment lancer ma gamme en pharmacie/ })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.tr1pharma.com/marques");
+  await page.getByRole("link", { name: "Parler de mon implantation", exact: true }).click();
+  await expect(page).toHaveURL(/\/marques#contact-marque$/);
   await expect(page.locator("#contact-marque")).toBeInViewport();
 
   const brandForm = page.locator("#contact-marque");
@@ -153,4 +156,23 @@ test("landing : menu mobile accessible et balisage SEO cohérent", async ({ page
   await details.locator("summary").press("Escape");
   await expect(details).not.toHaveAttribute("open", "");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+test("l’entrée marques sur mobile mène au formulaire marque sans changer l’accès officine", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByText("Menu", { exact: true }).click();
+  await page.getByRole("navigation", { name: "Navigation mobile" }).getByRole("link", { name: "Vous êtes une marque ?" }).click();
+  await expect(page).toHaveURL(/\/marques$/);
+  await expect(page.locator("header details")).not.toHaveAttribute("open", "");
+  await expect(page.getByRole("heading", { level: 1, name: /Comment lancer ma gamme en pharmacie/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  await page.getByRole("link", { name: "Parler de mon implantation", exact: true }).click();
+  await expect(page).toHaveURL(/\/marques#contact-marque$/);
+  await expect(page.locator("#contact-marque").getByLabel("Marque ou laboratoire")).toBeVisible();
+  await expect(page.locator('input[name="leadAudience"]')).toHaveValue("brand");
+
+  await page.getByRole("link", { name: "Mon officine", exact: true }).click();
+  await expect(page).toHaveURL(/\/#contact-pharmacie$/);
+  await expect(page.locator("#contact-pharmacie").getByLabel("Nom de la pharmacie")).toBeVisible();
 });

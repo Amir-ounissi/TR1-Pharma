@@ -131,7 +131,7 @@ export default function LandingPage() {
             </div>
             <div>
               <p className={styles.bodyCopy}>On présente votre gamme aux officines et on accompagne les équipes après l’implantation.</p>
-              <MarketingTrackedLink className={styles.textCta} event="primary_cta_click" href="#contact-marque" properties={{ placement: "brand_section" }}>Échanger pour ma marque</MarketingTrackedLink>
+              <MarketingTrackedLink className={styles.textCta} event="primary_cta_click" href="/marques" properties={{ placement: "brand_section" }}>Découvrir l’accompagnement des marques</MarketingTrackedLink>
             </div>
           </div>
           <ul id="methode" className={styles.serviceList}>
