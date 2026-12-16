@@ -46,13 +46,18 @@ test("landing desktop, parcours marque/pharmacie et capture des leads", async ({
   await expect(page.getByRole("heading", { name: /Du choix de la gamme au réassort/ })).toBeVisible();
   await expect(page.locator("main > section").nth(1)).toHaveAttribute("id", "pharmacies");
   await expect(page.getByRole("heading", { name: /Qui intervient dans votre officine après le référencement/ })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Votre interlocuteur en officine/ })).toBeVisible();
+  await expect(page.locator("#amir")).toContainText("votre interlocuteur en officine");
   await expect(page.getByRole("link", { name: "Découvrir mon parcours sur LinkedIn", exact: true })).toHaveAttribute("href", "https://fr.linkedin.com/in/amirounissi");
-  await expect(page.getByRole("img", { name: /une équipe officinale apprend à conseiller une gamme/ })).toBeVisible();
+  await expect(page.locator("figure").getByText("En PACA, dans le Gard et l’Hérault.")).toBeVisible();
+  await expect(page.locator("figure li")).toHaveCount(8);
   await expect(page.getByRole("heading", { name: "Suivre les ventes et les réassorts", exact: true })).toBeVisible();
-  await expect(page.getByText("Exemple illustratif.", { exact: true })).toBeVisible();
-  await expect(page.getByRole("img", { name: /Capture réelle de l’interface/ })).toHaveCount(0);
+  await expect(page.locator("main img")).toHaveCount(0);
+  await expect(page.locator("#contact-pharmacie")).toBeVisible();
+  await expect(page.locator("#contact-marque")).toBeHidden();
+  await page.locator('label[for="audience-brand"]').click();
+  await expect(page.getByRole("radio", { name: "Une marque ou un laboratoire" })).toBeChecked();
   await expect(page.getByRole("heading", { name: /Parlons de votre développement en pharmacie/ })).toBeVisible();
+  await expect(page.locator("#contact-pharmacie")).toBeHidden();
   await page.screenshot({ path: `${artifacts}/landing-desktop.png`, fullPage: true });
 
   await page.locator("header nav").getByRole("link", { name: "Vous êtes une marque ?" }).first().click();
@@ -109,7 +114,7 @@ test("landing : étapes de l’accompagnement accessibles au clic et au clavier"
   await expect(page.getByRole("tabpanel", { name: "Animer" })).toContainText("une animation");
   await journey.getByRole("tab", { name: "Animer" }).press("ArrowRight");
   await expect(journey.getByRole("tab", { name: "Suivre" })).toBeFocused();
-  await expect(page.getByRole("tabpanel", { name: "Suivre" })).toContainText("Réassortir sur ce qui se vend vraiment.");
+  await expect(page.getByRole("tabpanel", { name: "Suivre" })).toContainText("Réassortir sur ce qui se vend.");
   await expect(page.getByRole("tabpanel", { name: "Choisir" })).toBeHidden();
 });
 
@@ -119,11 +124,10 @@ test("landing mobile reste lisible et sans débordement", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: /Du premier référencement aux ventes au comptoir, un partenaire qui reste/ })).toBeVisible();
   await expect(page.locator("header").getByRole("link", { name: "Mon officine", exact: true })).toBeVisible();
   await expect(page.locator("main").getByRole("link", { name: "Échanger pour mon officine" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Votre interlocuteur en officine/ })).toBeVisible();
-  await expect(page.locator("#contact-marque")).toBeVisible();
-  await expect(page.getByRole("img", { name: /une équipe officinale apprend à conseiller une gamme/ })).toBeVisible();
+  await expect(page.locator("#amir")).toBeVisible();
+  await expect(page.locator("#contact-marque")).toBeHidden();
+  await expect(page.locator("figure").getByText("En PACA, dans le Gard et l’Hérault.")).toBeVisible();
   await expect(page.getByRole("heading", { name: /Qui intervient dans votre officine après le référencement/ })).toBeVisible();
-  await expect(page.getByRole("img", { name: /Capture réelle de l’interface/ })).toHaveCount(0);
   await page.locator("main").getByRole("link", { name: "Échanger pour mon officine" }).click();
   await expect(page).toHaveURL(/#contact-pharmacie$/);
   await expect(page.locator("#contact-pharmacie")).toBeVisible();
