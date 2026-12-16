@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState, type FocusEvent, type InputEvent } from "react";
 import Link from "next/link";
 import { captureLeadAction, type LeadCaptureState } from "@/app/(public)/actions";
 import { Button } from "@/components/ui/button";
@@ -59,13 +59,32 @@ export function LeadForm({ audience = "brand" }: { audience?: "brand" | "pharmac
   );
 }
 
-function Field({ id, label, error, required = true, ...props }: { id: string; label: string; error?: string } & React.ComponentProps<typeof Input>) {
+function Field({ id, label, error, required = true, onBlur, onInput, ...props }: { id: string; label: string; error?: string } & React.ComponentProps<typeof Input>) {
   const errorId = `${id}-error`;
+  // Erreur vérifiée à la sortie du champ, puis réévaluée pendant la saisie ; une nouvelle erreur serveur reprend la main.
+  const [liveError, setLiveError] = useState<string | null | undefined>(undefined);
+  const [seenError, setSeenError] = useState(error);
+  if (error !== seenError) { setSeenError(error); setLiveError(undefined); }
+  const shownError = liveError === undefined ? error : liveError ?? undefined;
+  function check(input: HTMLInputElement) {
+    if (input.validity.valid) return null;
+    if (input.validity.valueMissing) return "Ce champ est obligatoire.";
+    if (input.validity.typeMismatch) return input.type === "email" ? "Adresse e-mail invalide, par exemple nom@pharmacie.fr." : "Adresse invalide, elle doit commencer par https://.";
+    return "Valeur invalide.";
+  }
+  function handleBlur(event: FocusEvent<HTMLInputElement>) {
+    if (event.currentTarget.value !== "") setLiveError(check(event.currentTarget));
+    onBlur?.(event);
+  }
+  function handleInput(event: InputEvent<HTMLInputElement>) {
+    if (liveError !== undefined || error) setLiveError(check(event.currentTarget));
+    onInput?.(event);
+  }
   return (
     <div className="grid gap-2">
       <Label htmlFor={id}>{label} {required ? <><span aria-hidden="true" className="text-[#ad4b08]">*</span><span className="sr-only"> obligatoire</span></> : <span className="font-normal text-[#515d6b]">(facultatif)</span>}</Label>
-      <Input {...props} aria-describedby={error ? errorId : undefined} aria-invalid={Boolean(error)} className="h-12 border-[#a39c90] bg-white text-base text-[#0e1d31] placeholder:text-[#69717d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e1d31] md:text-base" id={id} required={required} />
-      {error ? <p className="text-sm text-red-800" id={errorId}>{error}</p> : null}
+      <Input {...props} aria-describedby={shownError ? errorId : undefined} aria-invalid={Boolean(shownError)} className="h-12 border-[#a39c90] bg-white text-base text-[#0e1d31] placeholder:text-[#69717d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0e1d31] md:text-base" id={id} onBlur={handleBlur} onInput={handleInput} required={required} />
+      {shownError ? <p className="text-sm text-red-800" id={errorId}>{shownError}</p> : null}
     </div>
   );
 }
