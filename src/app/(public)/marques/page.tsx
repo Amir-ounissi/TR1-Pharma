@@ -3,7 +3,7 @@ import { LeadForm } from "@/components/marketing/lead-form";
 import styles from "../landing-editorial.module.css";
 import brandStyles from "./marques.module.css";
 
-const title = "Lancer sa gamme en pharmacie | TR1 PHARMA";
+const title = "Lancer sa gamme en pharmacie, du sell-in au sell-out | TR1 PHARMA";
 const description = "TR1 PHARMA accompagne les marques du choix des premières officines au réassort : assortiment, implantation, formation au comptoir et suivi des ventes.";
 const url = "https://www.tr1pharma.com/marques";
 

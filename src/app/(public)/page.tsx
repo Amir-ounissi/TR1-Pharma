@@ -6,7 +6,7 @@ import { MarketingPageEvent, MarketingTrackedLink } from "@/components/marketing
 import { RecoveryHashRedirect } from "@/components/auth/recovery-hash-redirect";
 import styles from "./landing-editorial.module.css";
 
-const pageTitle = "TR1 PHARMA — Développement commercial en pharmacie";
+const pageTitle = "TR1 PHARMA — Du sell-in au sell-out en pharmacie";
 const pageDescription = "TR1 PHARMA propose aux pharmacies un catalogue de produits adapté à leur clientèle et un accompagnement sur la durée, sans frais pour l’officine. PACA, Gard et Hérault.";
 const publicUrl = "https://www.tr1pharma.com/";
 

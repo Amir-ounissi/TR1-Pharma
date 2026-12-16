@@ -12,6 +12,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           <Link aria-label="TR1 Pharma — Accueil" className="flex h-16 w-[96px] shrink-0 items-center" href="/">
             <Tr1BrandLogo className="block h-[58px] w-[96px] shrink-0" />
           </Link>
+          <p className="hidden border-l border-[var(--tr1-line)] pl-4 text-[15px] font-semibold leading-tight text-[var(--tr1-navy)] lg:block">Du sell-in au sell-out</p>
           <nav aria-label="Navigation principale" className="ml-auto hidden items-center gap-7 text-[15px] font-semibold text-[var(--tr1-navy)] lg:flex">
             <Link className="py-3 transition hover:text-[#b2500b]" href="/#pharmacies">Notre accompagnement</Link>
             <Link className="py-3 transition hover:text-[#b2500b]" href="/#reseau">Qui intervient</Link>
@@ -29,7 +30,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         <div className="mx-auto flex max-w-[1200px] flex-col gap-9 md:flex-row md:items-end md:justify-between">
           <div>
             <Tr1BrandLogo className="block h-[58px] w-[96px]" />
-            <p className="mt-4 text-sm leading-6 text-[#4b5666]">Votre partenaire terrain, du sell-in au sell-out.<br/>PACA · Gard · Hérault</p>
+            <p className="mt-4 text-sm leading-6 text-[#4b5666]">Du sell-in au sell-out : votre partenaire terrain en pharmacie.<br/>PACA · Gard · Hérault</p>
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-[#4b5666]">
             <Link className="py-2 transition hover:text-[#b2500b]" href="/connexion">Connexion</Link>
