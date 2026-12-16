@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { ArrowDown } from "lucide-react";
 import { LeadForm } from "@/components/marketing/lead-form";
 import styles from "../landing-editorial.module.css";
 import brandStyles from "./marques.module.css";
@@ -20,11 +19,11 @@ const steps = [
   {
     title: "Choisir où et avec quoi démarrer",
     detail: "On regarde à qui s’adresse votre gamme, la place qu’elle peut prendre dans le rayon et si les conditions commerciales laissent de la marge à chacun. Puis on choisit les officines et les références à tester.",
-    question: "Quelles références ont une vraie raison d’être dans ce rayon ?",
+    question: "Quelles références répondent à un besoin de ce rayon ?",
   },
   {
     title: "Installer la gamme et former l’équipe",
-    detail: "On prépare la mise en rayon avec l’officine. Ensuite, on donne à l’équipe des repères simples : à qui conseiller chaque référence, ce qui la distingue et comment l’expliquer au comptoir.",
+    detail: "On prépare la mise en rayon avec l’officine. Ensuite, on donne à l’équipe des repères clairs : à qui conseiller chaque référence, ce qui la distingue et comment l’expliquer au comptoir.",
     question: "L’équipe sait-elle quand proposer le produit ?",
   },
   {
@@ -38,51 +37,31 @@ export default function BrandsPage() {
   return (
     <main id="contenu" className={`${styles.page} ${brandStyles.page}`}>
       <section className={styles.hero} aria-labelledby="brands-title">
-        <div className={`${styles.container} ${styles.heroGrid}`}>
-          <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}>Pour les marques et laboratoires</p>
-            <h1 id="brands-title">Comment lancer ma gamme <span>en pharmacie&nbsp;?</span></h1>
-            <p className={styles.heroIntro}>Le premier référencement, c’est le début. On choisit avec vous les officines où tester votre gamme, puis on accompagne les équipes pour qu’elles sachent la conseiller. Au prochain passage, on regarde ce qui se vend et ce qu’il faut ajuster.</p>
+        <div className={`${styles.container} ${brandStyles.heroGrid}`}>
+          <h1 id="brands-title">Comment lancer ma gamme <span className={styles.heroLine}>en pharmacie&nbsp;?</span></h1>
+          <div>
+            <p className={brandStyles.heroIntro}>Pour les marques et laboratoires. Le premier référencement, c’est le début. On choisit avec vous les officines où tester votre gamme, puis on accompagne les équipes pour qu’elles sachent la conseiller. Au prochain passage, on regarde ce qui se vend et ce qu’il faut ajuster.</p>
             <div className={styles.heroActions}>
-              <a className={styles.primaryCta} href="#contact-marque">
-                Parler de mon implantation <ArrowDown size={16} aria-hidden="true" />
-              </a>
+              <a className={styles.primaryCta} href="#contact-marque">Parler de mon implantation</a>
             </div>
-            <p className={styles.heroTerritory}>En PACA, dans le Gard et l’Hérault.</p>
+            <p className={brandStyles.territory}>En PACA, dans le Gard et l’Hérault.</p>
           </div>
-          <figure className={styles.heroVisual}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- Image JPG statique déjà optimisée, sans traitement serveur Sharp. */}
-            <img
-              src="/marketing/tr1-parcours-implantation.jpg"
-              width={1360}
-              height={766}
-              alt="Illustration d’une présentation de gamme à une pharmacienne."
-              fetchPriority="high"
-              loading="eager"
-              decoding="async"
-            />
-            <figcaption>Illustration : choisir les premières références avec l’officine.</figcaption>
-          </figure>
         </div>
       </section>
 
       <section className={brandStyles.method} aria-labelledby="brand-method-title">
-        <div className={styles.container}>
-          <div className={styles.sectionIntro}>
-            <div>
-              <p className={styles.eyebrow}>La méthode TR1 PHARMA</p>
-              <h2 id="brand-method-title">Du choix des officines au premier réassort.</h2>
-            </div>
-            <p>Les étapes restent les mêmes que vous lanciez votre première gamme ou que vous cherchiez à ouvrir un nouveau secteur.</p>
+        <div className={`${styles.container} ${styles.splitGrid}`}>
+          <div className={styles.sectionHead}>
+            <h2 id="brand-method-title">Du choix des officines au premier réassort.</h2>
+            <p>La méthode TR1 PHARMA. Les étapes restent les mêmes que vous lanciez votre première gamme ou que vous cherchiez à ouvrir un nouveau secteur.</p>
           </div>
-          <ol className={brandStyles.steps}>
-            {steps.map((step, index) => (
+          <ol className={`${styles.rows} ${brandStyles.steps}`}>
+            {steps.map((step) => (
               <li key={step.title}>
-                <span className={brandStyles.stepIndex} aria-hidden="true">0{index + 1}</span>
-                <h3>{step.title}</h3>
+                <h3 className={styles.rowTitle}>{step.title}</h3>
                 <div>
                   <p>{step.detail}</p>
-                  <p className={brandStyles.question}>{step.question}</p>
+                  <p className={brandStyles.question}><span>La question à trancher</span>{step.question}</p>
                 </div>
               </li>
             ))}
@@ -90,14 +69,14 @@ export default function BrandsPage() {
         </div>
       </section>
 
-      <section id="contact-marque" tabIndex={-1} className={styles.pharmacyFormSection} aria-labelledby="brand-contact-title">
-        <div className={`${styles.container} ${styles.pharmacyFormGrid}`}>
-          <div>
+      <section id="contact-marque" tabIndex={-1} className={styles.contact} aria-labelledby="brand-contact-title">
+        <div className={`${styles.container} ${styles.contactPanel}`}>
+          <div className={styles.contactCopy}>
             <h2 id="brand-contact-title">Parlons de votre implantation.</h2>
             <p>Présentez votre gamme et la zone que vous souhaitez développer. Si vous êtes déjà en pharmacie, dites-moi ce qui se vend et ce que vous voulez améliorer.</p>
             <p className={brandStyles.signature}>Amir Ounissi, fondateur de TR1 PHARMA</p>
           </div>
-          <div className={styles.contactCard}><LeadForm audience="brand" /></div>
+          <div className={styles.formShell}><LeadForm audience="brand" /></div>
         </div>
       </section>
     </main>
