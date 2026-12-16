@@ -7,7 +7,7 @@ import { RecoveryHashRedirect } from "@/components/auth/recovery-hash-redirect";
 import styles from "./landing-editorial.module.css";
 
 const pageTitle = "TR1 PHARMA — Développement commercial en pharmacie";
-const pageDescription = "TR1 PHARMA accompagne les officines et les marques en PACA, dans le Gard et l’Hérault : choix des gammes, implantation, formation au comptoir, animation et réassort.";
+const pageDescription = "TR1 PHARMA propose aux pharmacies un catalogue de produits adapté à leur clientèle et un accompagnement sur la durée, sans frais pour l’officine. PACA, Gard et Hérault.";
 const publicUrl = "https://www.tr1pharma.com/";
 
 export const metadata: Metadata = {
@@ -56,7 +56,8 @@ export default function LandingPage() {
         <div className={`${styles.container} ${styles.heroGrid}`}>
           <div className={styles.heroCopy}>
             <h1 id="hero-title">Du premier référencement aux ventes au comptoir, <span className={styles.heroLine}>un partenaire qui reste.</span></h1>
-            <p className={styles.heroIntro}>Pour les pharmacies et parapharmacies. On choisit avec vous les gammes adaptées à votre clientèle. Une fois en rayon, on forme votre équipe, on organise les mises en avant et on suit les ventes avec vous pour ajuster les réassorts.</p>
+            <p className={styles.heroIntro}>Pour les pharmacies et parapharmacies : un catalogue de produits choisis selon votre clientèle, et surtout un accompagnement. On forme votre équipe, on organise les mises en avant et on suit les ventes avec vous pour ajuster les réassorts.</p>
+            <p className={styles.heroFree}>Sans frais pour votre officine.</p>
             <div className={styles.heroActions}>
               <MarketingTrackedLink event="primary_cta_click" href="#contact-pharmacie" properties={{ placement: "hero_pharmacy" }} className={styles.primaryCta}>Échanger pour mon officine</MarketingTrackedLink>
               <a className={styles.textCta} href="#pharmacies">Voir comment on vous accompagne</a>
@@ -70,7 +71,7 @@ export default function LandingPage() {
         <div className={styles.container}>
           <div className={styles.sectionHead}>
             <h2 id="pharmacy-title">Du choix de la gamme au réassort</h2>
-            <p>Choisissez une étape pour voir ce qu’on fait avec votre équipe, et ce qui reste votre décision.</p>
+            <p>Le catalogue n’est que le début. Choisissez une étape pour voir ce qu’on fait avec votre équipe, et ce qui reste votre décision.</p>
           </div>
           <PharmacyJourney />
         </div>
@@ -137,7 +138,7 @@ export default function LandingPage() {
           <div id="contact-pharmacie" className={`${styles.contactPanel} ${styles.pharmacyPanel}`}>
             <div className={styles.contactCopy}>
               <h3 id="pharmacy-contact-title">Parlons de vos rayons.</h3>
-              <p>Vous cherchez une nouvelle gamme ou voulez relancer un rayon ? Dites-nous ce que vous souhaitez travailler dans votre officine.</p>
+              <p>Vous cherchez une nouvelle gamme ou voulez relancer un rayon ? Dites-nous ce que vous souhaitez travailler dans votre officine. L’accompagnement est sans frais pour vous.</p>
             </div>
             <div className={styles.formShell}><LeadForm audience="pharmacy" /></div>
           </div>

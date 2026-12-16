@@ -47,6 +47,7 @@
 .hero h1 { max-width: 17ch; font-size: clamp(2.5rem, 4.8vw, 4.4rem); font-weight: 700; line-height: 1.03; letter-spacing: -.04em; text-wrap: balance; }
 .heroLine { display: block; }
 .heroIntro { max-width: 52ch; margin-top: 28px !important; color: var(--muted); font-size: 1.125rem; line-height: 1.6; }
+.heroFree { margin-top: 16px !important; font-size: 1.125rem; font-weight: 650; }
 .heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 36px; }
 
 /* Carte du territoire */
