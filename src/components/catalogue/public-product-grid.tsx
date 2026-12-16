@@ -258,8 +258,12 @@ export function PublicProductGrid({ privateProducts }: { privateProducts?: Priva
         </div>
       ) : (
         <div className="rounded-lg border border-dashed border-[#cfd5dd] bg-white p-10 text-center">
-          <p className="font-bold text-[#142941]">Aucun produit ne correspond à cette recherche.</p>
-          <button type="button" onClick={() => { setQuery(""); setCategory("all"); chooseBrand("Toutes les marques"); }} className="mt-3 text-xs font-semibold underline">Effacer les filtres</button>
+          <p className="font-bold text-[#0e1d31]">Aucun produit ne correspond à cette recherche.</p>
+          <p className="mt-2 text-sm text-[#4b5666]">Vous cherchez une référence précise ? Elle n’est peut-être pas encore au catalogue : parlez-en à TR1, on peut la proposer.</p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            <button type="button" onClick={() => { setQuery(""); setCategory("all"); chooseBrand("Toutes les marques"); }} className="inline-flex min-h-11 items-center rounded-md border border-[#cfd5dd] bg-white px-4 text-sm font-semibold text-[#0e1d31] hover:border-[#0e1d31]">Effacer les filtres</button>
+            {!privateMode && <Link href="/catalogue/demander-acces" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">Demander l’accès au catalogue</Link>}
+          </div>
         </div>
       )}
 
