@@ -2,13 +2,18 @@ type Tr1BrandLogoProps = {
   className?: string;
   primaryColor?: string;
   accentColor?: string;
+  /** Dimensions explicites, utiles hors CSS (image de partage générée par next/og). */
+  width?: number;
+  height?: number;
 };
 
-export function Tr1BrandLogo({ className, primaryColor = "#121e31", accentColor = "#ea6820" }: Tr1BrandLogoProps) {
+export function Tr1BrandLogo({ className, primaryColor = "#121e31", accentColor = "#ea6820", width, height }: Tr1BrandLogoProps) {
   return (
     <svg
       aria-label="TR1 Pharma"
       className={className}
+      width={width}
+      height={height}
       role="img"
       viewBox="0 0 328 192"
       xmlns="http://www.w3.org/2000/svg"

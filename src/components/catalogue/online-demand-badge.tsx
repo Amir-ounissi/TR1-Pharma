@@ -71,28 +71,20 @@ export function OnlineDemandBadge({
   if (!signal) return null;
 
   return (
-    <div
-      className={"mt-2 w-fit max-w-full rounded-lg border border-[#d8e9dc] bg-[#f2f8f3] px-2.5 py-2 " + (compact ? "max-w-[260px]" : "")}
+    <p
+      className={"mt-2 max-w-full text-xs leading-5 text-[#4b5666] " + (compact ? "max-w-[260px]" : "")}
       aria-label={"Top vente sur internet : " + signal.countLabel + " " + signal.unitLabel + " sur 30 jours, source iHerb France"}
     >
-      <span className="inline-flex rounded-full bg-[#dcefe0] px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-[.08em] text-[#356b43]">
-        Top vente sur internet
-      </span>
-      <p className={"mt-1 font-extrabold leading-4 text-[#244c30] " + (compact ? "text-[10px]" : "text-[11px]")}>
-        {signal.countLabel} {signal.unitLabel}
-      </p>
-      <p className="mt-0.5 text-[9px] leading-3 text-[#68786c]">
-        30 derniers jours ·{" "}
-        <a
-          href={signal.sourceUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline decoration-dotted underline-offset-2"
-        >
-          iHerb France
-        </a>
-        {" · consulté le " + DATA_CHECKED_ON}
-      </p>
-    </div>
+      <strong className="font-semibold text-[#0e1d31]">{signal.countLabel} {signal.unitLabel}</strong> en ligne sur 30 jours (
+      <a
+        href={signal.sourceUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline underline-offset-2"
+      >
+        iHerb France
+      </a>
+      {", relevé du " + DATA_CHECKED_ON + ")"}
+    </p>
   );
 }

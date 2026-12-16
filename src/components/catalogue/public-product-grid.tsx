@@ -3,13 +3,12 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Check, ChevronLeft, ChevronRight, LockKeyhole, Search, SlidersHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, LockKeyhole, Search, SlidersHorizontal } from "lucide-react";
 import { publicCatalogueProducts, publicProductImage, publicProductHref, publicProductKey, type PublicCatalogueProduct } from "@/lib/catalogue-products";
 import { euroHT } from "@/lib/private-catalogue-format";
 import { OnlineDemandBadge } from "@/components/catalogue/online-demand-badge";
 
 type DisplayProduct = PublicCatalogueProduct;
-type BrandTheme = { bg: string; ink: string; border: string; short: string; detail: string };
 type PrivateDisplayProduct = {
   id: string;
   brandSlug: string;
@@ -53,12 +52,6 @@ function privateTierPrice(
 const allProducts: DisplayProduct[] = publicCatalogueProducts;
 const brands = ["Toutes les marques", "Beauty of Joseon", "Dr. Althea", "Biodance"];
 
-const themes: Record<string, BrandTheme> = {
-  "Beauty of Joseon": { bg: "#eee9de", ink: "#5d4a36", border: "#c6b496", short: "BEAUTY OF JOSEON", detail: "Soins coréens inspirés des rituels traditionnels" },
-  "Dr. Althea": { bg: "#e7eee9", ink: "#3d6757", border: "#b7cabc", short: "Dr. Althea", detail: "Soins visage, sérums et rituels apaisants" },
-  "Biodance": { bg: "#f2e8ec", ink: "#8b5a6c", border: "#d9bfca", short: "BIODANCE", detail: "Masques hydrogel et soins du visage" },
-  "VK SWISS": { bg: "#e9edf1", ink: "#263d56", border: "#c6d0db", short: "VK SWISS", detail: "Compléments alimentaires" },
-};
 
 export function PublicProductGrid({ privateProducts }: { privateProducts?: PrivateDisplayProduct[] } = {}) {
   const privateMode = privateProducts !== undefined;
@@ -120,59 +113,30 @@ export function PublicProductGrid({ privateProducts }: { privateProducts?: Priva
   const maxPage = Math.max(1, Math.ceil(visible.length / pageSize));
   const shown = visible.slice((Math.min(page, maxPage) - 1) * pageSize, Math.min(page, maxPage) * pageSize);
   const chooseBrand = (name: string) => { setSelectedBrand(name); setCategory("all"); setPage(1); };
-  const theme = (name: string) => themes[name] ?? themes["VK SWISS"];
 
   return (
     <section id="produits" aria-labelledby="public-products" className="space-y-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[.17em] text-[#b3683e]">
-            {privateMode ? "Commande professionnelle" : "Les collections TR1"}
-          </p>
-          <h2 id="public-products" className="mt-2 text-3xl font-black tracking-[-.045em] text-[#0e1d31] sm:text-[38px]">
-            {privateMode ? "Commandez vos références." : "Explorez les marques."}
+          <h2 id="public-products" className="text-3xl font-bold tracking-[-.035em] text-[#0e1d31] sm:text-4xl">
+            {privateMode ? "Commandez vos références." : "Les références du catalogue"}
           </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#66717d]">
+          <p className="mt-3 max-w-2xl text-base leading-7 text-[#4b5666]">
             {privateMode
               ? "Recherchez par nom, référence ou EAN. Consultez votre tarif et préparez directement votre réassort."
               : "Parcourez les fiches produits pour découvrir les bénéfices, les actifs, les conseils d’utilisation et les compositions des soins sélectionnés."}
           </p>
         </div>
-        <span className="rounded-full border border-[#e2e7ec] bg-white px-3.5 py-2 text-xs font-bold text-[#5d6b77]">{catalogueProducts.length} références · {catalogueProducts.filter((p) => !!publicProductImage(p)).length} photos</span>
+        <p className="text-sm font-semibold text-[#4b5666]">{catalogueProducts.length} références</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {availableBrands.slice(1).map((brand) => {
-          const look = theme(brand);
-          return (
-            <button type="button" key={brand} onClick={() => chooseBrand(brand)}
-              aria-pressed={selectedBrand === brand}
-              className={"group relative min-h-44 overflow-hidden rounded-2xl border p-5 text-left transition hover:-translate-y-0.5 hover:shadow-lg " +
-                (selectedBrand === brand ? "ring-2 ring-[#de8e5e] ring-offset-2 " : "")}
-              style={{ backgroundColor: look.bg, borderColor: look.border }}>
-              <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-12 size-44 rounded-full border-[24px] opacity-30" style={{ borderColor: look.border }} />
-              <div className="relative flex h-full flex-col justify-between">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="max-w-[180px] text-[17px] font-black leading-5 tracking-[-.035em] sm:text-lg" style={{ color: look.ink }}>{look.short}</p>
-                  <ArrowUpRight size={16} aria-hidden="true" style={{ color: look.ink }} />
-                </div>
-                <div>
-                  <p className="max-w-[200px] text-[11px] leading-5" style={{ color: look.ink }}>{look.detail}</p>
-                  <p className="mt-3 text-xs font-bold" style={{ color: look.ink }}>{formatBrandCount(brand)} références</p>
-                </div>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="space-y-4 rounded-2xl border border-[#e4e8e8] bg-white p-3 sm:p-4">
+      <div className="space-y-4 rounded-lg border border-[#dfe3e8] bg-white p-3 sm:p-4">
         <div className="flex gap-1.5 overflow-x-auto pb-1">
           {availableBrands.map((b) => (
             <button type="button" key={b} onClick={() => chooseBrand(b)} aria-pressed={selectedBrand === b}
-              className={"min-h-10 shrink-0 rounded-full px-4 text-xs font-bold transition " +
-                (selectedBrand === b ? "bg-[#142941] text-white" : "bg-[#f7f7f5] text-[#5b6875] hover:bg-[#eff1f1]")}>
-              {b}
+              className={"min-h-11 shrink-0 rounded-md border px-4 text-sm font-semibold transition-colors " +
+                (selectedBrand === b ? "border-[#0e1d31] bg-[#0e1d31] text-white" : "border-[#dfe3e8] bg-white text-[#0e1d31] hover:border-[#0e1d31]")}>
+              {b}{b === "Toutes les marques" ? "" : <span className="ml-2 font-normal opacity-70">{formatBrandCount(b)}</span>}
             </button>
           ))}
         </div>
@@ -182,13 +146,13 @@ export function PublicProductGrid({ privateProducts }: { privateProducts?: Priva
             <Search size={18} aria-hidden="true" className="absolute left-3.5 top-3 text-[#8c959d]" />
             <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }}
               placeholder="Rechercher une référence ou un EAN…"
-              className="h-11 w-full rounded-xl border border-[#e4e8e8] bg-[#fafaf8] pl-11 pr-3 text-sm outline-none focus:border-[#c6b7a7]" />
+              className="h-11 w-full rounded-md border border-[#cfd5dd] bg-white pl-11 pr-3 text-sm focus:border-[#0e1d31]" />
           </label>
           <label className="relative">
             <span className="sr-only">Catégorie</span>
             <SlidersHorizontal size={15} aria-hidden="true" className="pointer-events-none absolute left-3 top-3.5 text-[#8c959d]" />
             <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }}
-              className="h-11 w-full rounded-xl border border-[#e4e8e8] bg-[#fafaf8] pl-9 pr-3 text-sm">
+              className="h-11 w-full rounded-md border border-[#cfd5dd] bg-white pl-9 pr-3 text-sm">
               <option value="all">Toutes catégories</option>
               {categories.map((c) => <option value={c} key={c}>{c}</option>)}
             </select>
@@ -196,7 +160,7 @@ export function PublicProductGrid({ privateProducts }: { privateProducts?: Priva
           <label>
             <span className="sr-only">Trier</span>
             <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }}
-              className="h-11 w-full rounded-xl border border-[#e4e8e8] bg-[#fafaf8] px-3 text-sm">
+              className="h-11 w-full rounded-md border border-[#cfd5dd] bg-white px-3 text-sm">
               <option value="photos">Photos d’abord</option><option value="name">Nom A–Z</option><option value="brand">Par marque</option>
             </select>
           </label>
@@ -204,15 +168,14 @@ export function PublicProductGrid({ privateProducts }: { privateProducts?: Priva
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-        <div><p className="text-[10px] font-extrabold uppercase tracking-[.15em] text-[#ad693c]">Aperçu du catalogue</p>
-          <h3 className="mt-1 text-xl font-black text-[#142941]">{selectedBrand === "Toutes les marques" ? "Toutes les références" : selectedBrand}</h3></div>
-        <p className="text-xs font-semibold text-[#7b8791]">{visible.length} produits</p>
+        <div>
+          <h3 className="text-xl font-bold text-[#0e1d31]">{selectedBrand === "Toutes les marques" ? "Toutes les références" : selectedBrand}</h3></div>
+        <p className="text-sm text-[#4b5666]">{visible.length} produits</p>
       </div>
 
       {shown.length ? (
         <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
           {shown.map((product) => {
-            const look = theme(product.brand);
             const photo = publicProductImage(product);
             const privateProduct = privateMode ? lookupPrivateProduct(product) : null;
             const selectedTier = privateProduct
@@ -223,26 +186,22 @@ export function PublicProductGrid({ privateProducts }: { privateProducts?: Priva
               : null;
             return (
               <article key={product.brand + product.name + product.ean}
-                className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#e5e9e9] bg-white transition hover:border-[#cbd5d6] hover:shadow-[0_18px_38px_-25px_rgba(18,38,57,.25)]">
-                <div className="relative flex h-40 items-center justify-center overflow-hidden sm:h-48"
-                  style={{ backgroundColor: look.bg }}>
+                className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-[#dfe3e8] bg-white transition-colors hover:border-[#9aa4b1]">
+                <div className="relative flex h-40 items-center justify-center overflow-hidden bg-[#f3f5f8] sm:h-48">
                   {photo ? (
                     <Image src={photo.url} alt={product.brand + " " + product.name + " — " + product.format} width={700} height={700}
                       unoptimized className="h-full w-full object-contain p-4" />
                   ) : (
-                    <div className="relative flex h-full w-full flex-col items-center justify-center p-4 text-center" style={{ color: look.ink }}>
-                      <span className="absolute -right-10 top-0 size-36 rounded-full border-[26px] opacity-25" style={{ borderColor: look.border }} aria-hidden="true"/>
-                      <span className="relative text-[10px] font-semibold uppercase tracking-[.18em] opacity-65">Soin & beauté</span>
-                      <span className="relative mt-3 max-w-[190px] text-lg font-black leading-6 tracking-[-.04em]">{look.short}</span>
-                      <span className="relative mt-4 h-px w-10 opacity-40" style={{ backgroundColor: look.ink }}/>
-                      <span className="absolute bottom-2 left-3 text-[9px] font-semibold uppercase opacity-60">Visuel à venir</span>
+                    <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center text-[#4b5666]">
+                      <span className="text-sm font-semibold text-[#0e1d31]">{product.brand}</span>
+                      <span className="mt-1 text-xs">Visuel à venir</span>
                     </div>
                   )}
                 </div>
                 <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-                  <p className="text-[10px] font-bold uppercase tracking-[.1em] text-[#b36a3d]">{product.brand}</p>
-                  <h4 className="mt-2 min-h-12 text-sm font-extrabold leading-5 text-[#142941] sm:text-[15px]">{product.name}</h4>
-                  <p className="mt-1.5 text-xs leading-5 text-[#7b8690]">{product.category}{product.format ? " · " + product.format : ""}</p>
+                  <p className="text-xs font-semibold text-[#4b5666]">{product.brand}</p>
+                  <h4 className="mt-1.5 min-h-12 text-sm font-bold leading-5 text-[#0e1d31] sm:text-[15px]">{product.name}</h4>
+                  <p className="mt-1.5 text-xs leading-5 text-[#4b5666]">{product.category}{product.format ? " · " + product.format : ""}</p>
                   <OnlineDemandBadge ean={product.ean} productId={privateProduct?.id} compact />
                   <div className="mt-auto border-t border-[#eef0f0] pt-3">
                     {privateMode && privateProduct ? (
@@ -270,12 +229,12 @@ export function PublicProductGrid({ privateProducts }: { privateProducts?: Priva
                         <p className="mt-2 text-[11px] text-[#8a9299]">{product.ean ? "EAN " + product.ean : ""}</p>
                         <div className="mt-3 grid gap-2">
                           <Link href={"/catalogue/marques/" + privateProduct.brandSlug + "/fiche/" + publicProductKey(product)}
-                            className="inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-lg border border-[#dce3e5] bg-white px-3 text-center text-[11px] font-extrabold text-[#142941] hover:bg-[#f7f8f6]">
-                            Fiche produit <ArrowUpRight size={13} aria-hidden="true"/>
+                            className="inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-md border border-[#cfd5dd] bg-white px-3 text-center text-xs font-bold text-[#0e1d31] hover:border-[#0e1d31]">
+                            Fiche produit
                           </Link>
                           <Link href={"/catalogue/marques/" + privateProduct.brandSlug + "?produit=" + privateProduct.id + "#produits"}
-                            className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#142941] px-3 text-center text-xs font-extrabold text-white hover:bg-[#1e405f]">
-                            Préparer ma commande <ArrowUpRight size={14} aria-hidden="true"/>
+                            className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-md bg-[#0e1d31] px-3 text-center text-xs font-bold text-white hover:bg-[#162a45]">
+                            Préparer ma commande
                           </Link>
                         </div>
                       </>
@@ -286,8 +245,8 @@ export function PublicProductGrid({ privateProducts }: { privateProducts?: Priva
                         </p>
                         <p className="mt-2 text-[11px] text-[#8a9299]">{product.ean ? "EAN " + product.ean : ""}</p>
                         <Link href={publicProductHref(product)}
-                          className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#142941] px-3 text-center text-xs font-extrabold text-white hover:bg-[#1e405f]">
-                          Fiche produit <ArrowUpRight size={14} aria-hidden="true"/>
+                          className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-md border border-[#cfd5dd] bg-white px-3 text-center text-sm font-semibold text-[#0e1d31] hover:border-[#0e1d31]">
+                          Voir la fiche
                         </Link>
                       </>
                     )}
@@ -298,7 +257,7 @@ export function PublicProductGrid({ privateProducts }: { privateProducts?: Priva
           })}
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed border-[#d8dfe1] bg-white p-10 text-center">
+        <div className="rounded-lg border border-dashed border-[#cfd5dd] bg-white p-10 text-center">
           <p className="font-bold text-[#142941]">Aucun produit ne correspond à cette recherche.</p>
           <button type="button" onClick={() => { setQuery(""); setCategory("all"); chooseBrand("Toutes les marques"); }} className="mt-3 text-xs font-semibold underline">Effacer les filtres</button>
         </div>
@@ -321,34 +280,30 @@ export function PublicProductGrid({ privateProducts }: { privateProducts?: Priva
       )}
       {privateMode ? (
         <>
-          <div className="rounded-xl border border-[#e9e2d6] bg-[#f7f4ee] px-5 py-4 text-xs leading-6 text-[#6d6a64]">
-            <p><Check size={15} aria-hidden="true" className="mr-2 inline" />
-              Tarifs professionnels indicatifs HT. Les paliers et minimums de commande sont indiqués par référence ; le tarif définitif est confirmé sur devis.</p>
+          <div className="text-sm leading-6 text-[#4b5666]">
+            <p>Tarifs professionnels indicatifs HT. Les paliers et minimums de commande sont indiqués par référence ; le tarif définitif est confirmé sur devis.</p>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#142941] p-6 text-white sm:p-8">
-            <div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#e3a474]">Votre espace pharmacie</p>
-              <h3 className="mt-2 text-xl font-black sm:text-2xl">Retrouvez le suivi de vos demandes.</h3>
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-[#0e1d31] p-6 text-white sm:p-8">
+            <div>
+              <h3 className="text-xl font-bold sm:text-2xl">Retrouvez le suivi de vos demandes.</h3>
               <p className="mt-2 max-w-xl text-xs leading-5 text-[#bdcbd7]">Vos tarifs sont réservés à votre officine et restent invisibles depuis le catalogue public.</p>
             </div>
             <Link href="/catalogue/mes-demandes" className="shop-primary-action inline-flex min-h-11 items-center gap-2 px-4 text-sm">
-              Mes demandes <ArrowUpRight size={16}/>
+              Mes demandes
             </Link>
           </div>
         </>
       ) : (
         <>
-          <div className="rounded-xl border border-[#e9e2d6] bg-[#f7f4ee] px-5 py-4 text-xs leading-6 text-[#6d6a64]">
-            <p><Check size={15} aria-hidden="true" className="mr-2 inline" />
-              Les prix et remises ne sont jamais affichés dans ce catalogue public.</p>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#142941] p-6 text-white sm:p-8">
-            <div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#e3a474]">Vous êtes pharmacien ?</p>
-              <h3 className="mt-2 text-xl font-black sm:text-2xl">Les conditions sont réservées aux officines.</h3>
-              <p className="mt-2 max-w-xl text-xs leading-5 text-[#bdcbd7]">Une fois votre compte professionnel autorisé, retrouvez votre sélection et les tarifs validés par TR1 PHARMA.</p>
+          <div className="grid gap-6 rounded-lg bg-[#0e1d31] p-6 text-white sm:p-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+            <div>
+              <h3 className="text-2xl font-bold tracking-[-.03em] sm:text-3xl">Vous êtes pharmacien ?</h3>
+              <p className="mt-3 max-w-xl text-base leading-7 text-[#c6cfdb]">Demandez votre accès : une fois votre officine autorisée, vous voyez vos tarifs et vous pouvez préparer vos commandes. L’accompagnement est sans frais pour la pharmacie.</p>
             </div>
-            <Link href="/catalogue/connexion" className="shop-primary-action inline-flex min-h-11 items-center gap-2 px-4 text-sm">
-              Connexion pro <ArrowUpRight size={16}/>
-            </Link>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Link href="/catalogue/demander-acces" className="shop-primary-action inline-flex min-h-12 items-center px-5 text-base">Demander l’accès</Link>
+              <Link href="/catalogue/connexion" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">J’ai déjà un accès</Link>
+            </div>
           </div>
         </>
       )}
