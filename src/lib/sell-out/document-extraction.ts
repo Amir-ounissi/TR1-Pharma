@@ -1,3 +1,4 @@
+import { uploadMatchesDeclaredType } from "@/lib/security/upload-signature";
 import {
   SELL_OUT_DOCUMENT_JSON_SCHEMA,
   parseSellOutDocumentExtraction,
@@ -121,6 +122,10 @@ export async function extractSellOutDocument(file: File, fetcher: Fetcher = fetc
   }
   if (file.size > MAX_SELL_OUT_DOCUMENT_SIZE) {
     throw new SellOutDocumentImportError("invalid_file", "Le document à analyser ne peut pas dépasser 3 Mo.");
+  }
+
+  if (!(await uploadMatchesDeclaredType(file))) {
+    throw new SellOutDocumentImportError("invalid_file", "Le contenu du fichier ne correspond pas au format annoncé.");
   }
 
   if (process.env.APP_ENV === "test" && process.env.SELL_OUT_DOCUMENT_E2E_MOCK) {

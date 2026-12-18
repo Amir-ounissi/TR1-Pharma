@@ -1,5 +1,7 @@
 "use server";
 
+import { uploadMatchesDeclaredType } from "@/lib/security/upload-signature";
+
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireActiveBrand } from "@/lib/auth";
@@ -38,6 +40,9 @@ export async function submitAnimationInvoiceAction(
   }
 
   const { supabase, brand, userId } = await requireActiveBrand();
+  if (!(await uploadMatchesDeclaredType(file))) {
+    return { error: "Le contenu du fichier ne correspond pas au format PDF." };
+  }
   const objectPath = safeObjectName(
     brand.id,
     parsed.data.missionId,

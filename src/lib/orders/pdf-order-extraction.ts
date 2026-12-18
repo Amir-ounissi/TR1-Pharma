@@ -1,3 +1,4 @@
+import { uploadMatchesDeclaredType } from "@/lib/security/upload-signature";
 import { PDF_ORDER_JSON_SCHEMA, parsePdfOrderExtraction, type PdfOrderExtraction } from "@/lib/orders/pdf-order-schema";
 import {
   assessPdfOrderExtraction,
@@ -237,7 +238,7 @@ function logOrderScanUsage(usage: OrderScanUsage) {
   console.info("[order_scan_usage]", usage);
 }
 
-function validateOrderDocuments(files: File[]) {
+async function validateOrderDocuments(files: File[]) {
   if (files.length === 0) {
     throw new PdfOrderImportError("invalid_file", "Ajoutez un scan de la commande ou un PDF.");
   }
@@ -264,6 +265,11 @@ function validateOrderDocuments(files: File[]) {
   }
   if (totalSize > MAX_ORDER_SCAN_TOTAL_SIZE) {
     throw new PdfOrderImportError("invalid_file", "Le scan complet ne peut pas dépasser 12 Mo.");
+  }
+  for (const file of files) {
+    if (!(await uploadMatchesDeclaredType(file))) {
+      throw new PdfOrderImportError("invalid_file", "Le contenu d’un fichier ne correspond pas au format annoncé.");
+    }
   }
 }
 
@@ -349,7 +355,7 @@ export async function extractOrderDocuments(
   fetcher: Fetcher = fetch,
   usageSink: OrderScanUsageSink = logOrderScanUsage,
 ): Promise<PdfOrderExtraction> {
-  validateOrderDocuments(files);
+  await validateOrderDocuments(files);
   if (process.env.APP_ENV === "test" && process.env.PDF_ORDER_E2E_MOCK) {
     return canonicalizePdfOrderExtraction(parsePdfOrderExtraction(JSON.parse(process.env.PDF_ORDER_E2E_MOCK)));
   }

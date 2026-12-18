@@ -63,7 +63,7 @@ describe("order document extraction", () => {
       },
     }), { status: 200 }));
 
-    await expect(extractPdfOrder(new File(["pdf"], "order.pdf", { type: "application/pdf" }), fetcher, usageSink)).resolves.toMatchObject({ orderNumber: "PDF-42" });
+    await expect(extractPdfOrder(new File(["%PDF-1.7\n"], "order.pdf", { type: "application/pdf" }), fetcher, usageSink)).resolves.toMatchObject({ orderNumber: "PDF-42" });
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(fetcher.mock.calls[0][0]).toBe("https://api.openai.com/v1/responses");
     const body = JSON.parse(fetcher.mock.calls[0][1].body);
@@ -80,7 +80,7 @@ describe("order document extraction", () => {
     expect(body.instructions).toContain("FORMAT ERP PHARMACIE FRÉQUENT");
     expect(body.instructions).toContain("Code/EAN de la ligne suivante");
     const fileInput = body.input[0].content.find((item: { type: string }) => item.type === "input_file");
-    expect(fileInput.file_data).toBe(`data:application/pdf;base64,${Buffer.from("pdf").toString("base64")}`);
+    expect(fileInput.file_data).toBe(`data:application/pdf;base64,${Buffer.from("%PDF-1.7\n").toString("base64")}`);
 
     expect(usageSink).toHaveBeenCalledTimes(1);
     expect(usageSink).toHaveBeenCalledWith(expect.objectContaining({
@@ -93,7 +93,7 @@ describe("order document extraction", () => {
       totalTokens: 1_500,
       estimatedCostUsd: 0.001205,
       mimeType: "application/pdf",
-      fileSizeBytes: 3,
+      fileSizeBytes: Buffer.byteLength("%PDF-1.7\n"),
       latencyMs: expect.any(Number),
     }));
     expect(JSON.stringify(usageSink.mock.calls[0][0])).not.toContain("Pharmacie Centre");
@@ -113,7 +113,7 @@ describe("order document extraction", () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({ output_text: JSON.stringify(inconsistent) }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ output_text: JSON.stringify(extracted) }), { status: 200 }));
 
-    await expect(extractPdfOrder(new File(["pdf"], "order.pdf", { type: "application/pdf" }), fetcher, usageSink)).resolves.toMatchObject({
+    await expect(extractPdfOrder(new File(["%PDF-1.7\n"], "order.pdf", { type: "application/pdf" }), fetcher, usageSink)).resolves.toMatchObject({
       orderNumber: "PDF-42",
       lines: [expect.objectContaining({ quantity: 2 })],
       totalHt: 20,
@@ -146,7 +146,7 @@ describe("order document extraction", () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({ output_text: JSON.stringify(inconsistent) }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ output_text: JSON.stringify(extracted) }), { status: 200 }));
 
-    await extractPdfOrder(new File(["pdf"], "order.pdf", { type: "application/pdf" }), fetcher);
+    await extractPdfOrder(new File(["%PDF-1.7\n"], "order.pdf", { type: "application/pdf" }), fetcher);
     const repairBody = JSON.parse(fetcher.mock.calls[1][1].body);
     expect(repairBody).toMatchObject({ model: "gpt-5.6-sol", reasoning: { effort: "medium" } });
   });
@@ -162,7 +162,7 @@ describe("order document extraction", () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({ output_text: JSON.stringify(inconsistent) }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ output_text: JSON.stringify(inconsistent) }), { status: 200 }));
 
-    await expect(extractPdfOrder(new File(["pdf"], "order.pdf", { type: "application/pdf" }), fetcher)).rejects.toMatchObject({
+    await expect(extractPdfOrder(new File(["%PDF-1.7\n"], "order.pdf", { type: "application/pdf" }), fetcher)).rejects.toMatchObject({
       code: "extraction_failed",
       message: expect.stringContaining("reste incohérente"),
     });
@@ -178,7 +178,7 @@ describe("order document extraction", () => {
     const usageSink = vi.fn();
     const fetcher = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ output_text: JSON.stringify(extracted) }), { status: 200 }));
 
-    await expect(extractPdfOrder(new File(["pdf"], "order.pdf", { type: "application/pdf" }), fetcher, usageSink)).resolves.toMatchObject({ orderNumber: "PDF-42" });
+    await expect(extractPdfOrder(new File(["%PDF-1.7\n"], "order.pdf", { type: "application/pdf" }), fetcher, usageSink)).resolves.toMatchObject({ orderNumber: "PDF-42" });
     expect(fetcher.mock.calls[0][0]).toBe("https://ai-gateway.vercel.sh/v1/responses");
     expect(fetcher.mock.calls[0][1].headers.Authorization).toBe("Bearer oidc-token");
     const body = JSON.parse(fetcher.mock.calls[0][1].body);
@@ -201,7 +201,7 @@ describe("order document extraction", () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({ output_text: JSON.stringify(inconsistent) }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ output_text: JSON.stringify(extracted) }), { status: 200 }));
 
-    await extractPdfOrder(new File(["pdf"], "order.pdf", { type: "application/pdf" }), fetcher);
+    await extractPdfOrder(new File(["%PDF-1.7\n"], "order.pdf", { type: "application/pdf" }), fetcher);
     const repairBody = JSON.parse(fetcher.mock.calls[1][1].body);
     expect(repairBody).toMatchObject({
       model: `openai/${DEFAULT_ORDER_REPAIR_MODEL}`,
@@ -229,7 +229,7 @@ describe("order document extraction", () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({ output_text: JSON.stringify(extracted) }), { status: 200 }));
 
     await expect(
-      extractPdfOrder(new File(["pdf"], "order.pdf", { type: "application/pdf" }), fetcher, usageSink),
+      extractPdfOrder(new File(["%PDF-1.7\n"], "order.pdf", { type: "application/pdf" }), fetcher, usageSink),
     ).resolves.toMatchObject({
       orderNumber: "PDF-42",
       lines: [expect.objectContaining({ quantity: 2 })],
@@ -261,7 +261,7 @@ describe("order document extraction", () => {
     const usageSink = vi.fn();
     const fetcher = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ output_text: JSON.stringify(extracted) }), { status: 200 }));
 
-    await extractPdfOrder(new File(["pdf"], "order.pdf", { type: "application/pdf" }), fetcher, usageSink);
+    await extractPdfOrder(new File(["%PDF-1.7\n"], "order.pdf", { type: "application/pdf" }), fetcher, usageSink);
     const body = JSON.parse(fetcher.mock.calls[0][1].body);
     expect(body).toMatchObject({ model: "gpt-5", reasoning: { effort: "minimal" } });
     expect(usageSink).toHaveBeenCalledWith(expect.objectContaining({ model: "gpt-5", estimatedCostUsd: null }));
@@ -276,7 +276,7 @@ describe("order document extraction", () => {
       usage: { input_tokens: 100, output_tokens: 50, total_tokens: 150 },
     }), { status: 200 }));
 
-    await extractPdfOrder(new File(["pdf"], "order.pdf", { type: "application/pdf" }), fetcher, usageSink);
+    await extractPdfOrder(new File(["%PDF-1.7\n"], "order.pdf", { type: "application/pdf" }), fetcher, usageSink);
     const body = JSON.parse(fetcher.mock.calls[0][1].body);
     expect(body.model).toBe("custom-model");
     expect(body.reasoning).toBeUndefined();
@@ -288,18 +288,18 @@ describe("order document extraction", () => {
     delete process.env.OPENAI_PDF_ORDER_MODEL;
     const usageSink = vi.fn();
     const fetcher = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ output_text: JSON.stringify(extracted) }), { status: 200 }));
-    await expect(extractPdfOrder(new File(["jpeg"], "order.jpg", { type: "image/jpeg" }), fetcher, usageSink)).resolves.toMatchObject({ orderNumber: "PDF-42" });
+    await expect(extractPdfOrder(new File([new Uint8Array([255, 216, 255, 224])], "order.jpg", { type: "image/jpeg" }), fetcher, usageSink)).resolves.toMatchObject({ orderNumber: "PDF-42" });
     expect(fetcher).toHaveBeenCalledTimes(1);
     const body = JSON.parse(fetcher.mock.calls[0][1].body);
     const imageInput = body.input[0].content.find((item: { type: string }) => item.type === "input_image");
     expect(imageInput).toMatchObject({ type: "input_image", detail: "high" });
-    expect(imageInput.image_url).toBe(`data:image/jpeg;base64,${Buffer.from("jpeg").toString("base64")}`);
+    expect(imageInput.image_url).toBe(`data:image/jpeg;base64,${Buffer.from([255, 216, 255, 224]).toString("base64")}`);
   });
 
   it("returns a controlled error when the Responses API is unavailable", async () => {
     process.env.OPENAI_API_KEY = "key";
     const fetcher = vi.fn().mockResolvedValueOnce(new Response("unavailable", { status: 503 }));
-    await expect(extractPdfOrder(new File(["pdf"], "order.pdf", { type: "application/pdf" }), fetcher)).rejects.toBeInstanceOf(PdfOrderImportError);
+    await expect(extractPdfOrder(new File(["%PDF-1.7\n"], "order.pdf", { type: "application/pdf" }), fetcher)).rejects.toBeInstanceOf(PdfOrderImportError);
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 });

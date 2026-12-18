@@ -9,7 +9,7 @@ test("PDF mocké : prévisualisation puis confirmation crée une commande, sans 
   await page.locator('input[name="document"]').setInputFiles({
     name: "commande.pdf",
     mimeType: "application/pdf",
-    buffer: Buffer.from("mock pdf"),
+    buffer: Buffer.from("%PDF-1.7\n"),
   });
   await page.getByRole("button", { name: "Analyser la commande" }).click();
   await expect(page.getByRole("heading", { name: "Vérifier la commande" })).toBeVisible();
@@ -59,7 +59,7 @@ test("une photo de commande peut être importée et la caméra arrière accepte 
   await documentInput.setInputFiles({
     name: "commande.jpg",
     mimeType: "image/jpeg",
-    buffer: Buffer.from("mock jpeg"),
+    buffer: Buffer.from([255, 216, 255, 224]),
   });
   await expect(page.getByText(/Prêt :/)).toBeVisible();
   await page.getByRole("button", { name: "Analyser la commande" }).click();

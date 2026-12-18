@@ -1,3 +1,4 @@
+import { uploadMatchesDeclaredType } from "@/lib/security/upload-signature";
 import {
   PRICE_PHOTO_JSON_SCHEMA,
   parsePricePhotoExtraction,
@@ -44,6 +45,10 @@ export async function extractPricePhoto(file: File, fetcher: typeof fetch = fetc
   }
   if (file.size < 1 || file.size > MAX_PRICE_PHOTO_BYTES) {
     throw new PricePhotoAnalysisError("invalid_file", "La photo ne doit pas dépasser 5 Mo.");
+  }
+
+  if (!(await uploadMatchesDeclaredType(file))) {
+    throw new PricePhotoAnalysisError("invalid_file", "Le contenu du fichier ne correspond pas au format annoncé.");
   }
 
   if (process.env.APP_ENV === "test" && process.env.PRICE_PHOTO_E2E_MOCK) {
