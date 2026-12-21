@@ -25,6 +25,10 @@ export function ImplantationPlanner({ products, groups, cart, apply, pending }: 
   const [rate, setRate] = useState(start.rate);
   const [weeks, setWeeks] = useState(start.weeks);
   const [budget, setBudget] = useState("");
+  const [fees, setFees] = useState<Record<string, string>>({});
+  const [widths, setWidths] = useState<Record<string, string>>({});
+  const [capacity, setCapacity] = useState<Record<string, string>>({});
+  const [space, setSpace] = useState("");
   const [prices, setPrices] = useState<Record<string, string>>({});
   const [weekly, setWeekly] = useState<Record<string, string>>({});
   const hasCart = Object.values(cart).some(q => q > 0);
@@ -51,6 +55,14 @@ export function ImplantationPlanner({ products, groups, cart, apply, pending }: 
   const next = completeCart(cart, quantities);
   const additions = next ? Object.keys(next).reduce((n,id) => n + next[id] - (cart[id] ?? 0), 0) : 0;
   const ceiling = decimal(budget);
+  const feeValue = fees[active.name] ?? "";
+  const fee = decimal(feeValue);
+  const extra = fee === null ? null : Math.round(fee * 100);
+  const available = decimal(space);
+  const occupied = lines.length && lines.every(l => (decimal(widths[l.product.id] ?? "") ?? 0) > 0)
+    ? lines.reduce((sum, l) => sum + Math.round(100 * (decimal(widths[l.product.id]) ?? 0)), 0) / 100 : null;
+  const reserve = lines.length && lines.every(l => Number.isInteger(decimal(capacity[l.product.id] ?? "")))
+    ? lines.reduce((sum, l) => sum + Math.max(0, l.qty - (decimal(capacity[l.product.id]) ?? 0)), 0) : null;
   const percent = margin !== null && revenue ? margin / revenue * 100 : null;
   const adjust = (p: Product, q: number, dir: 1 | -1) => {
     const step = groups.find(g => g.product_ids.includes(p.id))?.quantity_multiple ?? p.quantity_step;
@@ -87,10 +99,11 @@ export function ImplantationPlanner({ products, groups, cart, apply, pending }: 
           <p className="mt-1 text-[#526071]">{active.rationale}</p>
           <p className="mt-2 text-xs text-[#526071]">Exemples modifiables selon vos tarifs. Les prix de vente et prévisions saisis restent dans cette page et ne sont jamais transmis avec la demande.</p>
         </div>
-        <div className="grid gap-3 text-xs font-bold sm:grid-cols-3">
+        <div className="grid gap-3 text-xs font-bold sm:grid-cols-2 lg:grid-cols-4">
           <label>Taux de marque visé (%)<input className={field} inputMode="decimal" value={rate} onChange={e => setRate(e.target.value)} /></label>
           <label>Délai pour tout vendre (semaines)<input className={field} inputMode="numeric" value={weeks} onChange={e => setWeeks(e.target.value)} /></label>
           <label>Budget produits HT (€)<input className={field} inputMode="decimal" placeholder="Facultatif" value={budget} onChange={e => setBudget(e.target.value)} /></label>
+          <label>Port et frais du test HT (€)<input className={field} inputMode="decimal" placeholder="À confirmer" value={feeValue} onChange={e => setFees({ ...fees, [active.name]: e.target.value })} /></label>
         </div>
         <div aria-live="polite" className="grid grid-cols-2 gap-4 rounded-lg bg-[#edf4ef] p-4 text-xs text-[#315638] lg:grid-cols-4">
           <div>Achat produits HT<strong className="block text-lg">{money(cost)}</strong>{units} unités · {lines.length} réf.</div>
@@ -104,6 +117,9 @@ export function ImplantationPlanner({ products, groups, cart, apply, pending }: 
           {lines.length > 0 && cost === null && <p>Un prix est absent ou exprimé en fourchette. Demandez un chiffrage avant de retenir la marge.</p>}
           {lines.some(l => l.pv === null && l.threshold !== null) && <p>Vérifiez les prix TTC saisis ou effacez-les pour retrouver les seuils calculés.</p>}
           {lines.some(l => l.invalidForecast) && <p>Les prévisions doivent être positives ou nulles, avec deux décimales au maximum.</p>}
+          {feeValue && fee === null && <p>Indiquez les frais HT en euros, avec deux décimales au maximum.</p>}
+          {extra !== null && cost !== null && margin !== null &&
+            <p className="text-[#315638]">Frais saisis inclus · budget total {money(cost + extra)} HT · marge après ces frais {money(margin - extra)} si tout est vendu.</p>}
           {budget && ceiling === null && <p>Précisez le budget en euros, avec deux décimales au maximum.</p>}
           {ceiling !== null && cost !== null && cost > Math.round(ceiling * 100) && <p>Budget dépassé de {money(cost - Math.round(ceiling * 100))} HT.</p>}
           {percent !== null && result.target !== null && percent + 1e-6 < result.target && <p>Le taux de marque du test est inférieur à votre objectif.</p>}
@@ -148,6 +164,22 @@ export function ImplantationPlanner({ products, groups, cart, apply, pending }: 
               </div>
             </div>)}
         </div>
+        {lines.length > 0 && <details className="rounded-lg border border-[#dce3e5] p-3 text-xs">
+          <summary className="cursor-pointer font-bold">Vérifier la place en rayon et le stock de réserve</summary>
+          <p className="my-2">Entrez vos mesures pour une seule façade par référence, séparateurs compris. La capacité correspond au nombre total d’unités logeant derrière cette façade, première unité comprise.</p>
+          <label className="block max-w-xs font-bold">Largeur disponible (cm)
+            <input inputMode="decimal" className={field} value={space} onChange={e => setSpace(e.target.value)} />
+          </label>
+          {lines.map(({ product: p }) => <div key={p.id} className="mt-2 grid grid-cols-2 items-center gap-2 sm:grid-cols-[2fr_1fr_1fr]">
+            <span className="col-span-2 font-semibold sm:col-span-1">{p.name} · {p.format}</span>
+            <label>Largeur (cm)<input className={field} inputMode="decimal" aria-label={"Largeur de " + p.name} value={widths[p.id] ?? ""} onChange={e => setWidths({ ...widths, [p.id]: e.target.value })} /></label>
+            <label>Capacité (unités)<input className={field} inputMode="numeric" aria-label={"Capacité de " + p.name} value={capacity[p.id] ?? ""} onChange={e => setCapacity({ ...capacity, [p.id]: e.target.value })} /></label>
+          </div>)}
+        </details>}
+        {occupied !== null && <p className="text-xs font-bold">Largeur nécessaire · {number(occupied)} cm
+          {available !== null && (occupied > available ? " · il manque " + number(occupied - available) + " cm" : " · place suffisante")}
+        </p>}
+        {reserve !== null && <p className="text-xs font-bold">Stock à ranger en réserve · {reserve} unité(s)</p>}
         <div className="space-y-2 text-xs leading-5 text-[#526071]">
           <p><strong>Avant d’implanter</strong> · Mesurez la place disponible pour {lines.length} références. Comparez les ventes nécessaires à celles du rayon. Les volumes web datés ne mesurent pas la rotation en officine.</p>
           <p>À confirmer avec TR1 selon la marque et votre accès · stock, livraison, port, règlement, dates courtes, reprises, réassort, testeurs, formation et animation. Prévoyez un bilan à mi-parcours.</p>
