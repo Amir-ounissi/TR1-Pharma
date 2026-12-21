@@ -56,7 +56,7 @@ function detail(label: string, value: string, warning = false) {
 
 export default async function PharmacyCatalogueProductPage({ params }: ProductParams) {
   const { slug, ref } = await params;
-  const { admin, pharmacy, isLinkAccess, accessLinkHash } = await requirePharmacyCatalogue();
+  const { admin, pharmacy, isLinkAccess, accessLinkHash, draftScope } = await requirePharmacyCatalogue();
   const { brand, products } = await getCatalogueBrandForPharmacy(pharmacy.id, slug, admin, accessLinkHash);
   const product = findPublicProduct(ref);
   if (!product || product.brand !== brand.name) notFound();
@@ -142,7 +142,7 @@ export default async function PharmacyCatalogueProductPage({ params }: ProductPa
                   {" "}unité{(quantityGroup?.minimum_total_units ?? firstOrderQuantity(privateProduct.min_quantity, privateProduct.quantity_step)) > 1 ? "s" : ""}
                 </p>
                 {quantityGroup ? <p className="mt-1 text-[10px] leading-4 text-[#c1cdd8]">
-                  Minimum sur les cinq masques cumulés, commandes par multiples de {quantityGroup.quantity_multiple}.
+                  Minimum cumulé sur les références accessibles de cette gamme. Total par multiples de {quantityGroup.quantity_multiple}.
                 </p> : <p className="mt-1 text-[10px] leading-4 text-[#c1cdd8]">
                   Commande par multiples de {privateProduct.quantity_step} unité{privateProduct.quantity_step > 1 ? "s" : ""}.
                 </p>}
@@ -179,12 +179,8 @@ export default async function PharmacyCatalogueProductPage({ params }: ProductPa
                 ? "Prix indicatifs. Le montant définitif est confirmé après vérification de la demande."
                 : "Conditions contractuelles de votre officine."}
             </p>
-            {isLinkAccess ? (
-              <Link href="/catalogue" className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-[#e99055] px-5 text-sm font-extrabold text-[#142941] hover:bg-[#f4a779]">
-                Ajouter depuis le catalogue
-              </Link>
-            ) : (
               <PharmacyProductActions
+                draftScope={draftScope}
                 productId={privateProduct.id}
                 name={privateProduct.name}
                 minQuantity={privateProduct.min_quantity}
@@ -193,7 +189,6 @@ export default async function PharmacyCatalogueProductPage({ params }: ProductPa
                 collectiveQuantityMultiple={quantityGroup?.quantity_multiple ?? null}
                 initialFavorite={initialFavorite}
               />
-            )}
           </section>
         </div>
       </div>

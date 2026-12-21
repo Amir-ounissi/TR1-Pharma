@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ExitCatalogueButton } from "@/components/catalogue/link-cart";
 import { Building2, Clock3, FileSpreadsheet, ScanBarcode } from "lucide-react";
 import { getCatalogueBrands, getCatalogueBrandForPharmacy, requirePharmacyCatalogue } from "@/lib/private-catalogue";
 import { disconnectPharmacyCatalogue } from "@/app/catalogue/actions";
@@ -11,7 +12,7 @@ export default async function PrivateCatalogueHome({
   searchParams,
 }: { searchParams: Promise<{ reprendre?: string }> }) {
   const { reprendre } = await searchParams;
-  const { admin, pharmacy, isLinkAccess, accessLinkHash } = await requirePharmacyCatalogue();
+  const { admin, pharmacy, isLinkAccess, accessLinkHash, draftScope } = await requirePharmacyCatalogue();
   const commercialConditions = await getCommercialContext(admin, accessLinkHash);
   const workspace = isLinkAccess
     ? { lines: [], recent_requests: [] }
@@ -38,14 +39,14 @@ export default async function PrivateCatalogueHome({
           <span className="rounded-full bg-[#eaf1eb] px-2.5 py-1 text-[10px] font-bold text-[#476b55]">{isLinkAccess ? "Accès privé actif" : "Accès professionnel actif"}</span>
         </div>
         <form action={disconnectPharmacyCatalogue}>
-          <button className="text-xs font-semibold text-[#69717d] underline-offset-4 hover:text-[#0e1d31] hover:underline">{isLinkAccess ? "Quitter le catalogue" : "Se déconnecter"}</button>
+          <ExitCatalogueButton byLink={isLinkAccess} />
         </form>
       </div>
 
       <div className="flex flex-wrap justify-end gap-2">
         <Link href="/catalogue/comparer#scanner-ean"
           className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#142941] px-4 text-sm font-extrabold text-white hover:bg-[#213c5c]">
-          <ScanBarcode size={18} aria-hidden="true" /> Scanner un produit
+          <ScanBarcode size={18} aria-hidden="true" /> Réassortir par EAN
         </Link>
         <Link href="/catalogue/comparer"
           className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#dce3e5] bg-white px-3 text-xs font-bold text-[#142941] hover:bg-[#f4f6f6]">
@@ -59,6 +60,7 @@ export default async function PrivateCatalogueHome({
 
       <PrivateMultiBrandOrderForm
         key={isLinkAccess ? "private-link-catalogue" : reprendre ?? "catalogue"}
+        draftScope={draftScope}
         products={orderProducts}
         commercialConditions={commercialConditions}
         initialFavoriteIds={favoriteIds as string[]}

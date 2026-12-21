@@ -81,3 +81,14 @@
 @media (prefers-reduced-motion: reduce) {
   .tr1-catalogue :is(button, a) { transition: none; }
 }
+
+.tr1-catalogue #implantation[open] > summary svg { transform: rotate(180deg); }
+.tr1-catalogue #implantation summary::-webkit-details-marker { display: none; }
+@media print {
+  .tr1-catalogue:has(#implantation[open]) > :is(header, footer),
+  .tr1-catalogue:has(#implantation[open]) main :is(div, form, nav, section):not(:has(#implantation), #implantation *),
+  .tr1-catalogue #implantation[open] > summary,
+  .tr1-catalogue #implantation[open] button { display: none !important; }
+  .tr1-catalogue #implantation { border: 0; }
+  .tr1-catalogue #implantation input { min-height: 0; border: 0; padding: 0; }
+}

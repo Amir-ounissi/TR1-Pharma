@@ -1,5 +1,6 @@
 "use client";
 
+import { addToTabCart } from "@/lib/catalogue-tab-cart";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { Heart, Plus, Minus, ShoppingCart } from "lucide-react";
@@ -10,6 +11,7 @@ const PRESET_QUANTITIES = [6, 12, 18, 24, 48] as const;
 
 /** Achat depuis la fiche sans retour forcé à la liste des produits. */
 export function PharmacyProductActions({
+  draftScope,
   productId,
   name,
   minQuantity,
@@ -18,6 +20,7 @@ export function PharmacyProductActions({
   collectiveQuantityMultiple,
   initialFavorite,
 }: {
+  draftScope?: string;
   productId: string;
   name: string;
   minQuantity: number;
@@ -43,6 +46,11 @@ export function PharmacyProductActions({
 
   const addToCart = () => {
     if (!valid || busy) return;
+    if (draftScope) {
+      const problem = addToTabCart(draftScope, productId, quantity);
+      setFeedback(problem ?? (quantity + " unité(s) ajoutée(s) au panier de cet onglet."));
+      return;
+    }
     setFeedback("");
     startTransition(async () => {
       const result = await addCatalogueProductToCart(productId, quantity);
@@ -103,12 +111,12 @@ export function PharmacyProductActions({
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#e99055] px-5 text-sm font-extrabold text-[#142941] hover:bg-[#f4a779] disabled:cursor-not-allowed disabled:opacity-50">
           <Plus size={17} aria-hidden="true"/> {busy ? "Enregistrement…" : "Ajouter au panier"}
         </button>
-        <button type="button" onClick={toggleFavorite} disabled={busy}
+        {!draftScope && <button type="button" onClick={toggleFavorite} disabled={busy}
           aria-pressed={favorite} title={favorite ? "Retirer des favoris" : "Ajouter aux favoris"}
           className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/25 px-3 text-xs font-bold text-white hover:bg-white/10 disabled:opacity-50">
           <Heart size={16} fill={favorite ? "currentColor" : "none"} aria-hidden="true"/>
           {favorite ? "Favori enregistré" : "Favoris"}
-        </button>
+        </button>}
       </div>
       {feedback ? (
         <p role="status" className="text-[11px] font-semibold text-[#c4ebd0]">{feedback}</p>
