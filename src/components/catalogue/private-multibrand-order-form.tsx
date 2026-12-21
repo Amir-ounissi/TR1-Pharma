@@ -1,6 +1,9 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { saveTabCart } from "@/lib/catalogue-tab-cart";
+import { useLinkCart } from "./link-cart";
+import { ImplantationPlanner } from "./implantation-planner";
 import { CataloguePackshot } from "@/components/catalogue/catalogue-packshot";
 import { OnlineDemandBadge } from "@/components/catalogue/online-demand-badge";
 import Link from "next/link";
@@ -16,6 +19,10 @@ import { KOREAN_FRANCO, koreanFrancoProgress } from "@/lib/catalogue-shipping";
 export type PrivateMultiBrandProduct = PharmacyProductWithVisuals;
 
 type ProductTier = CatalogProduct["pricing"]["tiers"][number];
+let lastList: {
+  scope: string; query: string; brandFilter: string; categoryFilter: string;
+  sort: string; viewMode: "cards" | "list"; y: number;
+} | null = null;
 const QUICK_QUANTITIES = [6, 12, 18, 24, 48] as const;
 
 function priceRangeForTier(tier: ProductTier | null) {
@@ -59,6 +66,7 @@ type TierUpsellOffer = {
   nextUnitPrice: string | null;
   currentSavingsCents: number | null;
   nextDiscountCents: number | null;
+  orderDeltaCents: number | null;
   grouped: boolean;
   minimumToReach: boolean;
   needsPackingMultiple: boolean;
@@ -148,6 +156,11 @@ function ProductQuantityControl({
                 Remise supplémentaire sur le volume futur{tierOffer.grouped ? " de la gamme" : ""} : {euroHT(tierOffer.nextDiscountCents / 100)} HT
               </p>
             ) : null}
+            {tierOffer.orderDeltaCents !== null && (
+              <p className="font-bold text-[#142941]">
+                Écart sur le panier actuel · {tierOffer.orderDeltaCents > 0 ? "+" : ""}{euroHT(tierOffer.orderDeltaCents / 100)} HT
+              </p>
+            )}
             {tierOffer.targetQuantity !== null ? (
               <button type="button"
                 onClick={() => onSetQuantity(quantity + tierOffer.missingUnits)}
@@ -189,6 +202,7 @@ function ProductQuantityControl({
 }
 
 export function PrivateMultiBrandOrderForm({
+  draftScope,
   products,
   initialBrandSlug,
   initialProductId,
@@ -200,6 +214,7 @@ export function PrivateMultiBrandOrderForm({
   enableAccountFeatures = true,
   requiresRequesterDetails = false,
 }: {
+  draftScope?: string;
   products: PrivateMultiBrandProduct[];
   initialBrandSlug?: string;
   initialProductId?: string;
@@ -212,7 +227,7 @@ export function PrivateMultiBrandOrderForm({
   requiresRequesterDetails?: boolean;
 }) {
   const [state, action, pending] = useActionState(sendMultiBrandCatalogueRequest, { error: "" });
-  const [quantities, setQuantities] = useState<Record<string, number>>(() => {
+  const [accountQuantities, setAccountQuantities] = useState<Record<string, number>>(() => {
     const allowed = new Map(products.map((product) => [product.id, product]));
     const restored: Record<string, number> = {};
     for (const line of initialCartLines.slice(0, 40)) {
@@ -244,6 +259,16 @@ export function PrivateMultiBrandOrderForm({
     }
     return restored;
   });
+  const tabQuantities = useLinkCart(draftScope, products);
+  const quantities = tabQuantities ?? accountQuantities;
+  const replaceCart = (next: Record<string, number>) => {
+    if (draftScope) {
+      saveTabCart(draftScope, next);
+    } else {
+      setSaveStatus("saving");
+      setAccountQuantities(next);
+    }
+  };
   const [query, setQuery] = useState("");
   const [brandFilter, setBrandFilter] = useState(initialBrandSlug ?? "all");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -255,7 +280,26 @@ export function PrivateMultiBrandOrderForm({
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
   const [saveStatus, setSaveStatus] = useState<"saved" | "saving" | "error">("saved");
 
-  // Le nombre total d'une collection mutualisée (ex. cinq masques Biodance)
+  // Filters live in RAM only. Restore the exact position once after a product detour.
+  const rememberList = () => {
+    if (draftScope) lastList = { scope: draftScope, query, brandFilter, categoryFilter, sort, viewMode, y: window.scrollY };
+  };
+  useEffect(() => {
+    const saved = lastList;
+    if (!saved || saved.scope !== draftScope || window.location.hash) return;
+    const frame = requestAnimationFrame(() => {
+      lastList = null;
+      setQuery(saved.query);
+      setBrandFilter(saved.brandFilter);
+      setCategoryFilter(saved.categoryFilter);
+      setSort(saved.sort);
+      setViewMode(saved.viewMode);
+      requestAnimationFrame(() => window.scrollTo(0, saved.y));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [draftScope]);
+
+  // Le nombre total d'une collection mutualisée
   // détermine les paliers de toutes ses références.
   const volumeGroups = commercialConditions.quantity_groups;
   const groupByProduct = useMemo(() => {
@@ -396,6 +440,9 @@ export function PrivateMultiBrandOrderForm({
       nextUnitPrice: nextPrice ? formatPriceRange(nextPrice.min, nextPrice.max) : null,
       currentSavingsCents,
       nextDiscountCents,
+      orderDeltaCents: nextDiscountCents !== null && currentTier
+        ? Math.round((priceRangeForTier(currentTier)?.min ?? 0) * 100) * missingUnits - nextDiscountCents
+        : null,
       grouped: Boolean(group),
       minimumToReach,
       needsPackingMultiple,
@@ -565,8 +612,8 @@ export function PrivateMultiBrandOrderForm({
 
   const setQuantity = (product: PrivateMultiBrandProduct, next: number) => {
     const safeNext = Number.isFinite(next) ? Math.max(0, Math.min(5000, next)) : 0;
-    if (enableAccountFeatures) setSaveStatus("saving");
-    setQuantities((previous) => ({ ...previous, [product.id]: safeNext }));
+    if (safeNext && !quantities[product.id] && maxReferencesReached) return;
+    replaceCart({ ...quantities, [product.id]: safeNext });
   };
 
   const add = (product: PrivateMultiBrandProduct) => {
@@ -583,14 +630,21 @@ export function PrivateMultiBrandOrderForm({
   };
 
   return (
-    <form action={action} className="space-y-5 pb-24 lg:pb-0">
+    <>
+    <ImplantationPlanner products={products} groups={volumeGroups} cart={quantities} pending={pending}
+      apply={(next) => {
+        replaceCart(next);
+        requestAnimationFrame(() => document.getElementById("panier")?.scrollIntoView({ block: "start" }));
+      }} />
+    <form action={action} className="space-y-5 pb-24 lg:pb-0"
+      onSubmit={() => { if (draftScope) saveTabCart(draftScope, quantities, true); }}>
       <header className="space-y-1 px-1">
         <h2 className="text-xl font-black tracking-tight text-[#142941]">Catalogue produits</h2>
         <p className="text-xs font-bold text-[#476b55]">
           Franco dès 250 € HT remisé sur le panier cumulé Biodance, Beauty of Joseon et Dr. Althea.
         </p>
         <p role="status" className="text-xs text-[#69717d]">
-          {!enableAccountFeatures ? "Panier temporaire · il sera transmis avec votre demande et ne sera pas conservé après fermeture." :
+          {!enableAccountFeatures ? "Panier temporaire conservé dans cet onglet pendant la consultation des fiches. Il sera effacé après transmission ou déconnexion." :
             saveStatus === "saving" ? "Enregistrement automatique du panier…" :
             saveStatus === "error" ? "La sauvegarde a échoué. Vérifiez votre connexion." :
             selected.length ? "Panier sauvegardé · retrouvez-le à votre prochaine connexion." :
@@ -647,6 +701,7 @@ export function PrivateMultiBrandOrderForm({
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#69717d]">
             <div>
               <p className="font-semibold">{visible.length} références affichées · {selected.length} sélectionnées · 40 maximum</p>
+              {maxReferencesReached && <p className="mt-1 text-[#924418]">Limite de 40 références. Retirez une ligne pour en ajouter une autre. Le franco est calculé par panier.</p>}
               <p className="mt-1">Tarifs HT · Conditionnement et paliers selon chaque marque</p>
             </div>
             <div role="group" aria-label="Mode d'affichage des produits"
@@ -709,7 +764,7 @@ export function PrivateMultiBrandOrderForm({
                           <p className="mt-1.5 text-[11px] text-[#69717d]">{product.format || "Format non renseigné"}</p>
                           <OnlineDemandBadge ean={product.ean} productId={product.id} />
                           <p className="mt-1 break-all text-[10px] text-[#89939b]">
-                            Réf. {product.sku}{product.ean ? " · EAN " + product.ean : ""}
+                            Réf. {product.sku}{product.ean ? " · EAN " + product.ean : " · EAN à confirmer"}
                           </p>
                         </div>
 
@@ -733,7 +788,7 @@ export function PrivateMultiBrandOrderForm({
 
                         <div className="mt-auto space-y-3 pt-4">
                           {product.product_detail_href ? (
-                            <Link href={product.product_detail_href}
+                            <Link href={product.product_detail_href} onNavigate={rememberList}
                               className="inline-flex min-h-8 items-center text-xs font-bold text-[#142941] underline underline-offset-4 hover:text-[#a14e14]">
                               Fiche produit
                             </Link>
@@ -788,10 +843,10 @@ export function PrivateMultiBrandOrderForm({
                         </p>
                         <OnlineDemandBadge ean={product.ean} productId={product.id} compact />
                         <p className="break-all text-[9px] leading-4 text-[#89939b]">
-                          {product.ean ? "EAN " + product.ean + " · " : ""}TVA {product.vat_rate} %
+                          {product.ean ? "EAN " + product.ean + " · " : "EAN à confirmer · "}TVA {product.vat_rate} %
                         </p>
                         {product.product_detail_href ? (
-                          <Link href={product.product_detail_href}
+                          <Link href={product.product_detail_href} onNavigate={rememberList}
                             className="mt-1 inline-flex min-h-6 items-center text-[10px] font-bold text-[#142941] underline underline-offset-2 hover:text-[#a14e14]">
                             Fiche produit
                           </Link>
@@ -862,7 +917,7 @@ export function PrivateMultiBrandOrderForm({
               <p className="text-xs text-[#d5dde7]">{selected.length} référence{selected.length > 1 ? "s" : ""} · {quantityTotal} unité{quantityTotal > 1 ? "s" : ""} · {selectedByBrand.length} marque{selectedByBrand.length > 1 ? "s" : ""}</p>
             </div>
             {selected.length ? (
-              <button type="button" onClick={() => { if (enableAccountFeatures) setSaveStatus("saving"); setQuantities({}); }}
+              <button type="button" onClick={() => replaceCart({})}
                 className="rounded-lg p-2 text-white/70 hover:bg-white/10 hover:text-white" aria-label="Vider le panier">
                 <Trash2 size={18} />
               </button>
@@ -1053,5 +1108,6 @@ export function PrivateMultiBrandOrderForm({
         </div>
       </div>
     </form>
+    </>
   );
 }

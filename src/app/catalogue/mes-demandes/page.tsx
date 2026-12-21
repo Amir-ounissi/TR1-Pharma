@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SubmittedCart } from "@/components/catalogue/link-cart";
 import { euroHT, requirePharmacyCatalogue } from "@/lib/private-catalogue";
 import { getBuyerWorkspace } from "@/lib/catalogue-buyer-workspace";
 
@@ -16,7 +17,7 @@ export default async function PharmacyRequestsPage({
 }: { searchParams: Promise<{ envoyee?: string; marques?: string }> }) {
   const { envoyee, marques } = await searchParams;
   const submittedBrandCount = Math.max(1, Math.min(20, Number(marques) || 1));
-  const { pharmacy, catalog, admin, isLinkAccess } = await requirePharmacyCatalogue();
+  const { pharmacy, catalog, admin, isLinkAccess, draftScope } = await requirePharmacyCatalogue();
   const workspace = isLinkAccess
     ? { lines: [], recent_requests: [] }
     : await getBuyerWorkspace(admin);
@@ -33,6 +34,7 @@ export default async function PharmacyRequestsPage({
         <h1 className="mt-2 text-4xl font-black tracking-tight">{isLinkAccess ? "Suivi des demandes" : "Mes demandes"}</h1>
         <p className="mt-3 text-sm text-[#69717d]">Une demande reçue ne constitue pas encore une commande confirmée par le laboratoire.</p>
       </div>
+      {envoyee === "1" && draftScope ? <SubmittedCart scope={draftScope} /> : null}
       {envoyee === "1" ? <p role="status" className="rounded-xl border border-[#4f7a58]/30 bg-[#edf7ee] p-4 text-sm font-semibold text-[#315638]">{submittedBrandCount > 1 ? `Votre panier a été réparti automatiquement en ${submittedBrandCount} demandes distinctes, une par marque.` : "Votre demande a été enregistrée et transmise à TR1 PHARMA."}</p> : null}
       <div className="overflow-hidden rounded-xl border border-[#0e1d31]/10 bg-white">
         {requests.length ? (

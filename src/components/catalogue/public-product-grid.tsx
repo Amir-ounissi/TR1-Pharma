@@ -54,9 +54,9 @@ const allProducts: DisplayProduct[] = publicCatalogueProducts;
 const brands = ["Toutes les marques", "Beauty of Joseon", "Dr. Althea", "Biodance"];
 
 const themes: Record<string, BrandTheme> = {
-  "Beauty of Joseon": { bg: "#eee9de", ink: "#5d4a36", border: "#c6b496", short: "BEAUTY OF JOSEON", detail: "Soins coréens inspirés des rituels traditionnels" },
-  "Dr. Althea": { bg: "#e7eee9", ink: "#3d6757", border: "#b7cabc", short: "Dr. Althea", detail: "Soins visage, sérums et rituels apaisants" },
-  "Biodance": { bg: "#f2e8ec", ink: "#8b5a6c", border: "#d9bfca", short: "BIODANCE", detail: "Masques hydrogel et soins du visage" },
+  "Beauty of Joseon": { bg: "#eee9de", ink: "#5d4a36", border: "#c6b496", short: "BEAUTY OF JOSEON", detail: "Routine courte pour découvrir les soins coréens, du nettoyant au contour des yeux" },
+  "Dr. Althea": { bg: "#e7eee9", ink: "#3d6757", border: "#b7cabc", short: "Dr. Althea", detail: "Crèmes et brumes pour compléter le rayon des soins apaisants" },
+  "Biodance": { bg: "#f2e8ec", ink: "#8b5a6c", border: "#d9bfca", short: "BIODANCE", detail: "Masques hydrogel à l’unité et soins complémentaires pour le visage" },
   "VK SWISS": { bg: "#e9edf1", ink: "#263d56", border: "#c6d0db", short: "VK SWISS", detail: "Compléments alimentaires" },
 };
 

@@ -33,9 +33,16 @@ export default function PharmacieStorefront() {
             Explorez les gammes Dr. Althea, Beauty of Joseon et Biodance.
             Les prix et conditions commerciales sont réservés aux pharmacies autorisées.
           </p>
+          <p className="mt-3 text-sm leading-6 text-[#d5dde7]">
+            Dans votre espace privé, composez un test en rayon et estimez le budget,
+            la marge et le rythme de vente nécessaire selon vos propres hypothèses.
+          </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href="#produits" className="shop-primary-action inline-flex min-h-12 items-center gap-2 px-5 text-sm">
               Explorer les gammes <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+            <Link href="/catalogue#implantation" className="shop-secondary-action inline-flex min-h-12 items-center rounded-md border border-white/40 px-4 text-sm">
+              Implanter une gamme
             </Link>
             <Link href="/catalogue/connexion" className="inline-flex min-h-12 items-center gap-2 rounded-md border border-white/35 px-5 text-sm font-bold text-white transition hover:bg-white/10">
               <LockKeyhole size={16} aria-hidden="true" /> Connexion professionnelle

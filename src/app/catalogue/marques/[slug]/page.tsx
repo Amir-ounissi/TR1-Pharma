@@ -15,7 +15,7 @@ export default async function PharmacyBrandPage({
 }) {
   const { slug } = await params;
   const { produit } = await searchParams;
-  const { admin, pharmacy, isLinkAccess, accessLinkHash } = await requirePharmacyCatalogue();
+  const { admin, pharmacy, isLinkAccess, accessLinkHash, draftScope } = await requirePharmacyCatalogue();
   const commercialConditions = await getCommercialContext(admin, accessLinkHash);
   const workspace = isLinkAccess
     ? { lines: [], recent_requests: [] }
@@ -72,6 +72,7 @@ export default async function PharmacyBrandPage({
       </div>
       <div id="produits"><PrivateMultiBrandOrderForm
         key={brand.slug}
+        draftScope={draftScope}
         products={orderProducts}
         commercialConditions={commercialConditions}
         initialFavoriteIds={(favoriteIds ?? []) as string[]}
