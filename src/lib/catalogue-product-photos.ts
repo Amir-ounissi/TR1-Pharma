@@ -578,6 +578,7 @@ export const productGalleryByEan: Record<string, string[]> = {
       "https://www.kalista-parfums.com/236848-thickbox_default/radiant-vita-niacinamide-real-deep-mask.jpg"
   ],
   "8809891184569": [
+      productPhotoByEan["8809891184569"].url,
       "https://lilabeauty.com.au/cdn/shop/files/buy-biodance-refreshing-sea-scalp-real-deep-mask-34g-at-lila-beauty-korean-and-japanese-beauty-skin-care-868247_800x.jpg?v=1747441936",
       "https://www.tjhughes.co.uk/cdn/shop/files/10060773.jpg?v=1777380177"
   ],
