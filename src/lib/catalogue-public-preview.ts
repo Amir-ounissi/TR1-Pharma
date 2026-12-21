@@ -6,6 +6,8 @@ export type PublicPreviewProduct = {
   category: string;
   format: string;
   ean: string;
+  // Conserver les liens déjà diffusés pour les fiches initialement publiées sans EAN.
+  keepNameKey?: boolean;
 };
 export const publicPreviewProducts: PublicPreviewProduct[] = [
   {
@@ -321,7 +323,8 @@ export const publicPreviewProducts: PublicPreviewProduct[] = [
     "name": "Caviar PDRN Eye Patches",
     "category": "Masques contour des yeux",
     "format": "30 paires",
-    "ean": ""
+    "ean": "8809891186631",
+    "keepNameKey": true
   },
   {
     "brand": "Biodance",
@@ -363,21 +366,24 @@ export const publicPreviewProducts: PublicPreviewProduct[] = [
     "name": "Collagen Peptide Eye Patches",
     "category": "Masques contour des yeux",
     "format": "30 paires",
-    "ean": ""
+    "ean": "8809891186655",
+    "keepNameKey": true
   },
   {
     "brand": "Biodance",
     "name": "Collagen Peptide Jelly Serum Mist",
     "category": "Brumes",
     "format": "50 ml",
-    "ean": ""
+    "ean": "8809891186570",
+    "keepNameKey": true
   },
   {
     "brand": "Biodance",
     "name": "Collagen Peptide Liposome Bubble Booster",
     "category": "Sérums",
     "format": "95 ml",
-    "ean": ""
+    "ean": "8809891187676",
+    "keepNameKey": true
   },
   {
     "brand": "Biodance",
@@ -398,7 +404,8 @@ export const publicPreviewProducts: PublicPreviewProduct[] = [
     "name": "Hydro Cera-nol Serum",
     "category": "Sérums",
     "format": "30 ml",
-    "ean": ""
+    "ean": "8809891185184",
+    "keepNameKey": true
   },
   {
     "brand": "Biodance",
@@ -419,21 +426,24 @@ export const publicPreviewProducts: PublicPreviewProduct[] = [
     "name": "Pore Perfecting Collagen Peptide Cream",
     "category": "Crèmes",
     "format": "50 ml",
-    "ean": ""
+    "ean": "8809891184330",
+    "keepNameKey": true
   },
   {
     "brand": "Biodance",
     "name": "Pore Perfecting Collagen Peptide Serum",
     "category": "Sérums",
     "format": "30 ml",
-    "ean": ""
+    "ean": "8809891184316",
+    "keepNameKey": true
   },
   {
     "brand": "Biodance",
     "name": "Radiant Vita Niacinamide Cream",
     "category": "Crèmes",
     "format": "50 ml",
-    "ean": ""
+    "ean": "8809891185078",
+    "keepNameKey": true
   },
   {
     "brand": "Biodance",
@@ -447,7 +457,8 @@ export const publicPreviewProducts: PublicPreviewProduct[] = [
     "name": "Radiant Vita Niacinamide Serum",
     "category": "Sérums",
     "format": "30 ml",
-    "ean": ""
+    "ean": "8809891185009",
+    "keepNameKey": true
   },
   {
     "brand": "Biodance",
@@ -461,7 +472,8 @@ export const publicPreviewProducts: PublicPreviewProduct[] = [
     "name": "Refreshing Sea Kelp Serum",
     "category": "Sérums",
     "format": "30 ml",
-    "ean": ""
+    "ean": "8809891185030",
+    "keepNameKey": true
   },
   {
     "brand": "Biodance",

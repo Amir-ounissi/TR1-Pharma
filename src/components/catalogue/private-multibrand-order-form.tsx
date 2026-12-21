@@ -133,7 +133,7 @@ function ProductQuantityControl({
         )}
         {quantity === 0 ? <input type="hidden" name={"quantity_" + product.id} value="0" /> : null}
         {tierOffer && quantity > 0 ? (
-          <div className={`min-w-[175px] flex-1 rounded-lg border border-[#f0dfc6] bg-[#fffaf2] px-3 py-2.5 text-[11px] leading-5 text-[#523b2b] ${compact ? "text-left" : ""}`}>
+          <div className={`min-w-[160px] flex-1 rounded-lg border border-[#f0dfc6] bg-[#fffaf2] px-3 py-2.5 text-[11px] leading-5 text-[#523b2b] ${compact ? "text-left" : ""}`}>
             {tierOffer.targetQuantity !== null ? (
               <>
                 <p className="font-semibold">
@@ -181,7 +181,7 @@ function ProductQuantityControl({
         {presets.map((preset) => (
           <button type="button" key={preset} onClick={() => onSetQuantity(preset)}
             disabled={quantity === 0 && maxReferencesReached} aria-pressed={quantity === preset}
-            className={`min-h-8 min-w-9 rounded-md border px-2 text-[10px] font-bold transition disabled:opacity-30 ${quantity === preset ? "border-[#142941] bg-[#142941] text-white" : "border-[#dce3ea] text-[#142941] hover:bg-[#f5eee6]"}`}>
+            className={`min-h-9 min-w-9 rounded-md border px-2 text-[10px] font-bold transition disabled:opacity-30 ${quantity === preset ? "border-[#142941] bg-[#142941] text-white" : "border-[#dce3ea] text-[#142941] hover:bg-[#f5eee6]"}`}>
             {preset}
           </button>
         ))}
@@ -636,15 +636,15 @@ export function PrivateMultiBrandOrderForm({
         replaceCart(next);
         requestAnimationFrame(() => document.getElementById("panier")?.scrollIntoView({ block: "start" }));
       }} />
-    <form action={action} className="space-y-5 pb-24 lg:pb-0"
+    <form action={action} className="shop-order space-y-5 pb-28 lg:pb-0"
       onSubmit={() => { if (draftScope) saveTabCart(draftScope, quantities, true); }}>
-      <header className="space-y-1 px-1">
-        <h2 className="text-xl font-black tracking-tight text-[#142941]">Catalogue produits</h2>
+      <header className="shop-order-head space-y-1 pt-3">
+        <h2 className="text-xl font-black tracking-tight text-[#142941]">Produits et tarifs</h2>
         <p className="text-xs font-bold text-[#476b55]">
-          Franco dès 250 € HT remisé sur le panier cumulé Biodance, Beauty of Joseon et Dr. Althea.
+          Franco dès 250 € HT après remise, en cumulant Biodance, Beauty of Joseon et Dr. Althea.
         </p>
-        <p role="status" className="text-xs text-[#69717d]">
-          {!enableAccountFeatures ? "Panier temporaire conservé dans cet onglet pendant la consultation des fiches. Il sera effacé après transmission ou déconnexion." :
+        <p role="status" className="text-xs text-[#566676]">
+          {!enableAccountFeatures ? "Votre panier reste dans cet onglet jusqu’à l’envoi ou à la déconnexion." :
             saveStatus === "saving" ? "Enregistrement automatique du panier…" :
             saveStatus === "error" ? "La sauvegarde a échoué. Vérifiez votre connexion." :
             selected.length ? "Panier sauvegardé · retrouvez-le à votre prochaine connexion." :
@@ -657,13 +657,13 @@ export function PrivateMultiBrandOrderForm({
         ) : null}
       </header>
 
-      <div className="grid gap-3 rounded-xl border border-[#e2e7ec] bg-white p-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_170px_160px_150px] sm:p-4">
+      <div className="shop-filter-fields">
         <label className="flex items-center gap-3 rounded-lg border border-[#e2e7ec] bg-[#faf9f6] px-3">
-          <Search size={18} className="shrink-0 text-[#69717d]" aria-hidden="true" />
+          <Search size={18} className="shrink-0 text-[#566676]" aria-hidden="true" />
           <span className="sr-only">Rechercher un produit, EAN ou référence</span>
           <input type="search" value={query} onChange={(event) => setQuery(event.target.value)}
             placeholder="Produit, marque, EAN, référence…"
-            className="min-h-11 w-full bg-transparent text-sm outline-none placeholder:text-[#69717d]" />
+            className="min-h-11 w-full bg-transparent text-sm outline-none placeholder:text-[#566676]" />
         </label>
         <label className="flex items-center gap-2 rounded-lg border border-[#e2e7ec] bg-[#faf9f6] px-3">
           <span className="sr-only">Filtrer par marque</span>
@@ -682,7 +682,7 @@ export function PrivateMultiBrandOrderForm({
           </select>
         </label>
         <label className="flex items-center gap-2 rounded-lg border border-[#e2e7ec] bg-[#faf9f6] px-3">
-          <SlidersHorizontal size={16} className="shrink-0 text-[#69717d]" aria-hidden="true" />
+          <SlidersHorizontal size={16} className="shrink-0 text-[#566676]" aria-hidden="true" />
           <span className="sr-only">Trier les produits</span>
           <select className="min-h-11 w-full bg-transparent text-xs font-bold outline-none"
             value={sort} onChange={(event) => setSort(event.target.value)}>
@@ -698,7 +698,7 @@ export function PrivateMultiBrandOrderForm({
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#69717d]">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#566676]">
             <div>
               <p className="font-semibold">{visible.length} références affichées · {selected.length} sélectionnées · 40 maximum</p>
               {maxReferencesReached && <p className="mt-1 text-[#924418]">Limite de 40 références. Retirez une ligne pour en ajouter une autre. Le franco est calculé par panier.</p>}
@@ -727,7 +727,7 @@ export function PrivateMultiBrandOrderForm({
 
           <div id="liste-produits" className="space-y-2">
             {viewMode === "cards" ? (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 {visible.map((product) => {
                   const quantity = quantities[product.id] ?? 0;
                   const referenceQuantity = quantity || product.min_quantity;
@@ -744,9 +744,9 @@ export function PrivateMultiBrandOrderForm({
                   return (
                     <article key={product.id}
                       className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#e2e7ec] bg-white transition hover:border-[#cbd5d6] hover:shadow-[0_12px_28px_-24px_rgba(14,29,49,.45)]">
-                      <div className="relative overflow-hidden bg-[#fbfaf8]">
+                      <div className="shop-order-picture relative overflow-hidden bg-[#fbfaf8]">
                         <CataloguePackshot src={product.image_url} alt={product.brand_name + " " + product.name} />
-                        <span className="absolute left-3 top-3 max-w-[80%] truncate rounded-full border border-white/70 bg-white/90 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[.1em] text-[#ad4b08] backdrop-blur">
+                        <span className="absolute left-3 top-3 max-w-[70%] truncate rounded-full border border-white/70 bg-white/90 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[.1em] text-[#ad4b08] backdrop-blur">
                           {product.brand_name}
                         </span>
                         {enableAccountFeatures ? (<button type="button" onClick={() => void toggleFavorite(product)}
@@ -759,11 +759,11 @@ export function PrivateMultiBrandOrderForm({
                       </div>
 
                       <div className="flex flex-1 flex-col p-3.5">
-                        <div className="min-h-[86px]">
+                        <div className="min-h-[100px]">
                           <h3 className="text-sm font-extrabold leading-5 text-[#0e1d31]">{product.name}</h3>
-                          <p className="mt-1.5 text-[11px] text-[#69717d]">{product.format || "Format non renseigné"}</p>
+                          <p className="mt-1.5 text-[11px] text-[#566676]">{product.format || "Format non renseigné"}</p>
                           <OnlineDemandBadge ean={product.ean} productId={product.id} />
-                          <p className="mt-1 break-all text-[10px] text-[#89939b]">
+                          <p className="mt-1 break-all text-[10px] shop-order-ref">
                             Réf. {product.sku}{product.ean ? " · EAN " + product.ean : " · EAN à confirmer"}
                           </p>
                         </div>
@@ -771,16 +771,16 @@ export function PrivateMultiBrandOrderForm({
                         <div className="mt-3 border-t border-[#edf0f1] pt-3">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <p className="text-[9px] font-bold uppercase tracking-wide text-[#7a8790]">
+                              <p className="text-[9px] font-bold uppercase tracking-wide text-[#536474]">
                                 {product.pricing.mode === "contractual" ? "Votre tarif HT" : "Prix indicatif HT"}
                               </p>
-                              <p className="mt-1 text-sm font-black leading-5 text-[#0e1d31]">{price}</p>
-                              <p className="mt-1 text-[10px] text-[#69717d]">
+                              <p className="shop-order-price mt-1">{price}</p>
+                              <p className="mt-1 text-[10px] text-[#566676]">
                                 {quantityPricingLabel}
                               </p>
-                              {lineTotal ? <p className="mt-1 text-[11px] font-bold text-[#142941]">Total ligne : {lineTotal} HT</p> : null}
+                              {lineTotal ? <p className="mt-1 text-[11px] font-bold text-[#142941]">Total de la ligne · {lineTotal} HT</p> : null}
                             </div>
-                            <span className="shrink-0 rounded-md bg-[#f5f6f6] px-2 py-1 text-[9px] font-semibold text-[#69717d]">
+                            <span className="shrink-0 rounded-md bg-[#f5f6f6] px-2 py-1 text-[9px] font-semibold text-[#566676]">
                               TVA {product.vat_rate} %
                             </span>
                           </div>
@@ -811,7 +811,7 @@ export function PrivateMultiBrandOrderForm({
               </div>
             ) : (
               <div className="space-y-2">
-                <div className="hidden items-center gap-3 rounded-lg bg-[#f4f5f5] px-4 py-2 text-[9px] font-extrabold uppercase tracking-[.1em] text-[#7a8790] md:grid md:grid-cols-[64px_minmax(0,1fr)_140px_260px]">
+                <div className="hidden items-center gap-3 rounded-lg bg-[#f4f5f5] px-4 py-2 text-[9px] font-extrabold uppercase tracking-[.1em] text-[#536474] md:grid md:grid-cols-[64px_minmax(0,1fr)_135px_205px] xl:grid-cols-[64px_minmax(0,1fr)_148px_255px]">
                   <span>Visuel</span>
                   <span>Produit / référence</span>
                   <span>Tarif HT</span>
@@ -832,17 +832,17 @@ export function PrivateMultiBrandOrderForm({
 
                   return (
                     <article key={product.id}
-                      className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-lg border border-[#e2e7ec] bg-white p-3 transition hover:border-[#cbd5d6] md:grid-cols-[64px_minmax(0,1fr)_140px_260px] md:gap-3 md:px-4">
+                      className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-lg border border-[#e2e7ec] bg-white p-3 transition hover:border-[#cbd5d6] md:grid-cols-[64px_minmax(0,1fr)_135px_205px] xl:grid-cols-[64px_minmax(0,1fr)_148px_255px] md:gap-3 md:px-4">
                       <CataloguePackshot src={product.image_url} alt={product.brand_name + " " + product.name} variant="list" />
 
                       <div className="min-w-0">
                         <p className="truncate text-[9px] font-extrabold uppercase tracking-[.12em] text-[#ad4b08]">{product.brand_name}</p>
                         <h3 className="mt-0.5 text-xs font-extrabold leading-4 text-[#0e1d31]">{product.name}</h3>
-                        <p className="mt-1 text-[10px] leading-4 text-[#69717d]">
+                        <p className="mt-1 text-[10px] leading-4 text-[#566676]">
                           {product.format || "Format non renseigné"} · Réf. {product.sku}
                         </p>
                         <OnlineDemandBadge ean={product.ean} productId={product.id} compact />
-                        <p className="break-all text-[9px] leading-4 text-[#89939b]">
+                        <p className="break-all text-[9px] leading-4 shop-order-ref">
                           {product.ean ? "EAN " + product.ean + " · " : "EAN à confirmer · "}TVA {product.vat_rate} %
                         </p>
                         {product.product_detail_href ? (
@@ -864,11 +864,11 @@ export function PrivateMultiBrandOrderForm({
 
                       <div className="col-span-2 flex items-center justify-between gap-3 border-t border-[#edf0f1] pt-2 md:col-span-1 md:block md:border-0 md:pt-0">
                         <div>
-                          <p className="text-[9px] font-bold uppercase tracking-wide text-[#7a8790]">
+                          <p className="text-[9px] font-bold uppercase tracking-wide text-[#536474]">
                             {product.pricing.mode === "contractual" ? "Votre tarif HT" : "Prix indicatif HT"}
                           </p>
-                          <p className="mt-0.5 text-xs font-black text-[#0e1d31]">{price}</p>
-                          <p className="mt-0.5 text-[10px] leading-4 text-[#69717d]">{quantityPricingLabel}</p>
+                          <p className="shop-order-price mt-0.5">{price}</p>
+                          <p className="mt-0.5 text-[10px] leading-4 text-[#566676]">{quantityPricingLabel}</p>
                           {lineTotal ? <p className="mt-1 text-[10px] font-bold text-[#142941]">Total : {lineTotal} HT</p> : null}
                         </div>
                       </div>
@@ -950,8 +950,8 @@ export function PrivateMultiBrandOrderForm({
                             <div className="flex items-start justify-between gap-3">
                               <div className="min-w-0">
                                 <p className="font-bold text-[#0e1d31]">{product.name}</p>
-                                <p className="mt-1 text-[#69717d]">{quantity} unité{quantity > 1 ? "s" : ""} · Réf. {product.sku}</p>
-                                <p className="mt-1 text-[10px] text-[#69717d]">
+                                <p className="mt-1 text-[#566676]">{quantity} unité{quantity > 1 ? "s" : ""} · Réf. {product.sku}</p>
+                                <p className="mt-1 text-[10px] text-[#566676]">
                                   {range ? formatPriceRange(range.min, range.max) + " HT / unité" : "Tarif à confirmer"}
                                 </p>
                                 {savings !== null && savings > 0 ? (
@@ -972,8 +972,8 @@ export function PrivateMultiBrandOrderForm({
             ) : (
               <div className="flex flex-col items-center gap-3 py-8 text-center">
                 <ShoppingCart size={31} strokeWidth={1.5} className="text-[#b4b8b7]" aria-hidden="true" />
-                <p className="text-sm font-bold text-[#69717d]">Votre panier est vide.</p>
-                <p className="text-xs text-[#69717d]">Ajoutez des références de plusieurs marques sans quitter cette page.</p>
+                <p className="text-sm font-bold text-[#566676]">Votre panier est vide.</p>
+                <p className="text-xs text-[#566676]">Ajoutez des références de plusieurs marques sans quitter cette page.</p>
               </div>
             )}
 
@@ -1038,7 +1038,7 @@ export function PrivateMultiBrandOrderForm({
                   </div>
                 ))}
                 {supplierSummaries.length === 0 ? (
-                  <p className="text-[11px] text-[#69717d]">Autres conditions fournisseurs et gratuités à confirmer. Le franco multimarque coréen s’applique dès 250 € HT remisé.</p>
+                  <p className="text-[11px] text-[#566676]">Autres conditions fournisseurs et gratuités à confirmer. Le franco multimarque coréen s’applique dès 250 € HT remisé.</p>
                 ) : null}
                 {[...groupErrors,...supplierErrors].map((message) => (
                   <p key={message} role="alert" className="rounded-md bg-[#fff1e6] p-2 text-[11px] font-bold text-[#8c4212]">{message}</p>
@@ -1048,7 +1048,7 @@ export function PrivateMultiBrandOrderForm({
 
             <div className="flex items-start justify-between gap-2 border-t border-[#e2e7ec] pt-4">
               <div>
-                <p className="text-xs text-[#69717d]">{priceSummaryTitle}</p>
+                <p className="text-xs text-[#566676]">{priceSummaryTitle}</p>
                 <p className="mt-1 text-xl font-black text-[#0e1d31]" aria-live="polite">{priceSummaryValue}</p>
                 {priceSummary.savingsCents > 0 ? (
                   <p className="mt-1 text-xs font-bold text-[#54705e]" aria-live="polite">Économie estimée sur les paliers : {euroHT(priceSummary.savingsCents / 100)} HT</p>
@@ -1061,7 +1061,7 @@ export function PrivateMultiBrandOrderForm({
               <section className="space-y-3 rounded-xl border border-[#dce3ea] bg-[#f9faf9] p-3" aria-label="Coordonnees du demandeur">
                 <div>
                   <h3 className="text-sm font-extrabold text-[#142941]">Vos coordonnées</h3>
-                  <p className="mt-1 text-[11px] leading-5 text-[#69717d]">Indiquez qui transmet cette demande. Aucun compte ne sera créé.</p>
+                  <p className="mt-1 text-[11px] leading-5 text-[#566676]">Indiquez qui transmet cette demande. Aucun compte ne sera créé.</p>
                 </div>
                 <label className="block space-y-1.5">
                   <span className="text-xs font-bold text-[#142941]">Nom et prénom</span>
@@ -1082,7 +1082,7 @@ export function PrivateMultiBrandOrderForm({
               {pending ? "Transmission en cours…" : "Transmettre mes demandes"}
               {!pending && <ShoppingBag size={17} aria-hidden="true" />}
             </button>
-            <p className="text-[11px] leading-5 text-[#69717d]">
+            <p className="text-[11px] leading-5 text-[#566676]">
               Économies calculées à quantité égale par rapport au premier palier. Franco multimarque dès 250 € HT remisé pour Biodance, Beauty of Joseon et Dr. Althea réunies. Une demande est créée par marque ; prix définitifs et éventuels frais de port confirmés avant validation.
             </p>
           </div>
@@ -1095,7 +1095,7 @@ export function PrivateMultiBrandOrderForm({
             <p className="truncate text-[11px] font-extrabold text-[#0e1d31]">
               {selected.length} réf. · {quantityTotal} unité{quantityTotal > 1 ? "s" : ""}
             </p>
-            <p className="truncate text-[11px] text-[#69717d]">{priceSummaryValue}</p>
+            <p className="truncate text-[11px] text-[#566676]">{priceSummaryValue}</p>
             {priceSummary.savingsCents > 0 ? <p className="truncate text-[10px] font-semibold text-[#54705e]">Économie estimée : {euroHT(priceSummary.savingsCents / 100)} HT</p> : null}
           </div>
           <a href="#panier" className="shrink-0 px-2 py-2 text-xs font-bold text-[#0e1d31] underline underline-offset-4">Panier</a>

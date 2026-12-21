@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ExitCatalogueButton } from "@/components/catalogue/link-cart";
-import { Building2, Clock3, FileSpreadsheet, ScanBarcode } from "lucide-react";
+import { Building2, ScanBarcode } from "lucide-react";
 import { getCatalogueBrands, getCatalogueBrandForPharmacy, requirePharmacyCatalogue } from "@/lib/private-catalogue";
 import { disconnectPharmacyCatalogue } from "@/app/catalogue/actions";
 import { PrivateMultiBrandOrderForm } from "@/components/catalogue/private-multibrand-order-form";
@@ -32,31 +32,23 @@ export default async function PrivateCatalogueHome({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#69717d]">
+      <div className="shop-account">
+        <div className="shop-account-info">
           <Building2 size={16} aria-hidden="true" />
           <span>{pharmacy.name}{pharmacy.city ? " · " + pharmacy.city : ""}</span>
-          <span className="rounded-full bg-[#eaf1eb] px-2.5 py-1 text-[10px] font-bold text-[#476b55]">{isLinkAccess ? "Accès privé actif" : "Accès professionnel actif"}</span>
+          <span className="font-medium">{isLinkAccess ? "Accès privé actif" : "Accès professionnel actif"}</span>
         </div>
         <form action={disconnectPharmacyCatalogue}>
           <ExitCatalogueButton byLink={isLinkAccess} />
         </form>
       </div>
 
-      <div className="flex flex-wrap justify-end gap-2">
-        <Link href="/catalogue/comparer#scanner-ean"
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#142941] px-4 text-sm font-extrabold text-white hover:bg-[#213c5c]">
-          <ScanBarcode size={18} aria-hidden="true" /> Réassortir par EAN
+      <header className="shop-order-heading">
+        <h1>Mon catalogue</h1>
+        <Link href="/catalogue/comparer#scanner-ean">
+          <ScanBarcode size={21} aria-hidden="true" /> Réassortir par EAN
         </Link>
-        <Link href="/catalogue/comparer"
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#dce3e5] bg-white px-3 text-xs font-bold text-[#142941] hover:bg-[#f4f6f6]">
-          <FileSpreadsheet size={16} aria-hidden="true" /> Comparer mes achats
-        </Link>
-        <Link href="/catalogue/mes-demandes"
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#dce3e5] bg-white px-3 text-xs font-bold text-[#142941] hover:bg-[#f4f6f6]">
-          <Clock3 size={16} aria-hidden="true" /> Mes demandes
-        </Link>
-      </div>
+      </header>
 
       <PrivateMultiBrandOrderForm
         key={isLinkAccess ? "private-link-catalogue" : reprendre ?? "catalogue"}

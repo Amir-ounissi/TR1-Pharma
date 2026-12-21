@@ -71,28 +71,10 @@ export function OnlineDemandBadge({
   if (!signal) return null;
 
   return (
-    <div
-      className={"mt-2 w-fit max-w-full rounded-lg border border-[#d8e9dc] bg-[#f2f8f3] px-2.5 py-2 " + (compact ? "max-w-[260px]" : "")}
-      aria-label={"Ventes en ligne : " + signal.countLabel + " " + signal.unitLabel + " sur 30 jours, source iHerb France"}
-    >
-      <span className="inline-flex rounded-full bg-[#dcefe0] px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-[.08em] text-[#356b43]">
-        Ventes en ligne
-      </span>
-      <p className={"mt-1 font-extrabold leading-4 text-[#244c30] " + (compact ? "text-[10px]" : "text-[11px]")}>
-        {signal.countLabel} {signal.unitLabel}
-      </p>
-      <p className="mt-0.5 text-[9px] leading-3 text-[#68786c]">
-        Sur 30 jours ·{" "}
-        <a
-          href={signal.sourceUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline decoration-dotted underline-offset-2"
-        >
-          iHerb France
-        </a>
-        {" · relevé du " + DATA_CHECKED_ON}
-      </p>
+    <div className={compact ? "shop-demand is-compact" : "shop-demand"}>
+      <p><strong>{signal.countLabel} {signal.unitLabel}</strong> en ligne sur 30 jours</p>
+      <p><a href={signal.sourceUrl} target="_blank" rel="noopener noreferrer">iHerb France</a>
+        {" · relevé du " + DATA_CHECKED_ON}</p>
     </div>
   );
 }

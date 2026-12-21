@@ -37,7 +37,7 @@ function slug(value: string) {
 }
 
 export function publicProductKey(p: PublicCatalogueProduct): string {
-  return p.ean || [p.brand, p.name, p.format].map(slug).join("--");
+  return p.ean && !p.keepNameKey ? p.ean : [p.brand, p.name, p.format].map(slug).join("--");
 }
 
 export function publicProductHref(p: PublicCatalogueProduct): string {
@@ -52,12 +52,12 @@ export function publicProductImage(p: PublicCatalogueProduct): {url:string; sour
   if (p.brand === "VK SWISS" && p.sku && vkSwissMediaBySku[p.sku]) {
     return { url: vkSwissMediaBySku[p.sku].url, source: "VK SWISS" };
   }
-  if (p.brand === "Biodance" && !p.ean) return biodancePhotoByName[p.name] ?? null;
+  if (p.brand === "Biodance" && (!p.ean || p.keepNameKey)) return biodancePhotoByName[p.name] ?? null;
   return p.ean ? productPhotoByEan[p.ean] ?? null : null;
 }
 
 export function publicProductImages(p: PublicCatalogueProduct): string[] {
-  const gallery = p.ean
+  const gallery = p.ean && !p.keepNameKey
     ? productGalleryByEan[p.ean] ?? []
     : p.brand === "Biodance" ? productGalleryByName[p.name] ?? [] : [];
   const primary = publicProductImage(p);
