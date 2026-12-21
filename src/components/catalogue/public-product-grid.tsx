@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, LockKeyhole, Search, SlidersHorizontal, X } from "lucide-react";
-import { publicCatalogueProducts, publicProductImage, publicProductHref, publicProductKey, type PublicCatalogueProduct } from "@/lib/catalogue-products";
+import { publicCatalogueProducts, publicProductImage, publicProductImages, publicProductHref, publicProductKey, type PublicCatalogueProduct } from "@/lib/catalogue-products";
+import { shopifyResponsivePhoto } from "@/lib/catalogue-photo-quality";
 import { euroHT } from "@/lib/private-catalogue-format";
 import { OnlineDemandBadge } from "@/components/catalogue/online-demand-badge";
 
@@ -64,6 +65,21 @@ const featured = ["8809738316146", "8809447256115", "8809937361725", "8809525249
 function highlight(p: DisplayProduct) {
   const index = featured.indexOf(p.ean);
   return index < 0 ? featured.length : index;
+}
+
+// Chaque carte utilise exclusivement les vues du format sélectionné.
+function ProductThumbnail({ product }: { product: DisplayProduct }) {
+  const [unavailable, setUnavailable] = useState<Set<string>>(() => new Set());
+  const candidates = publicProductImages(product).slice(0, 3);
+  const src = candidates
+    .flatMap(url => [shopifyResponsivePhoto(url, 800), url])
+    .find(url => !unavailable.has(url));
+  if (!src) return <span className="text-sm text-slate-600">Photo indisponible</span>;
+  return (
+    <Image key={src} src={src} alt={product.brand + " " + product.name + " — " + product.format}
+      width={650} height={650} unoptimized
+      onError={() => setUnavailable(prev => new Set(prev).add(src))} />
+  );
 }
 
 export function PublicProductGrid({ privateProducts }: { privateProducts?: PrivateDisplayProduct[] } = {}) {
@@ -197,7 +213,6 @@ export function PublicProductGrid({ privateProducts }: { privateProducts?: Priva
         <div className="shop-products">
           {shown.map((product) => {
             const look = themes[product.brand];
-            const photo = publicProductImage(product);
             const privateProduct = privateMode ? lookupPrivateProduct(product) : null;
             const selectedTier = privateProduct
               ? privateTierForQuantity(privateProduct, privateProduct.min_quantity)
@@ -210,10 +225,7 @@ export function PublicProductGrid({ privateProducts }: { privateProducts?: Priva
                 <Link className="shop-photo" tabIndex={-1} aria-hidden="true" href={privateProduct
                   ? "/catalogue/marques/" + privateProduct.brandSlug + "/fiche/" + publicProductKey(product)
                   : publicProductHref(product)}>
-                  {photo ? (
-                    <Image src={photo.url} alt={product.brand + " " + product.name + " — " + product.format}
-                      width={650} height={650} unoptimized />
-                  ) : <span>Visuel à venir</span>}
+                  <ProductThumbnail product={product} />
                 </Link>
                 <div className="shop-tile-body">
                   <p className="shop-maker" style={{ color: look?.ink }}>{product.brand}</p>

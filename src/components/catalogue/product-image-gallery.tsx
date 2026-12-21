@@ -13,12 +13,14 @@ type ProductImageGalleryProps = {
 };
 
 export function ProductImageGallery({ images, brand, productName, format }: ProductImageGalleryProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
   const [failedImages, setFailedImages] = useState<Set<string>>(() => new Set());
   const [failedHdVariants, setFailedHdVariants] = useState<Set<string>>(() => new Set());
   const zoomRef = useRef<HTMLDialogElement>(null);
-  const activeImage = images[Math.min(activeIndex, images.length - 1)];
-  const displayable = Boolean(activeImage && !failedImages.has(activeImage));
+  const available = images.filter(url => !failedImages.has(url));
+  const activeImage = selected && available.includes(selected) ? selected : available[0];
+  const activeIndex = available.indexOf(activeImage);
+  const displayable = Boolean(activeImage);
   const displaySrc = (url: string, width: number) =>
     failedHdVariants.has(url) ? url : shopifyResponsivePhoto(url, width);
   const markFailed = (url: string, width: number) => {
@@ -68,31 +70,29 @@ export function ProductImageGallery({ images, brand, productName, format }: Prod
         ) : null}
       </div>
 
-      {images.length > 1 && (
+      {available.length > 1 && (
         <div className="flex gap-2 overflow-x-auto pb-1" aria-label={"Galerie de " + productName}>
-          {images.map((url, index) => (
+          {available.map((url, index) => (
             <button
               key={url}
               type="button"
-              onClick={() => setActiveIndex(index)}
-              aria-label={"Afficher la photo " + (index + 1) + " sur " + images.length}
+              onClick={() => setSelected(url)}
+              aria-label={"Afficher la photo " + (index + 1) + " sur " + available.length}
               aria-pressed={activeIndex === index}
               className={"relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border bg-white transition focus-visible:outline-2 focus-visible:outline-[#b56d3e] " + (activeIndex === index
                 ? "border-[#b56d3e] ring-2 ring-[#b56d3e]/20"
                 : "border-[#e6eaec] hover:border-[#aab6bd]")}
             >
-              {failedImages.has(url) ? <ImageOff size={19} className="mx-auto text-[#9aa6ac]" /> : (
-                <Image
-                  src={displaySrc(url, 320)}
-                  alt=""
-                  fill
-                  unoptimized
-                  sizes="80px"
-                  loading="lazy"
-                  onError={() => markFailed(url, 320)}
-                  className="object-contain p-1"
-                />
-              )}
+              <Image
+                src={displaySrc(url, 320)}
+                alt=""
+                fill
+                unoptimized
+                sizes="80px"
+                loading="lazy"
+                onError={() => markFailed(url, 320)}
+                className="object-contain p-1"
+              />
             </button>
           ))}
         </div>

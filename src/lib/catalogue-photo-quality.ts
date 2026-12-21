@@ -64,6 +64,11 @@ export function shopifyResponsivePhoto(url: string, requestedWidth: number): str
     // Demander seulement la taille utile pour le contexte : miniature 320,
     // carte 960, agrandissement 1600, sans télécharger un original surdimensionné.
     if (parsed.searchParams.get("width") === String(requestedWidth)) return url;
+    // Les packshots carrés avec recadrage centré gardent leurs proportions.
+    const height = parsed.searchParams.get("height");
+    if (height && height === parsed.searchParams.get("width")) {
+      parsed.searchParams.set("height", String(requestedWidth));
+    }
     parsed.searchParams.set("width", String(requestedWidth));
     return parsed.toString();
   } catch {
