@@ -52,8 +52,8 @@ export const productPhotoByEan: Record<string, ProductPhoto> = {
     "source": "K Skin Aura"
   },
   "8809738316412": {
-    "url": "https://www.bigw.com.au/medias/sys_master/images/images/h2b/h06/120037966053406.jpg",
-    "source": "BIG W"
+    "url": "https://fr.beautyofjoseon.com/cdn/shop/files/calming-serum-green-tea-panthenol-1-front.webp?crop=center&height=3000&v=1770617473&width=3000",
+    "source": "Beauty of Joseon"
   },
   "8809657114960": {
     "url": "https://a.cdnsbn.com/images/products/xl/36213006301-1.jpg",
@@ -76,16 +76,16 @@ export const productPhotoByEan: Record<string, ProductPhoto> = {
     "source": "Adore Beauty"
   },
   "8809968130123": {
-    "url": "https://wifna.com/cdn/shop/files/rn-image_picker_lib_temp_4fb17496-1bf8-432d-ae05-e73440df3af6.jpg?v=1767822929&width=1080",
-    "source": "Wifna"
+    "url": "https://cdn.shopify.com/s/files/1/0558/4135/7989/files/28.png?v=1749371552",
+    "source": "Beauty of Joseon"
   },
   "8809968130239": {
     "url": "https://purish.com/cdn/shop/files/1-beauty-of-joseon-glow-repleneshing-rice-milk-purish_1200x1200.jpg?v=1747642419",
     "source": "Purish"
   },
   "8809738310960": {
-    "url": "https://herb.md/content/catalog/products/big/6ghdefcv.png",
-    "source": "Herb"
+    "url": "https://fr.beautyofjoseon.com/cdn/shop/files/Untitled_design_-_2025-05-29T153141.358_f1183366-63e5-4548-b9c2-4d593a078ac5.png?v=1776931650&width=2200",
+    "source": "Beauty of Joseon"
   },
   "8809738312872": {
     "url": "https://cdn11.bigcommerce.com/s-7p5jn6i1wf/images/stencil/1280x1280/products/1040/8521/apricot-peeling-gel__69688.1759924944.jpg?c=1",
@@ -100,8 +100,8 @@ export const productPhotoByEan: Record<string, ProductPhoto> = {
     "source": "GoSupps"
   },
   "8809738314678": {
-    "url": "https://mcprod.tigota.it/media/catalog/product/l/a/large_843609_206694_01_mz9p7vk4mgdvxg5a.jpg",
-    "source": "Tigotà"
+    "url": "https://fr.beautyofjoseon.com/cdn/shop/files/cleanser_3.jpg?v=1749118519&width=1800",
+    "source": "Beauty of Joseon"
   },
   "8809968130130": {
     "url": "https://cdn2.jomashop.com/media/catalog/product/b/e/beauty-of-joseon-ginseng-cleansing-oil-waterproof-makeup-remover-for-sensitive-skin-210ml-7-1-oz-8809968130130_1.jpg",
@@ -112,16 +112,16 @@ export const productPhotoByEan: Record<string, ProductPhoto> = {
     "source": "Watsons"
   },
   "8809937361725": {
-    "url": "https://purpleseoul.co.uk/cdn/shop/files/biodance_5.png?v=1751658687&width=1920",
-    "source": "Purple Seoul"
+    "url": "https://www.eolys-beaute.com/19695-pdt_540/masque-biodance.jpg",
+    "source": "Eolys Beauté"
   },
   "8809891184583": {
     "url": "https://korean-skincare.fr/cdn/shop/files/Biodance_RadiantVitaNiacinamideRealDeepMask_Packshot.jpg?v=1763715956",
     "source": "Korean Skincare France"
   },
   "8809891184569": {
-    "url": "https://media.sephora.eu/content/dam/digital/pim/published/B/BIODANCE/BIODA/113639-media_principal.jpg?scaleHeight=585&scaleMode=fit&scaleWidth=585",
-    "source": "Sephora"
+    "url": "https://koreanskincare.nl/cdn/shop/files/Biodance_RefreshingSeaKelpRealDeepMask_Packshot.jpg?v=1762264118",
+    "source": "Korean Skincare"
   },
   // Sachet individuel 34 g : le GTIN 8809891184613 correspond au coffret de quatre.
   "8809891184606": {
@@ -161,8 +161,8 @@ export const productPhotoByEan: Record<string, ProductPhoto> = {
     "source": "Harmanis"
   },
   "8809875906477": {
-    "url": "https://choicelegacy.com.bd/cdn/shop/files/BeautyofJoseonLightOnSerumCentella_VitaC30ml-2.jpg?v=1763722042&width=2000",
-    "source": "Choice Legacy"
+    "url": "https://cdn.shopify.com/s/files/1/0558/4135/7989/files/Untitled_design_-_2025-05-30T134541.277.png?v=1748580368",
+    "source": "Beauty of Joseon"
   },
   "8809968132523": {
     "url": "https://kbeautyforyou.hu/cdn/shop/files/Beauty-of-Joseon-Revive-Under-Eye-Patch-Ginseng-Retinal.jpg?v=1769418803",
@@ -294,9 +294,7 @@ export const productGalleryByName: Record<string, string[]> = {
     "https://cdn.notinoimg.com/detail_main_hq/biodance/8809891185030_03/refreshing-sea-kelp-serum___260130.jpg"
   ],
   "Collagen Gel Toner Pads": [
-    "https://m.biodance.co.kr/web/product/extra/big/202410/59f3dce7f21f79255fdc19195f70983f.jpg",
     "https://m.biodance.co.kr/web/product/big/202511/46aed9022c178f6df9e3b9413f75e7c8.jpg",
-    "https://media.sephora.eu/content/dam/digital/pim/published/B/BIODANCE/BIODA/113640-media_principal.jpg",
     "https://static.thcdn.com/productimg/original/17710622-1815312720948985.jpg",
     "https://pureseoul.co.uk/cdn/shop/files/BIODANCE-Collagen-Gel-Toner-Pads-60pads-PURESEOUL-UK-KBeauy-Shop-1_1800x1800.png?v=1760020320",
     "https://cdn-image.oliveyoung.com/prdtImg/1040/f3020809-361c-4d57-858d-7c9442b2f1f7.jpg?AR=0&QT=80&RS=1500x1500"
@@ -307,7 +305,6 @@ export const productGalleryByName: Record<string, string[]> = {
     "https://media.cdn.kaufland.de/product-images/1024x1024/61aa344422548a0dfe4721bfd2ebfa68.jpg"
   ],
   "Sea Kelp Gel Toner Pads": [
-    "https://media.superdrug.com/medias/sys_master/prd-images/h07/hb2/13424881401886/prd-front-860630_600x600/prd-front-860630-600x600.jpg",
     "https://saranghae.ch/cdn/shop/files/Biodance_SeaKelpGelTonerPad_60Pads_2.webp?v=1745238907",
     "https://media.superdrug.com/medias/sys_master/prd-images/h0e/h96/13424884744222/prd-ls1-860630_600x600/prd-ls1-860630-600x600.jpg",
     "https://cdn.shopify.com/s/files/1/1588/9573/files/BiodanceSeaKelpGelTonerPads60Pads_4.jpg?v=1753337447"
@@ -391,16 +388,16 @@ export const biodancePhotoByName: Record<string, ProductPhoto> = {
     "source": "Korea Shop"
   },
   "Sea Kelp Gel Toner Pads": {
-    "url": "https://cosibella.pl/hpeciai/5dcfa33a2ba7a0d59c8fcf3e956314ba/pol_pl_Biodance-Sea-Kelp-Gel-Toner-Pad-Lagodzace-Platki-do-Twarzy-60szt-27576_2.webp",
-    "source": "Cosibella"
+    "url": "https://media.superdrug.com/medias/sys_master/prd-images/h07/hb2/13424881401886/prd-front-860630_600x600/prd-front-860630-600x600.jpg",
+    "source": "Superdrug"
   },
   "Cera-nol Gel Toner Pads": {
     "url": "https://www.adorebeauty.com.au/pim_media/000/532/973/productimages_%EC%8D%B8%EB%84%A4%EC%9D%BC_%EC%84%B8%EB%9D%BC%EB%86%80%EA%B2%94%ED%8C%A8%EB%93%9Ca.png?fmt=webp&h=980&w=980",
     "source": "Adore Beauty"
   },
   "Collagen Gel Toner Pads": {
-    "url": "https://media.sephora.eu/content/dam/digital/pim/published/B/BIODANCE/BIODA/113640-media_principal.jpg",
-    "source": "Sephora"
+    "url": "https://m.biodance.co.kr/web/product/extra/big/202410/59f3dce7f21f79255fdc19195f70983f.jpg",
+    "source": "Biodance"
   },
   "Pore Perfecting Collagen Peptide Serum": {
     "url": "https://media.sephora.eu/content/dam/gdam/europe/digital/pim/published/B/BIODANCE/P1000212430/116060-media_principal-0.jpg",
@@ -515,9 +512,8 @@ export const productGalleryByEan: Record<string, string[]> = {
     "https://beautyofjoseon.com/cdn/shop/files/2_c5a494ef-8193-4942-ac6a-c8c83240f6a6.jpg?v=1772021294&width=1800"
   ],
   "8809937361725": [
-      "https://biodance.com/cdn/shop/files/cera-nol_B_A.jpg?v=1750148961&width=800",
-      "https://www.eolys-beaute.com/19695-pdt_540/masque-biodance.jpg",
-      "https://www.janzbeautyshop.nl/cdn/shop/files/BIODANCE-Hydro-Cera-Nol-Real-Deep-Mask-ceramiden-gletsjerwater.jpg?v=1774538307&width=1000"
+      "https://www.janzbeautyshop.nl/cdn/shop/files/BIODANCE-Hydro-Cera-Nol-Real-Deep-Mask-ceramiden-gletsjerwater.jpg?v=1774538307&width=1000",
+      "https://biodance.com/cdn/shop/files/cera-nol_B_A.jpg?v=1750148961&width=800"
   ],
   "8809447256795": [
       "https://doctoraltheaglobal.com/cdn/shop/files/147.jpg?v=1786083592&width=200",
@@ -557,7 +553,6 @@ export const productGalleryByEan: Record<string, string[]> = {
       "https://fr.beautyofjoseon.com/cdn/shop/files/boj-key-ingredients-rice.webp?v=1774944252&width=1600"
   ],
   "8809738314678": [
-      "https://fr.beautyofjoseon.com/cdn/shop/files/cleanser_3.jpg?v=1749118519&width=1800",
       "https://fr.beautyofjoseon.com/cdn/shop/files/27.webp?v=1777587344&width=800",
       "https://fr.beautyofjoseon.com/cdn/shop/files/26.webp?v=1777587288&width=800",
       "https://fr.beautyofjoseon.com/cdn/shop/files/25_29335941-8c0f-4941-a1ce-c9dc8f966371.webp?v=1777587315&width=800",
@@ -583,7 +578,7 @@ export const productGalleryByEan: Record<string, string[]> = {
       "https://www.kalista-parfums.com/236848-thickbox_default/radiant-vita-niacinamide-real-deep-mask.jpg"
   ],
   "8809891184569": [
-      "https://koreanskincare.nl/cdn/shop/files/Biodance_RefreshingSeaKelpRealDeepMask_Packshot.jpg?v=1762264118",
+      productPhotoByEan["8809891184569"].url,
       "https://lilabeauty.com.au/cdn/shop/files/buy-biodance-refreshing-sea-scalp-real-deep-mask-34g-at-lila-beauty-korean-and-japanese-beauty-skin-care-868247_800x.jpg?v=1747441936",
       "https://www.tjhughes.co.uk/cdn/shop/files/10060773.jpg?v=1777380177"
   ],
@@ -627,7 +622,6 @@ export const productGalleryByEan: Record<string, string[]> = {
   ],
   "8809968130123": [
       "https://cdn.shopify.com/s/files/1/0558/4135/7989/files/11_8750af02-e99f-4eff-8d37-8888e30fc878.png?v=1749371270",
-      "https://cdn.shopify.com/s/files/1/0558/4135/7989/files/28.png?v=1749371552",
       "https://cdn.shopify.com/s/files/1/0558/4135/7989/files/29.png?v=1749371552",
       "https://cdn.shopify.com/s/files/1/0558/4135/7989/files/30.png?v=1749371552"
   ],
@@ -643,7 +637,6 @@ export const productGalleryByEan: Record<string, string[]> = {
       "https://fr.beautyofjoseon.com/cdn/shop/files/19_b7a0e7c3-604d-4a93-9b69-64a87ea3f5ad.png?v=1748506529&width=800",
       "https://fr.beautyofjoseon.com/cdn/shop/files/21_178f3b58-4443-4cf6-bcd7-aa0f5eb67e03.png?v=1748506528&width=800",
       "https://fr.beautyofjoseon.com/cdn/shop/files/20_a971b8fa-f68d-4d52-9d40-5a6eaa683709.png?v=1748506529&width=800",
-      "https://fr.beautyofjoseon.com/cdn/shop/files/Untitled_design_-_2025-05-29T153141.358_f1183366-63e5-4548-b9c2-4d593a078ac5.png?v=1776931650&width=2200",
       "https://fr.beautyofjoseon.com/cdn/shop/files/Untitled_design_-_2025-05-29T162038.489.png?v=1748506534&width=1800",
       "https://fr.beautyofjoseon.com/cdn/shop/files/Step2_Toner_1080_x_1500_px_1080_x_1500_px_10.png?v=1748506525&width=1200"
   ],
@@ -662,7 +655,6 @@ export const productGalleryByEan: Record<string, string[]> = {
       "https://cdn.shopify.com/s/files/1/0558/4135/7989/files/48.png?v=1749622557"
   ],
   "8809738316412": [
-      "https://fr.beautyofjoseon.com/cdn/shop/files/calming-serum-green-tea-panthenol-1-front.webp?crop=center&height=3000&v=1770617473&width=3000",
       "https://fr.beautyofjoseon.com/cdn/shop/files/calming-serum-green-tea-panthenol-3.webp?crop=center&height=3000&v=1770617501&width=3000",
       "https://fr.beautyofjoseon.com/cdn/shop/files/calming-serum-green-tea-panthenol-4.webp?crop=center&height=3000&v=1770617533&width=3000",
       "https://fr.beautyofjoseon.com/cdn/shop/files/calming-serum-green-tea-panthenol-5.webp?crop=center&height=3000&v=1770617560&width=3000",
@@ -678,7 +670,6 @@ export const productGalleryByEan: Record<string, string[]> = {
       "https://fr.beautyofjoseon.com/cdn/shop/files/boj-key-ingredients-rice.webp?v=1774944252&width=1600"
   ],
   "8809875906477": [
-      "https://cdn.shopify.com/s/files/1/0558/4135/7989/files/Untitled_design_-_2025-05-30T134541.277.png?v=1748580368",
       "https://cdn.shopify.com/s/files/1/0558/4135/7989/files/23.png?v=1748580575",
       "https://cdn.shopify.com/s/files/1/0558/4135/7989/files/24.png?v=1748580576",
       "https://cdn.shopify.com/s/files/1/0558/4135/7989/files/Untitled_design_-_2025-05-30T133203.410.png?v=1748579557"

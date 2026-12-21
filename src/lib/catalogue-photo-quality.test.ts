@@ -34,6 +34,16 @@ describe("catalogue : photographies HD et vérification des sources", () => {
     expect(shopifyResponsivePhoto(original, 1600)).toContain("v=3");
   });
 
+  it("préserve les deux dimensions des vignettes carrées au lieu de couper le produit", () => {
+    const full = "https://fr.beautyofjoseon.com/cdn/shop/files/serum.webp?crop=center&height=3000&v=1&width=3000";
+    for (const width of [320, 960, 1600]) {
+      const params = new URL(shopifyResponsivePhoto(full, width)).searchParams;
+      expect(params.get("height")).toBe(String(width));
+      expect(params.get("width")).toBe(String(width));
+      expect(params.get("v")).toBe("1");
+    }
+  });
+
   it("ne modifie pas les autres hébergeurs ni les URL non sûres", () => {
     const legacy = "https://cdn-image.oliveyoung.com/prdtImg/abc.jpg?QT=85";
     expect(shopifyResponsivePhoto(legacy, 960)).toBe(legacy);
