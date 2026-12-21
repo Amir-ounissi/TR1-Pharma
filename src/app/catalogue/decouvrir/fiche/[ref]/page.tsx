@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: ProductParams): Promise<Metad
 }
 
 const detailClass = "grid gap-1 border-b border-[#e9edee] py-3 last:border-b-0 sm:grid-cols-[160px_1fr] sm:gap-5";
-const labelClass = "text-[11px] font-bold uppercase tracking-[.11em] text-[#81909b]";
+const labelClass = "text-[11px] font-bold uppercase tracking-[.11em] text-[#526375]";
 
 function detail(label: string, value: string, warning = false) {
   return <div key={label} className={detailClass}>
@@ -55,7 +55,7 @@ export default async function PublicCatalogueProductPage({ params }: ProductPara
   const cosmetics = product.brand !== "VK SWISS";
 
   return (
-    <div className="space-y-7 pb-4">
+    <div className="shop-detail space-y-7 pb-4">
       <nav aria-label="Fil d’Ariane" className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#6b7b87]">
         <Link href="/catalogue/decouvrir#produits" className="inline-flex min-h-9 items-center gap-2 hover:text-[#122a41]">
           <ArrowLeft size={16} aria-hidden="true" /> Catalogue
@@ -71,7 +71,7 @@ export default async function PublicCatalogueProductPage({ params }: ProductPara
 
         <div className="space-y-6">
           <header>
-            <p className="text-[11px] font-black uppercase tracking-[.2em] text-[#b56d3e]">{product.brand}</p>
+            <p className="text-[11px] font-black uppercase tracking-[.2em] text-[#994510]">{product.brand}</p>
             <h1 className="mt-3 text-3xl font-black leading-tight tracking-[-.04em] text-[#122a41] sm:text-[41px]">{product.name}</h1>
             <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-[#576879]">
               <span className="rounded-full border border-[#e2e6e7] bg-white px-3 py-2">{product.category}</span>
@@ -82,8 +82,8 @@ export default async function PublicCatalogueProductPage({ params }: ProductPara
 
           <section aria-labelledby="scannable-title" className="space-y-3">
             <div className="flex items-center gap-2">
-              <Barcode size={19} className="text-[#b56d3e]" aria-hidden="true" />
-              <h2 id="scannable-title" className="text-lg font-black text-[#122a41]">Code-barres pour le référencement</h2>
+              <Barcode size={19} className="text-[#994510]" aria-hidden="true" />
+              <h2 id="scannable-title" className="text-lg font-black text-[#122a41]">Code-barres de vente</h2>
             </div>
             <Ean13Barcode ean={product.ean} />
           </section>
@@ -106,8 +106,8 @@ export default async function PublicCatalogueProductPage({ params }: ProductPara
       {verifiedInfo && (
         <section aria-labelledby="more-product-information" className="rounded-2xl border border-[#e5e9eb] bg-white p-5 sm:p-7">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[.14em] text-[#b56d3e]">Informations produit</p>
-            <h2 id="more-product-information" className="mt-2 text-xl font-black text-[#122a41] sm:text-2xl">Tout savoir sur le produit</h2>
+            <p className="text-[11px] font-bold uppercase tracking-[.14em] text-[#994510]">Informations produit</p>
+            <h2 id="more-product-information" className="mt-2 text-xl font-black text-[#122a41] sm:text-2xl">Conseil au comptoir</h2>
           </div>
 
           <p className="mt-4 max-w-4xl text-sm leading-7 text-[#526676]">{verifiedInfo.description}</p>
@@ -183,7 +183,7 @@ export default async function PublicCatalogueProductPage({ params }: ProductPara
 
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="rounded-2xl border border-[#e5e9eb] bg-white p-5 sm:p-7">
-          <div className="mb-3 flex items-center gap-2"><ClipboardList size={20} className="text-[#b56d3e]" aria-hidden="true" />
+          <div className="mb-3 flex items-center gap-2"><ClipboardList size={20} className="text-[#994510]" aria-hidden="true" />
             <h2 className="text-lg font-black text-[#122a41]">Identification officinale</h2>
           </div>
           <dl>
@@ -196,7 +196,7 @@ export default async function PublicCatalogueProductPage({ params }: ProductPara
         </section>
 
         <section className="rounded-2xl border border-[#e5e9eb] bg-white p-5 sm:p-7">
-          <div className="mb-3 flex items-center gap-2"><Building2 size={20} className="text-[#b56d3e]" aria-hidden="true" />
+          <div className="mb-3 flex items-center gap-2"><Building2 size={20} className="text-[#994510]" aria-hidden="true" />
             <h2 className="text-lg font-black text-[#122a41]">Présentation & référencement</h2>
           </div>
           <dl>

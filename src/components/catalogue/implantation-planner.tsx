@@ -13,7 +13,6 @@ const money = (cents: number | null) => cents === null ? "À confirmer" : euroHT
 const number = (value: number) => value.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
 const field = "mt-1 block min-h-10 w-full rounded-md border border-[#ccd6df] bg-white px-2 text-sm font-bold text-[#142941]";
 const small = "inline-flex size-9 items-center justify-center rounded-md border border-[#ced9de] bg-white hover:bg-[#fff1e6] disabled:opacity-40";
-const choice = "rounded-lg border border-[#d6dee1] bg-white p-3 text-left hover:border-[#ad4b08] aria-pressed:border-[#38694e] aria-pressed:bg-[#ecf6ef]";
 const start = { rate: "40", weeks: "8", prices: {}, weekly: {} };
 
 export function ImplantationPlanner({ products, groups, cart, apply, pending }: {
@@ -71,21 +70,21 @@ export function ImplantationPlanner({ products, groups, cart, apply, pending }: 
   };
   return (
     <details id="implantation" className="shop-card scroll-mt-4">
-      <summary className="flex cursor-pointer items-center justify-between gap-4 rounded-lg bg-[#142941] p-4 text-white sm:px-6">
-        <span><span className="block text-lg font-black">Implanter une gamme</span>
-          <span className="text-xs font-medium text-[#d6e0e9]">Tester un assortiment, son coût et sa rotation avant de remplir le panier</span>
+      <summary>
+        <span><strong>Implanter une gamme</strong>
+          <small>Comparez les assortiments, le budget et les ventes à réaliser chaque semaine.</small>
         </span>
         <ChevronDown aria-hidden="true" size={21} />
       </summary>
-      <div className="space-y-5 p-4 text-sm sm:p-6">
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5 print:hidden">
+      <div className="space-y-6 p-4 text-sm sm:p-6">
+        <div className="plan-options print:hidden">
           {options.map(plan => {
             const base = edits[plan.name] ?? plan.quantities;
             const example = simulate(products, groups, base, start);
-            return <button key={plan.name} type="button" className={choice}
+            return <button key={plan.name} type="button"
               aria-pressed={active.name === plan.name} onClick={() => setPicked(plan.name)}>
               <strong className="block">{plan.name}</strong>
-              <span className="my-1 block text-xs text-[#526071]">{example.lines.length} réf. · {example.units} u.</span>
+              <span className="block text-xs text-[#526071]">{example.lines.length} réf. · {example.units} u.</span>
               <span className="font-bold text-[#315638]">{example.units ? money(example.cost) + " HT" : "Sélection vide"}</span>
             </button>;
           })}
@@ -97,19 +96,19 @@ export function ImplantationPlanner({ products, groups, cart, apply, pending }: 
               onClick={() => setEdits({ ...edits, [active.name]: active.quantities })}>Rétablir les quantités</button>}
           </div>
           <p className="mt-1 text-[#526071]">{active.rationale}</p>
-          <p className="mt-2 text-xs text-[#526071]">Exemples modifiables selon vos tarifs. Les prix de vente et prévisions saisis restent dans cette page et ne sont jamais transmis avec la demande.</p>
+          <p className="mt-2 text-xs text-[#526071]">Vos prix de vente et prévisions restent sur cette page. Seules les quantités retenues rejoignent votre panier.</p>
         </div>
-        <div className="grid gap-3 text-xs font-bold sm:grid-cols-2 lg:grid-cols-4">
+        <div className="plan-settings grid gap-3 text-sm font-medium sm:grid-cols-2 lg:grid-cols-4">
           <label>Taux de marque visé (%)<input className={field} inputMode="decimal" value={rate} onChange={e => setRate(e.target.value)} /></label>
-          <label>Délai pour tout vendre (semaines)<input className={field} inputMode="numeric" value={weeks} onChange={e => setWeeks(e.target.value)} /></label>
-          <label>Budget produits HT (€)<input className={field} inputMode="decimal" placeholder="Facultatif" value={budget} onChange={e => setBudget(e.target.value)} /></label>
-          <label>Port et frais du test HT (€)<input className={field} inputMode="decimal" placeholder="À confirmer" value={feeValue} onChange={e => setFees({ ...fees, [active.name]: e.target.value })} /></label>
+          <label>Durée du test (semaines)<input className={field} inputMode="numeric" value={weeks} onChange={e => setWeeks(e.target.value)} /></label>
+          <label>Budget maximal HT (€)<input className={field} inputMode="decimal" placeholder="Facultatif" value={budget} onChange={e => setBudget(e.target.value)} /></label>
+          <label>Frais et port HT (€)<input className={field} inputMode="decimal" placeholder="À confirmer" value={feeValue} onChange={e => setFees({ ...fees, [active.name]: e.target.value })} /></label>
         </div>
-        <div aria-live="polite" className="grid grid-cols-2 gap-4 rounded-lg bg-[#edf4ef] p-4 text-xs text-[#315638] lg:grid-cols-4">
-          <div>Achat produits HT<strong className="block text-lg">{money(cost)}</strong>{units} unités · {lines.length} réf.</div>
-          <div>Ventes nécessaires<strong className="block text-lg">{timeline ? number(units / timeline) + " / sem." : "—"}</strong>Pour écouler le stock</div>
-          <div>Marge brute potentielle<strong className="block text-lg">{margin !== null ? money(margin) : "—"}</strong>{percent !== null && number(percent) + " % de marque"}</div>
-          <div>Stock restant au coût HT<strong className="block text-lg">{left === null ? "—" : money(left)}</strong>{left === null ? "Saisir chaque prévision" : "À la fin de la période"}</div>
+        <div aria-live="polite" className="plan-totals">
+          <div>Budget produits HT<strong className="block">{money(cost)}</strong>{units} unités · {lines.length} réf.</div>
+          <div>Ventes nécessaires<strong className="block">{timeline ? number(units / timeline) + " / sem." : "—"}</strong>Pour vendre tout le stock</div>
+          <div>Marge si tout est vendu<strong className="block">{margin !== null ? money(margin) : "—"}</strong>{percent !== null && number(percent) + " % de marque"}</div>
+          <div>Invendus au coût HT<strong className="block">{left === null ? "—" : money(left)}</strong>{left === null ? "Renseignez les ventes prévues" : "À la fin de la période"}</div>
         </div>
         <div className="space-y-1 text-xs font-semibold text-[#904313]" role="status">
           {result.issues.map(issue => <p key={issue}>{issue}</p>)}
@@ -127,14 +126,14 @@ export function ImplantationPlanner({ products, groups, cart, apply, pending }: 
           {shipping.status === "reached" && result.valid && <p className="text-[#315638]">Franco K-Beauty estimé atteint. Vérifiez le panier final.</p>}
           {shipping.status === "uncertain" && <p>Franco à confirmer après chiffrage.</p>}
         </div>
-        <p className="text-xs leading-5 text-[#526071]">Le seuil TTC est calculé avec la TVA de la fiche pour atteindre le taux de marque visé. Il sert de prix simulé si vous laissez la case vide. Vous fixez librement vos prix. La marge suppose que tout est vendu, hors frais et promotions.</p>
-        <div className="divide-y divide-[#dce3e5] border-y border-[#dce3e5]">
+        <p className="text-xs leading-5 text-[#526071]">Sans prix saisi, le calcul utilise le prix TTC nécessaire pour atteindre votre taux de marque, TVA incluse. Vous restez libre de fixer vos prix. La marge brute suppose la vente de tout le stock, hors frais et promotions.</p>
+        <div className="plan-rows divide-y divide-[#dce3e5] border-y border-[#dce3e5]">
           {lines.map(({ product: p, qty, unit, threshold, cost: lineCost, margin: lineMargin, left: stock }) =>
-            <div key={p.id} className="grid break-inside-avoid grid-cols-2 items-center gap-3 py-4 text-xs lg:grid-cols-[minmax(0,2fr)_120px_1fr_1fr_1fr]">
+            <div key={p.id} className="grid break-inside-avoid grid-cols-2 items-center gap-3 py-4 text-xs lg:grid-cols-[minmax(0,2fr)_144px_repeat(3,minmax(0,1fr))]">
               <div className="col-span-2 min-w-0 lg:col-span-1">
                 <p className="font-bold text-[#95501d]">{p.brand_name} · {p.category}</p>
-                <p className="mt-1 text-sm font-bold">{p.name} · {p.format}</p>
-                <p className="mt-1 break-all">{p.ean ? "EAN " + p.ean : "EAN à obtenir · " + p.sku}</p>
+                <p className="shop-line-name mt-1 text-sm font-bold">{p.name} · {p.format}</p>
+                <p className="mt-1 text-[#526375]">{p.ean ? "EAN " + p.ean : "EAN à confirmer · " + p.sku}</p>
                 {p.product_detail_href && <a className="mt-1 inline-block font-bold underline print:hidden" href={p.product_detail_href} target="_blank" rel="noopener noreferrer">Fiche produit ↗</a>}
                 <OnlineDemandBadge compact ean={p.ean} productId={p.id} />
               </div>
@@ -147,13 +146,13 @@ export function ImplantationPlanner({ products, groups, cart, apply, pending }: 
                 <p className="mt-1">{money(unit)} HT/u.</p>
                 <strong>{money(lineCost)} HT</strong>
               </div>
-              <label>Mon prix TTC (€)
+              <label>Prix de vente TTC (€)
                 <input className={field} inputMode="decimal" aria-label={"Prix TTC de " + p.name + " " + p.format}
                   placeholder={threshold === null ? "—" : number(threshold / 100)} value={prices[p.id] ?? ""}
                   onChange={e => setPrices({ ...prices, [p.id]: e.target.value })} />
                 <span className="mt-1 block">Seuil {money(threshold)}</span>
               </label>
-              <label>Ventes prévues / sem.
+              <label>Ventes par semaine
                 <input className={field} inputMode="decimal" aria-label={"Ventes hebdomadaires de " + p.name + " " + p.format}
                   placeholder="À estimer" value={weekly[p.id] ?? ""} onChange={e => setWeekly({ ...weekly, [p.id]: e.target.value })} />
                 <span className="mt-1 block">Cible {timeline ? number(qty / timeline) : "—"} / sem.</span>

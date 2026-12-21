@@ -21,9 +21,9 @@ export function Ean13Barcode({ ean }: { ean?: string | null }) {
   if (!ean || !isValidEan13(ean)) {
     return (
       <div className="rounded-xl border border-dashed border-[#d9e0e3] bg-[#fafaf8] p-5 text-center">
-        <p className="text-sm font-bold text-[#152d40]">Code-barres non disponible</p>
-        <p className="mt-2 text-xs leading-5 text-[#73808d]">
-          Le fournisseur n’a pas communiqué d’EAN-13 valide. Aucun code n’est généré artificiellement.
+        <p className="text-sm font-bold text-[#152d40]">EAN en attente de confirmation</p>
+        <p className="mt-2 text-xs leading-5 text-[#526375]">
+          Vérifiez le code sur l’emballage avant de référencer ce produit.
         </p>
       </div>
     );
@@ -44,9 +44,9 @@ export function Ean13Barcode({ ean }: { ean?: string | null }) {
           </g>
         </svg>
       </div>
-      <div className="mt-3 flex items-center justify-between gap-3 border-t border-[#edf0f1] pt-3">
-        <div><p className="text-[10px] font-bold uppercase tracking-wide text-[#81909a]">EAN-13 · Identifiant GTIN</p>
-          <p className="mt-1 font-mono text-sm font-bold tracking-wide text-[#152d40]">{ean}</p>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#edf0f1] pt-3">
+        <div><p className="text-[10px] font-bold uppercase tracking-wide text-[#526375]">EAN-13 · Identifiant GTIN</p>
+          <p className="mt-1 tabular-nums text-base font-semibold tracking-wide text-[#152d40]">{ean}</p>
         </div>
         <button type="button" onClick={async () => {
           try {
@@ -59,7 +59,7 @@ export function Ean13Barcode({ ean }: { ean?: string | null }) {
           {copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? "Copié" : "Copier"}
         </button>
       </div>
-      <p className="mt-3 text-[11px] leading-5 text-[#78858e]">Agrandir la fiche à l’écran si nécessaire pour une lecture par douchette. Le résultat dépend du lecteur, de l’écran et de sa luminosité.</p>
+      <p className="mt-3 text-[11px] leading-5 text-[#526375]">Agrandissez le code pour le scanner ou copiez le numéro dans votre logiciel.</p>
     </div>
   );
 }
