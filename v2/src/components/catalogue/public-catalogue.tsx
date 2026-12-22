@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { ProductImage } from "@/app/(public)/vitrine/product-image";
+import { BrandHero } from "@/app/(public)/vitrine/brand-visuals";
 import { submitPublicCatalogueRequestAction } from "@/app/(public)/vitrine/actions";
 import { useFormStatus } from "react-dom";
 import { GuidedOfficineCart } from "./guided-officine-cart";
@@ -56,11 +58,28 @@ const clampQuantity = (product: PublicProduct, raw: number) => {
 };
 
 function SendSelection({disabled,activated}:{disabled:boolean;activated:boolean}){const {pending}=useFormStatus();return <button type="submit" disabled={disabled||pending} className="min-h-12 rounded-lg bg-[#142941] px-5 py-3 text-sm font-bold text-white disabled:opacity-50 md:col-span-2">{pending?"Transmission…":activated?"Envoyer ma sélection à TR1":"Activer mon compte et valider ma demande"}</button>;}
-export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail, activated, signedIn, savedSelection=null, selectionUnavailable=false, unavailableSelectionCount=0, freight=[] }: { data: PublicCatalogueData; error: string; token:string; pharmacy:{name:string;city:string|null};authEmail:string|null;activated:boolean;signedIn:boolean;savedSelection?:SelectionItem[]|null;selectionUnavailable?:boolean;unavailableSelectionCount?:number;freight?:FreightGroup[] }) {
+export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail, activated, signedIn, savedSelection=null, selectionUnavailable=false, unavailableSelectionCount=0, freight=[], legacyCartKey }: { data: PublicCatalogueData; error: string; token:string; pharmacy:{name:string;city:string|null};authEmail:string|null;activated:boolean;signedIn:boolean;savedSelection?:SelectionItem[]|null;selectionUnavailable?:boolean;unavailableSelectionCount?:number;freight?:FreightGroup[];legacyCartKey?:string }) {
   const products = data.products ?? [];
   const brands = data.brands ?? [];
   const [query, setQuery] = useState("");
   const [brandFilter, setBrandFilter] = useState("all");
+  const [browseProducts, setBrowseProducts] = useState(false);
+  const browseRef = useRef<HTMLElement>(null);
+  const brandRef = useRef<HTMLElement>(null);
+  const scrollTarget = useRef<"products" | "brands" | null>(null);
+  useEffect(() => {
+    if (!scrollTarget.current) return;
+    const el = scrollTarget.current === "products" ? browseRef.current : brandRef.current;
+    scrollTarget.current = null;
+    el?.focus({preventScroll:true});
+    el?.scrollIntoView({block:"start"});
+  }, [browseProducts, brandFilter]);
+  function browseBrand(id: string) {
+    setQuery(""); setCategoryFilter("all"); setBrandFilter(id);
+    if (browseProducts && brandFilter === id) { browseRef.current?.scrollIntoView({block:"start"}); return; }
+    scrollTarget.current = "products"; setBrowseProducts(true);
+  }
+  function returnToBrands() { scrollTarget.current = "brands"; setBrowseProducts(false); }
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [cartOverride, setCartOverride] = useState<Quantities | null>(null);
   const [draftQty, setDraftQty] = useState<Quantities>({});
@@ -82,6 +101,22 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
     return valid;
   }, [products, storedCart]);
   const cart = cartOverride ?? compatibleCart;
+  const legacyRaw = useSyncExternalStore(subscribe, () => legacyCartKey ? read(legacyCartKey) : null, () => null);
+  const legacy = useMemo(() => {
+    let source: unknown;
+    try { source = legacyRaw && legacyRaw.length < 32000 ? JSON.parse(legacyRaw) : null; } catch { source = null; }
+    const draft = source as {version?: number; expiresAt?: string; selection?: Record<string, unknown>} | null;
+    if (!draft || draft.version!==1 || !draft.expiresAt || !(Date.parse(draft.expiresAt)>Date.now()) || !draft.selection || typeof draft.selection!=="object" || Array.isArray(draft.selection)) return {lines:[] as [string,number][],unavailable:0};
+    const available = new Map(products.map(p=>[p.id,p]));
+    const lines: [string,number][]=[]; let unavailable=0;
+    for (const [id,n] of Object.entries(draft.selection).slice(0,100)) {
+      const p=available.get(id);
+      if (!p || typeof n!=="number" || !Number.isSafeInteger(n) || n<=0 || clampQuantity(p,n)!==n) { unavailable++; continue; }
+      lines.push([id,n]);
+    }
+    return {lines,unavailable};
+  }, [legacyRaw,products]);
+  const legacyRemaining = legacy.lines.filter(([id])=>!cart[id]);
   function setCart(update: (current: Quantities) => Quantities) {
     setCartOverride(current => update(current ?? compatibleCart));
   }
@@ -173,30 +208,44 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
          "La demande n'a pas pu être enregistrée. Vérifie les quantités minimales et les conditions des produits."}
       </p> : null}
 
-      <section className="overflow-hidden rounded-[24px] bg-[#213e34] text-white">
-        <div className="grid gap-5 px-5 py-6 sm:px-9 sm:py-10 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-end">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#efbf91]">TR1 PHARMA · Catalogue privé officine</p>
-            <h1 className="mt-2 max-w-3xl font-serif text-3xl font-semibold tracking-tight sm:text-5xl">Votre catalogue professionnel</h1>
-            <p className="mt-2 font-semibold text-[#efbf91]">{pharmacy.name}{pharmacy.city?" · "+pharmacy.city:""}</p><p className="mt-4 max-w-2xl text-sm leading-7 text-[#d7e0e7]">Consultez vos conditions, choisissez les quantités puis transmettez votre demande à TR1. Aucun paiement en ligne : la marque confirme la disponibilité, les conditions et la livraison.</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a href="#produits" className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-[#142941] hover:bg-[#edf2f4]">Explorer les produits <ArrowRight size={16}/></a>
-              <a href="#panier" className="inline-flex items-center gap-2 rounded-lg border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10"><ShoppingBag size={16}/> Mon panier ({cartCount})</a>
-            </div>
-          </div>
-          <aside className="hidden rounded-xl border border-white/20 bg-white/10 p-5 lg:block">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#eac49f]">Votre sélection</p>
-            <p className="mt-2 text-3xl font-extrabold tabular-nums">{cartCount} <span className="text-sm font-medium">unité(s)</span></p>
-            <p className="mt-1 text-xs text-white/75">{cartLines.length} référence(s) · {money(cartTotal)} HT indicatifs</p>
-            <a href="#panier" className="mt-4 inline-flex items-center gap-2 text-sm font-bold underline underline-offset-4">Voir le panier <ArrowRight size={15}/></a>
-          </aside>
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dce2d8] pb-4">
+        <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#52675a]">Espace officine · Accès privé</p><h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#142941] sm:text-3xl">{pharmacy.name}{pharmacy.city&&<span className="ml-2 whitespace-nowrap text-base font-normal text-[#657784]">{pharmacy.city}</span>}</h1></div>
+        <a href="#panier" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#d4dfd8] bg-white px-4 py-2 text-sm font-bold text-[#254237] hover:bg-[#edf3e9]"><ShoppingBag size={18}/><span>Mon panier ({cartCount})</span>{cartLines.length>0&&<span className="hidden text-xs font-medium sm:inline">· {money(cartTotal)} HT</span>}</a>
+      </header>
+
+      <section ref={brandRef} id="marques" tabIndex={-1} aria-labelledby="marques-title" className="scroll-mt-24 space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div><p className="text-[11px] font-bold uppercase tracking-[.15em] text-[#9b5d2e]">Catalogue professionnel</p><h2 id="marques-title" className="mt-1 text-3xl font-semibold tracking-tight text-[#142941]">Nos marques</h2></div>
+          <button type="button" onClick={()=>browseBrand("all")} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#d4dfd8] bg-white px-4 py-2 text-sm font-bold text-[#254237] hover:bg-[#edf3e9]"><Search size={16}/> Tous les produits</button>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {brands.map(brand=>{
+            const brandProducts=products.filter(p=>p.brand_id===brand.id);
+            const photos=[...new Map(brandProducts.filter(p=>p.image_url).map(p=>[p.image_url,p])).values()].slice(0,3);
+            return <article key={brand.id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#e0e5df] bg-white shadow-sm">
+              <div className="relative flex h-44 items-center justify-center gap-2 overflow-hidden bg-[#f5f4ee] px-4 pb-4 pt-12 sm:h-48" aria-label={"Aperçu de la gamme "+brand.name}>
+                <div className="absolute left-3 top-3 z-10 rounded-lg bg-white"><span className="flex min-h-9 items-center rounded-lg px-3 text-xs font-semibold tracking-wide text-[#142941]">{brand.name}</span></div>
+                {photos.length?photos.map(p=><div key={p.id} className="flex h-full min-w-0 max-w-[42%] flex-1 items-center justify-center"><ProductImage productId={p.id} src={p.image_url} name={p.name} brand={brand.name} compact className="h-full max-w-full object-contain"/></div>):(["beauty-of-joseon","mayilor","mel-uniq"].includes(brand.slug)?<BrandHero slug={brand.slug} name={brand.name}/>:<div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-[#e7ece5] via-[#f5f4ee] to-[#e9e1d6]"/>)}
+              </div>
+              <div className="flex flex-1 flex-col gap-3 p-5">
+                <div className="flex flex-wrap items-start justify-between gap-2"><h3 className="text-xl font-semibold tracking-tight text-[#142941]">{brand.name}</h3><span className="text-xs font-medium text-[#52675a]">{brandProducts.length?brandProducts.length+(brandProducts.length===1?" référence":" références"):"Présentation"}</span></div>
+                {brand.short_description&&<p className="text-sm leading-6 text-[#657784]">{brand.short_description}</p>}
+                {brandProducts.length?<button type="button" onClick={()=>browseBrand(brand.id)} aria-label={"Découvrir la gamme "+brand.name} className="mt-auto inline-flex min-h-11 items-center justify-between gap-3 rounded-lg bg-[#254237] px-4 py-3 text-sm font-bold text-white hover:bg-[#365447]">Découvrir la gamme <ArrowRight size={17}/></button>:<a className="mt-auto inline-flex min-h-11 items-center justify-between gap-3 rounded-lg border border-[#d4dfd8] px-4 py-3 text-sm font-bold text-[#254237]" href={"/vitrine/brands/"+encodeURIComponent(brand.slug)} referrerPolicy="no-referrer" target="_blank" rel="noopener noreferrer">Voir la gamme · Sur demande <ArrowRight size={17}/></a>}
+              </div>
+            </article>;
+          })}
+          <a href="/vitrine/vog-protect" referrerPolicy="no-referrer" target="_blank" rel="noopener noreferrer" className="flex min-h-24 flex-col justify-center gap-2 rounded-xl border border-[#d4dfd8] bg-[#f5f8f6] p-5 text-[#254237]">
+            <span className="text-xs font-semibold uppercase tracking-wide">Fournitures pour l’officine</span>
+            <span className="flex items-center justify-between gap-2 text-xl font-semibold">Vog Protect <ArrowRight size={18}/></span>
+            <span className="text-sm">Matériel · Consommables · Hygiène</span>
+          </a>
         </div>
       </section>
 
       <nav aria-label="Étapes de la demande professionnelle" className="grid grid-cols-3 gap-1 rounded-xl border border-[#dce2d8] bg-[#fcfbf6] p-1 text-center sm:gap-3 sm:p-2">
-        <a href="#produits" className="rounded-lg px-1 py-3 text-xs font-bold text-[#254237] hover:bg-[#edf0e7]">1. Choisir les produits</a>
+        <a href="#marques" className="rounded-lg px-1 py-3 text-xs font-bold text-[#254237] hover:bg-[#edf0e7]">1. Découvrir les marques</a>
         <a href="#panier" className="rounded-lg px-1 py-3 text-xs font-bold text-[#254237] hover:bg-[#edf0e7]">2. Vérifier la sélection</a>
-        <a href={cartLines.length?"#transmission":"#produits"} className="rounded-lg px-1 py-3 text-xs font-bold text-[#254237] hover:bg-[#edf0e7]">3. Transmettre à TR1</a>
+        <a href={cartLines.length?"#transmission":"#marques"} className="rounded-lg px-1 py-3 text-xs font-bold text-[#254237] hover:bg-[#edf0e7]">3. Transmettre à TR1</a>
       </nav>
       {!authEmail&&<details className="rounded-xl border bg-white px-4 py-3">
         <summary className="cursor-pointer text-sm font-bold text-[#254237]">Retrouver une sélection envoyée depuis un autre appareil</summary>
@@ -215,15 +264,20 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
         {Object.keys(cart).length+interestedRemaining.length>100&&<p role="status" className="text-xs text-[#52675a]">Le panier pro accepte 100 références. Retirez des lignes du panier avant de reprendre ces références.</p>}
         <button type="button" onClick={()=>importPublicSelection(interestedRemaining)} disabled={Object.keys(cart).length+interestedRemaining.length>100} className="min-h-11 rounded-lg bg-[#254237] px-3 py-2 text-sm font-bold text-white hover:bg-[#365447] disabled:opacity-50">Ajouter au minimum pro ({interestedRemaining.length})</button>
       </section>}
+      {cartReady&&(legacyRemaining.length>0||legacy.unavailable>0)&&<section aria-label="Retrouver votre panier précédent" className="rounded-xl border border-[#d8e2d4] bg-[#edf3e9] p-4">
+        <p className="font-bold text-sm text-[#254237]">Votre panier précédent est disponible sur cet appareil.</p>
+        <p className="mt-1 text-xs leading-5 text-[#52675a]">Les références et quantités compatibles peuvent être reprises sans écraser votre sélection actuelle. Vérifiez les conditions actualisées avant de transmettre. {legacy.unavailable>0&&`${legacy.unavailable} référence(s) doivent être vérifiées avec TR1.`}</p>
+        {legacyRemaining.length>0&&<button type="button" className="mt-3 rounded-lg bg-[#254237] px-4 py-2 text-sm font-bold text-white disabled:opacity-50" disabled={Object.keys(cart).length+legacyRemaining.length>100} onClick={()=>importPublicSelection(legacyRemaining)}>Reprendre les {legacyRemaining.length} références compatibles</button>}
+      </section>}
       {importedCount>0&&<p role="status" className="rounded-lg bg-[#edf3e9] px-4 py-3 text-sm font-bold text-[#254237]">{importedCount} {importedCount===1?"référence ajoutée":"références ajoutées"} à votre sélection pro.</p>}
-      <details className="rounded-xl border border-[#dce5e9] bg-white p-5 sm:p-6">
-        <summary className="cursor-pointer text-sm font-bold text-[#254237]">Voir les marques et leurs conditions</summary>
+      {browseProducts&&<details className="rounded-xl border border-[#dce5e9] bg-white p-5 sm:p-6">
+        <summary className="cursor-pointer text-sm font-bold text-[#254237]">Conditions commerciales {brandFilter==="all"?"des marques":brands.find(b=>b.id===brandFilter)?.name}</summary>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><p className="text-xs font-bold uppercase tracking-wider text-[#9b5d2e]">Les marques</p><h2 className="mt-1 text-xl font-extrabold text-[#142941]">Un catalogue multimarque</h2></div>
           <span className="text-xs text-[#6a7b87]">{brands.length} marque(s) · {products.length} référence(s) accessibles sur demande</span>
         </div>
         {brands.length ? <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {brands.map(brand => <article key={brand.id} className="rounded-xl border border-[#e5e9eb] p-4">
+          {brands.filter(brand=>brandFilter==="all"||brand.id===brandFilter).map(brand => <article key={brand.id} className="rounded-xl border border-[#e5e9eb] p-4">
             <div className="flex items-start justify-between gap-3"><h3 className="font-bold text-[#142941]">{brand.name}</h3>{products.some(p=>p.brand_id===brand.id) ? <BadgeCheck size={17} className="shrink-0 text-[#35765e]"/> : <PackageOpen size={17} className="shrink-0 text-[#9a7b56]"/>}</div>
             <p className={"mt-2 text-[11px] font-semibold " + (products.some(p=>p.brand_id===brand.id) ? "text-[#35765e]" : "text-[#94683e]")}>{products.some(p=>p.brand_id===brand.id) ? "Sélection commerciale disponible" : "Présentation disponible · références en préparation"}</p>
             {!products.some(p=>p.brand_id===brand.id) ? <p className="mt-2 text-xs leading-5 text-[#6e7d88]">Contactez TR1 pour une proposition de référencement.</p> : null}
@@ -234,7 +288,7 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
               {brand.terms.minimum_order_units ? <p>Minimum : {brand.terms.minimum_order_units} unités</p> : null}
               {brand.terms.minimum_order_ht ? <p>Minimum de commande : {money(brand.terms.minimum_order_ht)} HT</p> : null}
               {brand.terms.shipping_fee_ht ? <p>Frais de port : {money(brand.terms.shipping_fee_ht)} HT</p> : null}
-              {brand.terms.free_shipping_from_ht ? <p>Franco à partir de : {money(brand.terms.free_shipping_from_ht)} HT</p> : null}
+              {brand.terms.free_shipping_from_ht && !freight.some(group=>group.brands.includes(brand.slug)) ? <p>Franco · {money(brand.terms.free_shipping_from_ht)} HT net</p> : null}
             </div> : <p className="mt-3 border-t pt-3 text-xs text-[#8a6a4a]">Conditions de marque à confirmer auprès de TR1.</p>}
             {brand.offers?.length ? <div className="mt-3 space-y-3 border-t pt-3">
               <p className="text-xs font-bold text-[#142941]">Offres d’implantation publiées</p>
@@ -261,12 +315,23 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
             </div> : null}
           </article>)}
         </div> : <p className="mt-5 rounded-lg bg-[#f7f8f8] p-5 text-sm leading-6 text-[#647582]">Demandez à TR1 une présentation commerciale.</p>}
-      </details>
+      </details>}
 
-      <section id="produits" className="scroll-mt-24 space-y-4">
+      {browseProducts&&<section ref={browseRef} id="produits" tabIndex={-1} className="scroll-mt-24 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div><p className="text-xs font-bold uppercase tracking-wider text-[#9b5d2e]">Catalogue produits</p><h2 className="mt-1 text-2xl font-extrabold text-[#142941]">Les références disponibles</h2><p className="mt-1 text-sm text-[#6b7a86]">{visible.length} résultat(s) sur {products.length}</p></div>
+          <div><button type="button" onClick={returnToBrands} className="mb-2 text-sm font-semibold text-[#254237] underline underline-offset-4">← Toutes les marques</button><p className="text-xs font-bold uppercase tracking-wider text-[#9b5d2e]">Catalogue produits</p><h2 className="mt-1 text-2xl font-extrabold text-[#142941]">{brandFilter==="all"?"Toutes les références":brands.find(b=>b.id===brandFilter)?.name??"Les références disponibles"}</h2><p className="mt-1 text-sm text-[#6b7a86]">{visible.length} résultat(s) sur {products.length}</p></div>
         </div>
+        {freight.map(group=>{
+          const eligible=brands.filter(b=>group.brands.includes(b.slug));
+          const threshold=group.franco?.["1"];
+          if(!eligible.length||!threshold||!eligible.every((_,i)=>group.franco?.[String(i+1)]===threshold))return null;
+          if(brandFilter!=="all"&&!eligible.some(b=>b.id===brandFilter))return null;
+          return <dl key={group.name} aria-label={"Franco · "+group.name} className="grid grid-cols-2 items-start gap-x-4 gap-y-3 rounded-xl border border-[#dce3e8] bg-white px-4 py-3 text-sm text-[#142941] sm:grid-cols-[minmax(8rem,1fr)_minmax(0,3fr)_auto]">
+            <div><dt className="text-xs text-[#526375]">Fournisseur</dt><dd className="mt-1 font-semibold">{group.name}</dd></div>
+            <div className="order-last col-span-2 sm:order-none sm:col-span-1"><dt className="text-xs text-[#526375]">{eligible.length>1?"Marques cumulables":"Marque"}</dt><dd className="mt-1">{eligible.map(b=>b.name).join(" · ")}</dd></div>
+            <div className="text-right"><dt className="text-xs text-[#526375]">Franco de port</dt><dd className="mt-1 font-semibold text-[#245c48]">{(threshold/100).toLocaleString("fr-FR")} € HT net</dd></div>
+          </dl>;
+        })}
         <div className="grid gap-3 rounded-xl border border-[#dce5e9] bg-white p-4 md:grid-cols-[minmax(0,1fr)_210px_210px]">
           <label className="relative block"><span className="mb-1.5 block text-xs font-semibold text-[#596f7e]">Rechercher une référence</span>
             <Search size={16} className="absolute bottom-3.5 left-3 text-[#7b8b95]"/>
@@ -290,7 +355,7 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
             const coefficient = product.retail_ttc && price > 0 ? Number(product.retail_ttc)/price : null;
             const inCart = cart[product.id] ?? 0;
             return <article key={product.id} className="flex flex-col overflow-hidden rounded-xl border border-[#e0e7e9] bg-white shadow-[0_2px_12px_rgb(14_29_49/0.035)]">
-              <div className="flex h-40 items-center justify-center border-b bg-[#f4f0e7] p-4 sm:h-48 sm:p-5">{product.image_url?<img src={product.image_url} alt={product.name} loading="lazy" referrerPolicy="no-referrer" className="h-full max-w-full object-contain"/>:<div className="text-center text-xs text-[#69717d]"><PackageOpen size={30} className="mx-auto mb-2"/>Visuel à confirmer</div>}</div>
+              <div className="flex h-40 items-center justify-center border-b bg-[#f4f0e7] p-4 sm:h-48 sm:p-5"><ProductImage productId={product.id} src={product.image_url} name={product.name} brand={product.brand} className="h-full max-w-full object-contain"/></div>
               <div className="flex flex-1 flex-col p-4 sm:p-5">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#5e7c90]">{product.brand}</p>
                 <h3 className="mt-2 text-lg font-extrabold text-[#142941]">{product.name}</h3>
@@ -331,9 +396,9 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
           <p className="mt-3 font-bold text-[#142941]">{products.length ? "Aucune référence ne correspond à votre recherche." : "Le catalogue est en cours de préparation."}</p>
           <p className="mt-2 text-sm leading-6 text-[#687b88]">{products.length ? "Modifiez vos filtres pour élargir la sélection." : "Contactez TR1 pour obtenir une proposition."}</p>
         </div>}
-      </section>
+      </section>}
 
-      <GuidedOfficineCart products={products} brands={brands} selection={cart} freight={freight} actionLabel="Continuer vers ma demande" actionHref="#transmission" onQuantity={(id, n)=>{
+      <GuidedOfficineCart products={products} brands={brands} selection={cart} freight={freight} actionLabel="Continuer vers ma demande" actionHref="#transmission" onBrowse={()=>browseBrand("all")} onQuantity={(id, n)=>{
         const product=products.find(p=>p.id===id); if(!product)return;
         if(n===0){setCart(previous=>{const next={...previous};delete next[id];return next;});return;}
         changeCartQuantity(product,n);

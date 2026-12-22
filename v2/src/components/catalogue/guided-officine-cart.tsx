@@ -189,8 +189,8 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
         {cart.shipping.map(x=><div key={x.brandSlugs.join("+")} className="mt-3 rounded-xl border border-[#ece5d9] p-3">
           <p className="flex items-center gap-1.5 text-xs font-bold"><Truck size={15}/>Livraison · {x.name}</p>
           {x.labels.length>1&&<p className="text-[11px] text-[#515d6b]">{x.labels.join(" + ")}</p>}
-          {x.threshold!==null&&x.valid&&<div className="my-2 space-y-1.5"><p className="flex justify-between gap-2 text-[11px] font-semibold tabular-nums text-[#515d6b]"><span>{money(x.amount)} HT</span><span>Seuil : {money(x.threshold)} HT</span></p><Meter value={x.amount} max={x.threshold} label={"Franco de "+x.name} success={x.left===0}/></div>}
-          {!x.valid?<p className="mt-1 text-xs">Vérifiez les quantités.</p>:x.left===0?<CheckPill>Livraison offerte</CheckPill>:x.left===null?<p className="mt-1 text-xs">Seuil à confirmer</p>:<p className="mt-1 text-xs"><strong>{money(x.left)} HT</strong> pour la livraison offerte. {x.fee!==null?"Port : "+money(x.fee)+" HT.":"Frais de port à confirmer."}</p>}
+          {x.threshold!==null&&x.valid&&<div className="my-2 space-y-1.5"><p className="flex justify-between gap-2 text-[11px] font-semibold tabular-nums text-[#515d6b]"><span>{money(x.amount)} HT</span><span>Franco · {money(x.threshold)} HT net</span></p><Meter value={x.amount} max={x.threshold} label={"Franco de "+x.name} success={x.left===0}/></div>}
+          {!x.valid?<p className="mt-1 text-xs">Quantités à vérifier</p>:x.left===0?<CheckPill>Franco atteint</CheckPill>:x.left===null?<p className="mt-1 text-xs">Franco à confirmer</p>:<p className="mt-1 text-xs">Reste avant franco · <strong>{money(x.left)} HT</strong><span className="mt-1 block">{x.fee!==null?"Port · "+money(x.fee)+" HT":"Port à confirmer"}</span></p>}
         </div>)}
         
         {actionLabel&&(actionHref&&!cart.invalid&&!cart.knownMinimumBlocked?<a className={"mt-3 w-full "+action} href={actionHref}>{actionLabel}<ArrowRight size={16}/></a>:

@@ -18,7 +18,7 @@ export function ShopProductCard({product,slug,brand,eyebrow,showNeed=false,favor
  return <article className={styles.shopProduct} data-storefront-brand={slug}>
   <div className={styles.shopPhoto}>
    <Link href={href} aria-label={"Voir "+name} className={styles.shopPhotoLink}>
-    <ProductImage src={product.image_url} name={name} format={format} brand={brand} className={styles.shopPhotoImage}/>
+    <ProductImage productId={product.id} src={product.image_url} name={name} format={format} brand={brand} className={styles.shopPhotoImage}/>
    </Link>
    <button type="button" onClick={onToggle} aria-pressed={favorite} aria-label={"Favori : "+name} className={styles.shopFavorite}><Heart size={17} fill={favorite?"currentColor":"none"} aria-hidden="true"/></button>
   </div>
