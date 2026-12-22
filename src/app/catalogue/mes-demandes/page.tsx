@@ -32,10 +32,10 @@ export default async function PharmacyRequestsPage({
       <div>
         <p className="text-xs font-bold uppercase tracking-[.18em] text-[#ea7015]">{pharmacy.name}</p>
         <h1 className="mt-2 text-4xl font-black tracking-tight">{isLinkAccess ? "Suivi des demandes" : "Mes demandes"}</h1>
-        <p className="mt-3 text-sm text-[#69717d]">Une demande reçue ne constitue pas encore une commande confirmée par le laboratoire.</p>
+        <p className="mt-3 text-sm text-[#69717d]">Commande sous réserve de confirmation du laboratoire</p>
       </div>
       {envoyee === "1" && draftScope ? <SubmittedCart scope={draftScope} /> : null}
-      {envoyee === "1" ? <p role="status" className="rounded-xl border border-[#4f7a58]/30 bg-[#edf7ee] p-4 text-sm font-semibold text-[#315638]">{submittedBrandCount > 1 ? `Votre panier a été réparti automatiquement en ${submittedBrandCount} demandes distinctes, une par marque.` : "Votre demande a été enregistrée et transmise à TR1 PHARMA."}</p> : null}
+      {envoyee === "1" ? <p role="status" className="rounded-xl border border-[#4f7a58]/30 bg-[#edf7ee] p-4 text-sm font-semibold text-[#315638]">{submittedBrandCount > 1 ? `${submittedBrandCount} demandes transmises · Une par marque` : "Demande transmise à TR1 PHARMA"}</p> : null}
       <div className="overflow-hidden rounded-xl border border-[#0e1d31]/10 bg-white">
         {requests.length ? (
           <div className="divide-y divide-[#0e1d31]/10">
@@ -47,7 +47,7 @@ export default async function PharmacyRequestsPage({
                   <p className="mt-2 text-xs font-bold text-[#69717d]">{request.request_kind === "quote" ? "Demande de conditions · " : "Demande de commande · "}{labels[request.status] ?? request.status}</p>
                   {(recentById.get(request.id)?.shipping_batch_id ?? request.shipping_batch_id) ? (
                     <p className="mt-2 text-[11px] font-semibold text-[#416a4b]">
-                      Regroupement livraison coréenne · Lot {(recentById.get(request.id)?.shipping_batch_id ?? request.shipping_batch_id)!.slice(0, 8).toUpperCase()} · Franco à 250 € HT remisé sur les marques cumulées, à confirmer après chiffrage.
+                      Lot de livraison · {(recentById.get(request.id)?.shipping_batch_id ?? request.shipping_batch_id)!.slice(0, 8).toUpperCase()}
                     </p>
                   ) : null}
                   {(recentById.get(request.id)?.items ?? request.items ?? []).length ? (
@@ -75,7 +75,7 @@ export default async function PharmacyRequestsPage({
               </div>
             ))}
           </div>
-        ) : <p className="p-8 text-sm text-[#69717d]">Aucune demande transmise pour le moment.</p>}
+        ) : <p className="p-8 text-sm text-[#69717d]">Aucune demande transmise</p>}
       </div>
     </div>
   );
