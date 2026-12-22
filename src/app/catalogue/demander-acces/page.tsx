@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { PRO_REQUEST_ACCESS } from "@/lib/catalogue-pro";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
@@ -15,6 +17,7 @@ export default async function CatalogueAccessRequestPage({
   searchParams: Promise<{ confirmation?: string }>;
 }) {
   const { confirmation } = await searchParams;
+  if (confirmation !== "1") redirect(PRO_REQUEST_ACCESS);
 
   return (
     <div className="mx-auto max-w-3xl space-y-7">

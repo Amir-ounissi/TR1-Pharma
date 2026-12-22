@@ -1,16 +1,19 @@
+import { redirect } from "next/navigation";
+import { PRO_LOGIN } from "@/lib/catalogue-pro";
 import Link from "next/link";
 import { connectPharmacyCatalogue } from "@/app/catalogue/actions";
 
 export default async function CatalogueConnexion({
   searchParams,
-}: { searchParams: Promise<{ erreur?: string }> }) {
-  const { erreur } = await searchParams;
+}: { searchParams: Promise<{ erreur?: string; compte?: string }> }) {
+  const { erreur, compte } = await searchParams;
+  if (!erreur && compte !== "historique") redirect(PRO_LOGIN);
   return (
     <div className="mx-auto max-w-md space-y-6 py-10">
       <div className="space-y-3">
         <p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#994510]">Espace pharmacie</p>
         <h1 className="text-4xl font-black tracking-tight">Connexion professionnelle</h1>
-        <p className="leading-7 text-[#69717d]">Retrouvez vos tarifs et votre panier.</p>
+        <p className="leading-7 text-[#69717d]">Tarifs et commandes de l’officine</p>
       </div>
       <form action={connectPharmacyCatalogue} className="space-y-5 rounded-xl border border-[#0e1d31]/10 bg-white p-6 shadow-sm">
         <div className="space-y-2">

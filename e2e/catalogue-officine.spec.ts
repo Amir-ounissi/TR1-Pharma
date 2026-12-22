@@ -1,58 +1,44 @@
 import { test, expect } from "@playwright/test";
 
-test("Catalogue sans tarif public, recherche EAN et fiche accessible du mobile au bureau", async ({ page }) => {
-  // Les ressources distantes des marques ne participent pas aux tests de mise en page.
-  await page.route("https://**/*", route => route.abort());
-  await page.goto("/catalogue/decouvrir");
-  const search = page.getByRole("searchbox", { name: "Recherche produit" });
-  await expect(page.getByRole("heading", { name: "Les soins coréens en officine" })).toBeVisible();
-  await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  for (const width of [320, 390, 768, 1280]) {
-    await page.setViewportSize({ width, height: 900 });
-    await expect(search).toBeVisible();
-    await expect(page.getByRole("link", { name: "Simuler une implantation" })).toHaveCount(0);
-    await expect(page.locator('a[href$="#implantation"]')).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Biodance", exact: true })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    expect(await page.locator(".shop-tile h4").first().evaluate(h => parseFloat(getComputedStyle(h).fontSize))).toBeGreaterThanOrEqual(15);
+const pro = "https://pro.tr1pharma.com";
+
+test("Une seule entrée publique, de l'ancien catalogue à TR1 Pro", async ({ page }) => {
+  // Le serveur distant ne reçoit ni la requête du test ni ses paramètres.
+  await page.route(pro + "/**", route => route.fulfill({ contentType: "text/html", body: "<main id='marques'></main>" }));
+  for (const [source, target] of [
+    ["/catalogue", "/vitrine#marques"],
+    ["/catalogue/decouvrir", "/vitrine#marques"],
+    ["/vitrine", "/vitrine#marques"],
+    ["/catalogue/connexion", "/catalogue/connexion"],
+    ["/catalogue/demander-acces", "/catalogue/demander-acces"],
+  ]) {
+    await page.goto(source + "?origine=ancien&retour=exemple");
+    await expect(page).toHaveURL(pro + target);
   }
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: "Biodance", exact: true }).click();
-  await search.fill("8809891184316");
-  const match = page.getByRole("article");
-  await expect(match).toHaveCount(1);
-  await expect(match).toContainText("Pore Perfecting Collagen Peptide Serum");
-  await expect(match).toContainText("EAN 8809891184316");
-  await expect(page.locator("#contenu")).not.toContainText("€");
-  await match.getByRole("link", { name: /Fiche produit/ }).click();
-  await expect(page).toHaveURL(/biodance--pore-perfecting-collagen-peptide-serum--30-ml$/);
-  await expect(page.getByRole("img", { name: "Code-barres EAN-13 8809891184316" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Copier le code EAN" })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-test("Une photo manquante bascule sur une autre vue du même masque dans la grille et sa fiche", async ({ page }) => {
-  // Seul le deuxième visuel de ce masque est disponible pendant le test.
-  await page.route("https://**/*", route => {
-    const url = new URL(route.request().url());
-    if (url.hostname === "www.janzbeautyshop.nl" && url.pathname.includes("BIODANCE-Hydro-Cera-Nol-Real-Deep-Mask")) {
-      return route.fulfill({
-        contentType: "image/svg+xml",
-        body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="skyblue"/></svg>',
-      });
-    }
-    return route.abort();
-  });
-  await page.goto("/catalogue/decouvrir");
-  const tile = page.getByRole("article").filter({ hasText: "Hydro Cera-nol Real Deep Mask" });
-  await tile.scrollIntoViewIfNeeded();
-  await expect(tile).toContainText("EAN 8809937361725");
-  await expect(tile.locator("img")).toHaveAttribute("src", /BIODANCE-Hydro-Cera-Nol-Real-Deep-Mask/);
-  await expect.poll(() => tile.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-  await tile.getByRole("link", { name: /Fiche produit/ }).click();
-  await expect(page).toHaveURL(/fiche\/8809937361725$/);
-  const photo = page.getByRole("img", { name: /Hydro Cera-nol Real Deep Mask.*photo/ });
-  await expect(photo).toHaveAttribute("src", /BIODANCE-Hydro-Cera-Nol-Real-Deep-Mask/);
-  await expect(page.getByRole("button", { name: /Agrandir la photo/ })).toBeVisible();
-  await expect(page.getByRole("img", { name: "Code-barres EAN-13 8809937361725" })).toBeVisible();
+test("Les anciennes fiches par intitulé et EAN rejoignent la même référence publique", async ({ page }) => {
+  await page.route(pro + "/**", route => route.fulfill({ contentType: "text/html", body: "<main></main>" }));
+  for (const [source, target] of [
+    ["biodance--pore-perfecting-collagen-peptide-serum--30-ml", "db32c0f4-c09f-4b10-b4fe-05b037633c31"],
+    ["8809891184316", "db32c0f4-c09f-4b10-b4fe-05b037633c31"],
+    ["8809937361725", "973996aa-7a8b-493a-9669-1b1676278c11"],
+  ]) {
+    await page.goto("/catalogue/decouvrir/fiche/" + source + "?retour=exemple");
+    await expect(page).toHaveURL(pro + "/vitrine/brands/biodance/produits/" + target);
+  }
+});
+
+test("Un lien privé invalide reste sur le site d’origine et ne donne aucun tarif", async ({ page }) => {
+  const calls: string[] = [];
+  await page.route(pro + "/**", route => { calls.push(route.request().url()); return route.abort(); });
+  await page.goto("/catalogue/acces/invalide");
+  await expect(page).toHaveURL(/\/catalogue\/acces-invalide$/);
+  await expect(page.getByRole("heading", { name: /plus disponible/ })).toBeVisible();
+  await expect(page.locator("#contenu")).not.toContainText("€");
+  await expect(page.getByRole("link", { name: "Simuler une implantation" })).toHaveCount(0);
+  expect(calls).toEqual([]);
+  await page.goto("/catalogue/connexion?compte=historique");
+  await expect(page.getByRole("heading", { name: "Connexion professionnelle" })).toBeVisible();
+  await expect(page.locator("#contenu")).not.toContainText("€");
 });

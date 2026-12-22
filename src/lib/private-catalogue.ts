@@ -1,4 +1,5 @@
 import "server-only";
+import { PRO_BRANDS } from "@/lib/catalogue-pro";
 
 import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
@@ -101,7 +102,7 @@ async function resolvePrivateCatalogueLink(token: string) {
 
 // Le compte pharmacie reste le parcours standard. Le lien prive constitue
 // une voie distincte, limitee au catalogue et validee en base a chaque requete.
-export async function requirePharmacyCatalogue() {
+export async function requirePharmacyCatalogue(entry: "private" | "catalogue" = "private") {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
 
@@ -148,7 +149,9 @@ export async function requirePharmacyCatalogue() {
     }
   }
 
-  redirect("/catalogue/connexion");
+  // La découverte est publique. Les écrans privés et les liens expirés gardent leurs propres contrôles.
+  if (entry === "catalogue" && !user && !linkToken) redirect(PRO_BRANDS);
+  redirect("/catalogue/connexion?compte=historique");
 }
 
 export async function getCatalogueBrands(
