@@ -13,7 +13,7 @@ import type { CatalogProduct } from "@/lib/private-catalogue";
 import type { PharmacyProductWithVisuals } from "@/lib/catalogue-private-product-visuals";
 import type { CommercialContext, CommercialQuantityGroup } from "@/lib/catalogue-commercial";
 import { euroHT, indicativeRange, isAllowedQuantity, tierSavingsCents, nextTierDiscountCents, firstOrderQuantity, steppedOrderQuantity, collectiveTierTopUp, catalogueQuantityPricingLabel } from "@/lib/private-catalogue-format";
-import { KOREAN_FRANCO, koreanFrancoProgress } from "@/lib/catalogue-shipping";
+import { francoLabel, supplierOrder } from "@/lib/catalogue-supplier-franco";
 
 export type PrivateMultiBrandProduct = PharmacyProductWithVisuals;
 
@@ -136,9 +136,9 @@ function ProductQuantityControl({
             {tierOffer.targetQuantity !== null ? (
               <>
                 <p className="font-semibold">
-                  {tierOffer.minimumToReach ? "Pour atteindre le minimum :" :
-                    tierOffer.needsPackingMultiple ? "Pour compléter le colisage :" :
-                    "Prochain palier :"}
+                  {tierOffer.minimumToReach ? "Minimum ·" :
+                    tierOffer.needsPackingMultiple ? "Colisage ·" :
+                    "Prochain palier ·"}
                   {" "}<strong className="text-[#9c4a12]">+{tierOffer.missingUnits} u.</strong>
                 </p>
                 <p>
@@ -148,7 +148,7 @@ function ProductQuantityControl({
               </>
             ) : <p className="font-bold text-[#527156]">Meilleur palier atteint</p>}
             {tierOffer.currentSavingsCents !== null && tierOffer.currentSavingsCents > 0 ? (
-              <p className="font-semibold text-[#487255]">Déjà économisé sur cette ligne : {euroHT(tierOffer.currentSavingsCents / 100)} HT</p>
+              <p className="font-semibold text-[#487255]">Économie sur la ligne · {euroHT(tierOffer.currentSavingsCents / 100)} HT</p>
             ) : null}
             {tierOffer.nextDiscountCents !== null && tierOffer.nextDiscountCents > 0 ? (
               <p className="font-semibold text-[#487255]">
@@ -157,7 +157,7 @@ function ProductQuantityControl({
             ) : null}
             {tierOffer.orderDeltaCents !== null && (
               <p className="font-bold text-[#142941]">
-                Écart sur le panier actuel · {tierOffer.orderDeltaCents > 0 ? "+" : ""}{euroHT(tierOffer.orderDeltaCents / 100)} HT
+                Écart panier · {tierOffer.orderDeltaCents > 0 ? "+" : ""}{euroHT(tierOffer.orderDeltaCents / 100)} HT
               </p>
             )}
             {tierOffer.targetQuantity !== null ? (
@@ -173,7 +173,7 @@ function ProductQuantityControl({
       </div>
       {groupQuantityMultiple ? (
         <p className="mt-1 text-[10px] text-[#62717e]">
-          Boutons + / − {displayStep} · total de la gamme multiple de {groupQuantityMultiple}, minimum collectif dans le panier. Répartition libre entre masques.
+          Panachage libre · Total par multiples de {groupQuantityMultiple}
         </p>
       ) : null}
       <div className="mt-2 flex flex-wrap gap-1.5" aria-label={"Quantités rapides pour " + product.name}>
@@ -188,12 +188,12 @@ function ProductQuantityControl({
       {invalid ? (
         <p role="alert" className="mt-2 text-[11px] font-bold text-red-700">
           {!Number.isSafeInteger(quantity)
-            ? "Saisissez un nombre entier."
+            ? "Quantité entière requise"
             : quantity < product.min_quantity
               ? `Minimum de commande : ${product.min_quantity} unités.`
               : quantity > 5000
                 ? "Maximum : 5 000 unités par référence."
-                : `Quantité par multiples de ${product.quantity_step} unités (6 par défaut).`}
+                : `Colisage · ${product.quantity_step} unités`}
         </p>
       ) : null}
     </>
@@ -496,45 +496,37 @@ export function PrivateMultiBrandOrderForm({
         : a.brand_name.localeCompare(b.brand_name, "fr") || a.name.localeCompare(b.name, "fr"));
   }, [products, query, brandFilter, categoryFilter, favoritesOnly, favorites, sort]);
 
-  const supplierSummaries = commercialConditions.suppliers
-    .map((supplier) => {
-      const items = selected.filter((product) => supplier.brand_slugs.includes(product.brand_slug));
-      const units = items.reduce((sum,product) => sum + (quantities[product.id] ?? 0), 0);
-      let minHt = 0;
-      let maxHt = 0;
-      let allPriced = items.length > 0;
-      let allFirm = items.length > 0;
-      for (const product of items) {
-        const quantity = quantities[product.id] ?? 0;
-        const tier = findTierForQuantity(product.pricing.tiers,effectiveTierQuantity(product,quantity));
-        const range = priceRangeForTier(tier);
-        if (!range) { allPriced = false; allFirm = false; continue; }
-        if (product.pricing.mode !== "contractual" || !tier || !("price_ht" in tier)) allFirm = false;
-        minHt += Math.round(range.min * 100) * quantity / 100;
-        maxHt += Math.round(range.max * 100) * quantity / 100;
-      }
-      const gift = [...(supplier.conditions_verified ? supplier.gift_rules : [])]
-        .filter((rule) => units >= rule.minimum_order_units)
-        .sort((a,b)=>b.minimum_order_units-a.minimum_order_units)[0] ?? null;
-      const missingUnits = supplier.conditions_verified && supplier.minimum_order_units
-        ? Math.max(0,supplier.minimum_order_units-units) : 0;
-      const missingHt = supplier.conditions_verified && supplier.minimum_order_ht && allFirm
-        ? Math.max(0,supplier.minimum_order_ht-maxHt) : 0;
-      const shipping = supplier.conditions_verified && allFirm
-        ? supplier.free_shipping_from_ht !== null && minHt >= supplier.free_shipping_from_ht
-          ? "Franco atteint"
-          : supplier.shipping_fee_ht !== null
-            ? "Port indicatif : "+euroHT(supplier.shipping_fee_ht)+" HT"
-            : "Frais de livraison à confirmer"
-        : "Frais de livraison à confirmer";
-      return { ...supplier,items,units,minHt,maxHt,allPriced,allFirm,gift,missingUnits,missingHt,shipping };
-    })
-    .filter((summary) => summary.items.length > 0);
-  const supplierErrors = supplierSummaries.flatMap((supplier) => [
-    ...(supplier.missingUnits > 0
-      ? [`${supplier.name} : encore ${supplier.missingUnits} unité(s) pour atteindre le minimum fournisseur.`] : []),
-    ...(supplier.missingHt > 0
-      ? [`${supplier.name} : encore ${euroHT(supplier.missingHt)} HT pour atteindre le minimum fournisseur.`] : []),
+  const supplierRows = commercialConditions.suppliers.flatMap((supplier) => {
+    const brands = brandOptions.filter(b => supplier.brand_slugs.includes(b.slug));
+    if (!brands.length || (brandFilter !== "all" && !brands.some(b => b.slug === brandFilter))) return [];
+    return [{ supplier, brands }];
+  });
+  // Un filtre sur la grille ne modifie ni le panier ni le cumul du fournisseur.
+  const shippingLines = selected.map(product => {
+    const quantity = quantities[product.id];
+    const tier = findTierForQuantity(product.pricing.tiers, effectiveTierQuantity(product, quantity));
+    const range = priceRangeForTier(tier);
+    const group = groupByProduct.get(product.id);
+    const total = group ? groupTotals.get(group.id) ?? 0 : 0;
+    return {
+      brand: product.brand_slug,
+      quantity,
+      priceMin: range?.min ?? null,
+      priceMax: range?.max ?? null,
+      contractual: product.pricing.mode === "contractual" && tier !== null && "price_ht" in tier,
+      valid: isAllowedQuantity(quantity, product.min_quantity, product.quantity_step)
+        && (!group || (total >= group.minimum_total_units && total % group.quantity_multiple === 0)),
+    };
+  });
+  const supplierSummaries = commercialConditions.suppliers.flatMap(supplier => {
+    const summary = supplierOrder(supplier, shippingLines);
+    return summary ? [summary] : [];
+  });
+  const unassigned = brandOptions.filter(b => selected.some(item => item.brand_slug === b.slug)
+    && !commercialConditions.suppliers.some(supplier => supplier.brand_slugs.includes(b.slug)));
+  const supplierErrors = supplierSummaries.flatMap(({ supplier, missingUnits, missingHt }) => [
+    ...(missingUnits > 0 ? [supplier.name + " · Minimum non atteint · " + missingUnits + " u. manquantes"] : []),
+    ...(missingHt > 0 ? [supplier.name + " · Minimum non atteint · " + euroHT(missingHt) + " HT manquants"] : []),
   ]);
   const valid = groupErrors.length === 0 && supplierErrors.length === 0 && selected.every((product) =>
     isAllowedQuantity(quantities[product.id], product.min_quantity, product.quantity_step),
@@ -567,20 +559,6 @@ export function PrivateMultiBrandOrderForm({
     }
     return { minCents, maxCents, unpriced, priced, savingsCents };
   }, [selected, quantities]);
-
-  // Franco HT remisé calculé sur les trois marques coréennes uniquement.
-  const koreanFranco = useMemo(() => koreanFrancoProgress(selected.map((product) => {
-    const quantity = quantities[product.id] ?? 0;
-    const tier = findTierForQuantity(product.pricing.tiers, effectiveTierQuantity(product, quantity));
-    const range = priceRangeForTier(tier);
-    return {
-      brandSlug: product.brand_slug,
-      quantity,
-      unitPriceMinCents: range ? Math.round(range.min * 100) : null,
-      unitPriceMaxCents: range ? Math.round(range.max * 100) : null,
-    };
-  })), [selected, quantities, groupTotals]);
-
 
   const selectedByBrand = useMemo(() => {
 
@@ -631,23 +609,34 @@ export function PrivateMultiBrandOrderForm({
   return (
     <form action={action} className="shop-order space-y-5 pb-28 lg:pb-0"
       onSubmit={() => { if (draftScope) saveTabCart(draftScope, quantities, true); }}>
-      <header className="shop-order-head space-y-1 pt-3">
+      <header className="shop-order-head space-y-3 pt-3">
         <h2 className="text-xl font-black tracking-tight text-[#142941]">Produits et tarifs</h2>
-        <p className="text-xs font-bold text-[#476b55]">
-          Franco dès 250 € HT après remise, en cumulant Biodance, Beauty of Joseon et Dr. Althea.
-        </p>
-        <p role="status" className="text-xs text-[#566676]">
-          {!enableAccountFeatures ? "Votre panier reste dans cet onglet jusqu’à l’envoi ou à la déconnexion." :
-            saveStatus === "saving" ? "Enregistrement automatique du panier…" :
-            saveStatus === "error" ? "La sauvegarde a échoué. Vérifiez votre connexion." :
-            selected.length ? "Panier sauvegardé · retrouvez-le à votre prochaine connexion." :
-            "Vos sélections sont sauvegardées automatiquement."}
-        </p>
-        {initialReorderId ? (
-          <p className="text-xs font-semibold text-[#315638]">
-            Votre réassort a été repris dans le panier. Vérifiez les quantités et tarifs actualisés.
-          </p>
-        ) : null}
+        {supplierRows.length > 0 && (
+          <section aria-label="Franco par fournisseur" className="divide-y divide-[#dce3e8] rounded-xl border border-[#dce3e8] bg-white">
+            {supplierRows.map(({supplier, brands}) => (
+              <dl key={supplier.id} className="grid grid-cols-2 items-start gap-x-4 gap-y-2 px-4 py-3 text-sm sm:grid-cols-[minmax(8rem,1fr)_minmax(0,3fr)_auto]">
+                <div className="min-w-0">
+                  <dt className="text-xs text-[#526375]">Fournisseur</dt>
+                  <dd className="mt-1 font-bold text-[#13283e]">{supplier.name}</dd>
+                </div>
+                <div className="order-last col-span-2 min-w-0 sm:order-none sm:col-span-1">
+                  <dt className="text-xs text-[#526375]">{brands.length > 1 ? "Marques cumulables" : "Marque"}</dt>
+                  <dd className="mt-1">{brands.map(b => b.name).join(" · ")}</dd>
+                </div>
+                <div className="text-right">
+                  <dt className="text-xs text-[#526375]">Franco de port</dt>
+                  <dd className="mt-1 font-bold text-[#245c48]">{francoLabel(supplier)}</dd>
+                </div>
+              </dl>
+            ))}
+          </section>
+        )}
+        {enableAccountFeatures && saveStatus === "error" && (
+          <p role="alert" className="text-sm font-bold text-red-700">Échec de sauvegarde du panier</p>
+        )}
+        {initialReorderId && selected.length > 0 && (
+          <p role="status" className="text-xs font-semibold text-[#315638]">Réassort repris · Tarifs actualisés</p>
+        )}
       </header>
 
       <div className="shop-filter-fields">
@@ -694,7 +683,7 @@ export function PrivateMultiBrandOrderForm({
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#566676]">
             <div>
               <p className="font-semibold">{visible.length} références affichées · {selected.length} sélectionnées · 40 maximum</p>
-              {maxReferencesReached && <p className="mt-1 text-[#924418]">Limite de 40 références. Retirez une ligne pour en ajouter une autre. Le franco est calculé par panier.</p>}
+              {maxReferencesReached && <p className="mt-1 text-[#924418]">Limite atteinte · 40 références</p>}
               <p className="mt-1">Tarifs HT · Conditionnement et paliers selon chaque marque</p>
             </div>
             <div role="group" aria-label="Mode d'affichage des produits"
@@ -765,7 +754,7 @@ export function PrivateMultiBrandOrderForm({
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
                               <p className="text-[9px] font-bold uppercase tracking-wide text-[#536474]">
-                                {product.pricing.mode === "contractual" ? "Votre tarif HT" : "Prix indicatif HT"}
+                                {product.pricing.mode === "contractual" ? "Tarif HT" : "Prix indicatif HT"}
                               </p>
                               <p className="shop-order-price mt-1">{price}</p>
                               <p className="mt-1 text-[10px] text-[#566676]">
@@ -858,7 +847,7 @@ export function PrivateMultiBrandOrderForm({
                       <div className="col-span-2 flex items-center justify-between gap-3 border-t border-[#edf0f1] pt-2 md:col-span-1 md:block md:border-0 md:pt-0">
                         <div>
                           <p className="text-[9px] font-bold uppercase tracking-wide text-[#536474]">
-                            {product.pricing.mode === "contractual" ? "Votre tarif HT" : "Prix indicatif HT"}
+                            {product.pricing.mode === "contractual" ? "Tarif HT" : "Prix indicatif HT"}
                           </p>
                           <p className="shop-order-price mt-0.5">{price}</p>
                           <p className="mt-0.5 text-[10px] leading-4 text-[#566676]">{quantityPricingLabel}</p>
@@ -893,13 +882,13 @@ export function PrivateMultiBrandOrderForm({
           {!visible.length ? (
             <div className="rounded-xl border border-dashed border-[#dce3ea] bg-white px-5 py-12 text-center">
               <Package size={30} className="mx-auto text-[#b4b8b7]" aria-hidden="true" />
-              <p className="mt-3 text-sm font-extrabold">Aucune référence trouvée.</p>
+              <p className="mt-3 text-sm font-extrabold">Aucun résultat</p>
               <button type="button" onClick={() => { setQuery(""); setBrandFilter("all"); setCategoryFilter("all"); setFavoritesOnly(false); }}
                 className="mt-3 text-xs font-semibold underline">Afficher toutes les références</button>
             </div>
           ) : null}
 
-          {!products.length ? <p className="rounded-lg bg-white p-6 text-sm">Aucune référence disponible pour le moment.</p> : null}
+          {!products.length ? <p className="rounded-lg bg-white p-6 text-sm">Aucune référence disponible</p> : null}
         </div>
 
         <aside id="panier" aria-label="Panier multimarque" className="scroll-mt-6 overflow-hidden rounded-xl border border-[#e2e7ec] bg-white shadow-[0_16px_35px_-25px_rgba(20,52,40,.3)] lg:sticky lg:top-6">
@@ -965,41 +954,55 @@ export function PrivateMultiBrandOrderForm({
             ) : (
               <div className="flex flex-col items-center gap-3 py-8 text-center">
                 <ShoppingCart size={31} strokeWidth={1.5} className="text-[#b4b8b7]" aria-hidden="true" />
-                <p className="text-sm font-bold text-[#566676]">Votre panier est vide.</p>
-                <p className="text-xs text-[#566676]">Ajoutez des références de plusieurs marques sans quitter cette page.</p>
+                <p className="text-sm font-bold text-[#566676]">Panier vide</p>
               </div>
             )}
 
             {selected.length ? (
               <section className="space-y-2 rounded-xl border border-[#dce3ea] bg-[#f9faf9] p-3" aria-label="Conditions commerciales du panier">
                 <h3 className="text-xs font-black text-[#142941]">Conditions commerciales</h3>
-                {koreanFranco.productCount > 0 ? (
-                  <div className="space-y-2 rounded-lg border border-[#c8d9ce] bg-white p-3" aria-label="Franco multimarque coréen">
-                    <p className="text-xs font-extrabold text-[#21462d]">Franco multimarque · 250 € HT remisé</p>
-                    <p className="text-[11px] text-[#50645b]">Biodance + Beauty of Joseon + Dr. Althea : quantités et montants cumulés pour le franco, après application des paliers propres à chaque référence.</p>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-[#142941]">
-                      <span>Sous-total coréen estimé HT remisé</span>
-                      <span className="text-right">{formatPriceRange(koreanFranco.totalMinCents / 100, koreanFranco.totalMaxCents / 100)} / 250,00 €</span>
+                {supplierSummaries.map(({supplier, units, min, max, allFirm, threshold, status, missingMin, missingMax, fee, gift}) => (
+                  <section key={supplier.id} aria-label={"Livraison · " + supplier.name}
+                    className="space-y-2 rounded-lg border border-[#dce3e8] bg-white p-3 text-xs text-[#526375]">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h4 className="font-bold text-[#13283e]">{supplier.name}</h4>
+                      <span>{units} u.</span>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-[#e7ebdf]" role="progressbar"
-                      aria-label="Progression vers le franco coréen"
-                      aria-valuemin={0} aria-valuemax={250}
-                      aria-valuenow={Math.min(250, Math.max(0, koreanFranco.totalMinCents / 100))}>
-                      <div className="h-full rounded-full bg-[#5a8a67] transition-all"
-                        style={{ width: Math.min(100, koreanFranco.totalMinCents / KOREAN_FRANCO.thresholdCents * 100) + "%" }} />
-                    </div>
-                    {koreanFranco.status === "reached" ? (
-                      <p className="text-[11px] font-extrabold text-[#315c3f]">Seuil atteint sur estimation · franco confirmé après vérification des prix définitifs.</p>
-                    ) : koreanFranco.status === "below" ? (
-                      <p className="text-[11px] font-bold text-[#a35214]">
-                        Encore {formatPriceRange((koreanFranco.missingMinCents ?? 0) / 100, (koreanFranco.missingMaxCents ?? 0) / 100)} HT remisé pour le franco.
-                      </p>
-                    ) : (
-                      <p className="text-[11px] font-bold text-[#a35214]">Franco à confirmer : certains tarifs sont absents ou variables.</p>
+                    <dl className="space-y-1.5">
+                      <div className="flex flex-wrap justify-between gap-x-2">
+                        <dt>{allFirm ? "Sous-total HT net" : "Total estimé HT net"}</dt>
+                        <dd className="font-bold text-[#13283e]">{min !== null && max !== null ? formatPriceRange(min / 100, max / 100) : "Sur devis"}</dd>
+                      </div>
+                      <div className="flex flex-wrap justify-between gap-x-2">
+                        <dt>Franco de port</dt>
+                        <dd className="font-bold text-[#13283e]">{francoLabel(supplier)}</dd>
+                      </div>
+                      {supplier.conditions_verified && supplier.minimum_order_units !== null && (
+                        <div className="flex flex-wrap justify-between gap-x-2"><dt>Minimum</dt><dd>{supplier.minimum_order_units} u.</dd></div>
+                      )}
+                      {supplier.conditions_verified && supplier.minimum_order_ht !== null && (
+                        <div className="flex flex-wrap justify-between gap-x-2"><dt>Minimum HT</dt><dd>{euroHT(supplier.minimum_order_ht)}</dd></div>
+                      )}
+                      {fee !== null && <div className="flex flex-wrap justify-between gap-x-2"><dt>Port indicatif HT</dt><dd>{euroHT(fee / 100)}</dd></div>}
+                    </dl>
+                    {threshold !== null && threshold > 0 && min !== null && status !== "unknown" && (
+                      <div className="h-1.5 overflow-hidden rounded-full bg-[#e7ebdf]" role="progressbar"
+                        aria-label={"Franco · " + supplier.name} aria-valuemin={0} aria-valuemax={threshold / 100}
+                        aria-valuenow={Math.min(threshold, min) / 100}>
+                        <div className="h-full rounded-full bg-[#47806a]" style={{ width: Math.min(100, min / threshold * 100) + "%" }} />
+                      </div>
                     )}
-                    <p className="text-[10px] text-[#637268]">Sous 250 € HT remisé, frais de livraison à confirmer. Les autres marques sont exclues de ce seuil.</p>
-                  </div>
-                ) : null}
+                    {threshold !== null && <p aria-live="polite" className={status === "reached" ? "font-bold text-[#245c48]" : "font-semibold text-[#88501c]"}>
+                      {status === "reached" ? (allFirm ? "Franco atteint" : "Seuil atteint · Estimation")
+                        : missingMin !== null && missingMax !== null
+                          ? (allFirm ? "Reste avant franco" : "Reste estimé") + " · " + formatPriceRange(missingMin / 100, missingMax / 100) + " HT"
+                          : "Éligibilité à confirmer"}
+                    </p>}
+                    {status === "below" && fee === null && <p>Port à confirmer</p>}
+                    {gift && <p>Offre indicative · {gift.free_units} u. offertes{gift.description ? " · " + gift.description : ""}</p>}
+                  </section>
+                ))}
+                {unassigned.map(b => <p key={b.slug} className="text-xs text-[#526375]">{b.name} · Franco à confirmer</p>)}
                 {volumeGroups.filter((group) => (groupTotals.get(group.id) ?? 0)>0).map((group) => {
                   const total = groupTotals.get(group.id) ?? 0;
                   const nextTier = [...new Set(group.product_ids.flatMap((productId) =>
@@ -1009,30 +1012,11 @@ export function PrivateMultiBrandOrderForm({
                   return (
                     <div key={group.id} className="text-[11px] leading-5 text-[#586672]">
                       <p className="font-bold">{group.name} : {total} / {group.minimum_total_units} masques minimum</p>
-                      <p>Paliers cumulés sur les références du groupe · multiple de {group.quantity_multiple} masques au total</p>
-                      {nextTier ? <p>Prochain palier : {nextTier} masques ({nextTier-total} supplémentaires).</p> : null}
+                      <p>Panachage · Multiples de {group.quantity_multiple} masques</p>
+                      {nextTier ? <p>Prochain palier · {nextTier} masques ({nextTier-total} supplémentaires).</p> : null}
                     </div>
                   );
                 })}
-                {supplierSummaries.map((supplier) => (
-                  <div key={supplier.id} className="border-t border-[#e2e7ec] pt-2 text-[11px] leading-5 text-[#586672]">
-                    <p className="font-bold text-[#142941]">{supplier.name} · {supplier.units} unités</p>
-                    {supplier.conditions_verified ? (
-                      <>
-                        {supplier.minimum_order_units !== null ? <p>Minimum : {supplier.minimum_order_units} unités cumulées</p> : null}
-                        {supplier.minimum_order_ht !== null ? (
-                          <p>Minimum de commande : {euroHT(supplier.minimum_order_ht)} HT{supplier.allFirm ? "" : " · à confirmer lors du devis"}</p>
-                        ) : null}
-                        <p>{supplier.shipping}</p>
-                        {supplier.free_shipping_from_ht !== null ? <p>Franco dès {euroHT(supplier.free_shipping_from_ht)} HT</p> : null}
-                        {supplier.gift ? <p>Offre indicative : {supplier.gift.free_units} unité(s) offerte(s){supplier.gift.description ? " · "+supplier.gift.description : ""}</p> : null}
-                      </>
-                    ) : <p>Conditions fournisseur non confirmées : livraison, franco et gratuités à valider.</p>}
-                  </div>
-                ))}
-                {supplierSummaries.length === 0 ? (
-                  <p className="text-[11px] text-[#566676]">Autres conditions fournisseurs et gratuités à confirmer. Le franco multimarque coréen s’applique dès 250 € HT remisé.</p>
-                ) : null}
                 {[...groupErrors,...supplierErrors].map((message) => (
                   <p key={message} role="alert" className="rounded-md bg-[#fff1e6] p-2 text-[11px] font-bold text-[#8c4212]">{message}</p>
                 ))}
@@ -1044,7 +1028,7 @@ export function PrivateMultiBrandOrderForm({
                 <p className="text-xs text-[#566676]">{priceSummaryTitle}</p>
                 <p className="mt-1 text-xl font-black text-[#0e1d31]" aria-live="polite">{priceSummaryValue}</p>
                 {priceSummary.savingsCents > 0 ? (
-                  <p className="mt-1 text-xs font-bold text-[#54705e]" aria-live="polite">Économie estimée sur les paliers : {euroHT(priceSummary.savingsCents / 100)} HT</p>
+                  <p className="mt-1 text-xs font-bold text-[#54705e]" aria-live="polite">Économie estimée · {euroHT(priceSummary.savingsCents / 100)} HT</p>
                 ) : null}
               </div>
               <span className="rounded-full bg-[#fff1e6] px-2.5 py-1 text-[10px] font-bold text-[#162a45]">B2B</span>
@@ -1053,14 +1037,13 @@ export function PrivateMultiBrandOrderForm({
             {requiresRequesterDetails ? (
               <section className="space-y-3 rounded-xl border border-[#dce3ea] bg-[#f9faf9] p-3" aria-label="Coordonnees du demandeur">
                 <div>
-                  <h3 className="text-sm font-extrabold text-[#142941]">Vos coordonnées</h3>
-                  <p className="mt-1 text-[11px] leading-5 text-[#566676]">Indiquez qui transmet cette demande. Aucun compte ne sera créé.</p>
+                  <h3 className="text-sm font-extrabold text-[#142941]">Coordonnées du demandeur</h3>
                 </div>
                 <label className="block space-y-1.5">
                   <span className="text-xs font-bold text-[#142941]">Nom et prénom</span>
                   <input name="requester_name" required minLength={2} maxLength={120} autoComplete="name"
                     className="w-full rounded-lg border border-[#dce3ea] bg-white px-3 py-2.5 text-sm outline-offset-2"
-                    placeholder="Votre nom" />
+                    autoCapitalize="words" />
                 </label>
                 <label className="block space-y-1.5">
                   <span className="text-xs font-bold text-[#142941]">Email professionnel</span>
@@ -1076,7 +1059,7 @@ export function PrivateMultiBrandOrderForm({
               {!pending && <ShoppingBag size={17} aria-hidden="true" />}
             </button>
             <p className="text-[11px] leading-5 text-[#566676]">
-              Économies calculées à quantité égale par rapport au premier palier. Franco multimarque dès 250 € HT remisé pour Biodance, Beauty of Joseon et Dr. Althea réunies. Une demande est créée par marque ; prix définitifs et éventuels frais de port confirmés avant validation.
+              Une demande par marque · Tarifs et port soumis à confirmation
             </p>
           </div>
         </aside>

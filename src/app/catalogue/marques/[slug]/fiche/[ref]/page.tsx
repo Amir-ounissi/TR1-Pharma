@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { isKoreanFrancoBrand } from "@/lib/catalogue-shipping";
+import { francoLabel } from "@/lib/catalogue-supplier-franco";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Barcode, Building2, Check, ClipboardList, ShoppingBag } from "lucide-react";
 import { Ean13Barcode } from "@/components/catalogue/ean13-barcode";
@@ -64,6 +64,7 @@ export default async function PharmacyCatalogueProductPage({ params }: ProductPa
     ?? products.find((item) => normalizeProductName(item.name) === normalizeProductName(product.name));
   if (!privateProduct) notFound();
   const commercial = await getCommercialContext(admin, accessLinkHash);
+  const supplier = commercial.suppliers.find(item => item.brand_slugs.includes(brand.slug));
   const favoriteIds = isLinkAccess
     ? []
     : await admin.rpc("catalogue_my_favorites").then(({ data, error }) => {
@@ -142,9 +143,9 @@ export default async function PharmacyCatalogueProductPage({ params }: ProductPa
                   {" "}unité{(quantityGroup?.minimum_total_units ?? firstOrderQuantity(privateProduct.min_quantity, privateProduct.quantity_step)) > 1 ? "s" : ""}
                 </p>
                 {quantityGroup ? <p className="mt-1 text-[10px] leading-4 text-[#c1cdd8]">
-                  Minimum cumulé sur les références accessibles de cette gamme. Total par multiples de {quantityGroup.quantity_multiple}.
+                  Minimum cumulé · Multiples de {quantityGroup.quantity_multiple}
                 </p> : <p className="mt-1 text-[10px] leading-4 text-[#c1cdd8]">
-                  Commande par multiples de {privateProduct.quantity_step} unité{privateProduct.quantity_step > 1 ? "s" : ""}.
+                  Colisage · {privateProduct.quantity_step} unité{privateProduct.quantity_step > 1 ? "s" : ""}
                 </p>}
               </div>
               <div className="rounded-xl bg-white/10 p-3">
@@ -154,7 +155,7 @@ export default async function PharmacyCatalogueProductPage({ params }: ProductPa
             </div>
             <div className="mt-4">
               <p className="text-[10px] font-bold uppercase tracking-wide text-[#c1cdd8]">
-                {privateProduct.pricing.mode === "contractual" ? "Votre tarif HT par unité" : "Tarifs professionnels indicatifs HT"}
+                {privateProduct.pricing.mode === "contractual" ? "Tarif contractuel HT par unité" : "Tarifs indicatifs HT par unité"}
               </p>
               {visiblePriceTiers.length > 0 ? (
                 <div className="mt-2 divide-y divide-white/15 rounded-xl border border-white/15">
@@ -169,16 +170,15 @@ export default async function PharmacyCatalogueProductPage({ params }: ProductPa
                 <p className="mt-2 rounded-xl border border-white/15 px-3 py-3 text-sm font-bold">Tarif sur demande</p>
               )}
             </div>
-            {isKoreanFrancoBrand(brand.slug) ? (
-              <p className="mt-4 text-[11px] font-bold leading-5 text-[#cce9d3]">
-                Franco dès 250 € HT remisé en cumulant Biodance, Beauty of Joseon et Dr. Althea dans un même panier.
-              </p>
-            ) : null}
-            <p className="mt-3 text-[11px] leading-5 text-[#c1cdd8]">
-              {privateProduct.pricing.mode === "indicative"
-                ? "Prix indicatifs. Le montant définitif est confirmé après vérification de la demande."
-                : "Conditions contractuelles de votre officine."}
-            </p>
+            <dl className="mt-4 space-y-1.5 border-t border-white/15 pt-3 text-sm">
+              {supplier && <div className="flex flex-wrap justify-between gap-2">
+                <dt className="text-[#c1cdd8]">Fournisseur</dt><dd className="font-bold">{supplier.name}</dd>
+              </div>}
+              <div className="flex flex-wrap justify-between gap-2">
+                <dt className="text-[#c1cdd8]">Franco de port</dt>
+                <dd className="font-bold text-[#cce9d3]">{supplier ? francoLabel(supplier) : "À confirmer"}</dd>
+              </div>
+            </dl>
               <PharmacyProductActions
                 draftScope={draftScope}
                 productId={privateProduct.id}
