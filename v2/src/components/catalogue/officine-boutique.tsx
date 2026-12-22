@@ -19,6 +19,7 @@ export type BoutiqueItem={
   technical?:ReturnType<typeof vogTechnicalDetails>;
 };
 type Props={
+  sales?:boolean;
   pharmacy:{name:string;city:string|null};expiresLabel:string;brands:PresentationBrand[];
   purchaseItems:BoutiqueItem[];discoveryItems:BoutiqueItem[];
   vogItems:BoutiqueItem[];vogSnapshot:string;
@@ -238,7 +239,7 @@ function FacetGroup({label,options,selected,onToggle}:{label:string;options:Face
   const [expanded,setExpanded]=useState(false);
   const active=new Set(selected);
   const filtered=options.filter(o=>o.count>0||active.has(o.id));
-  const compact=filtered.filter((o,i)=>i<8||active.has(o.id));
+  const compact=filtered.length===9?filtered:filtered.filter((o,i)=>i<8||active.has(o.id));
   const visible=expanded?filtered:compact;
   if(!filtered.length)return null;
   return <fieldset className={styles.facetGroup}>
@@ -280,7 +281,7 @@ function VogConditions({snapshot}:{snapshot:string}){
   </div>;
 }
 
-export function OfficineBoutique({pharmacy,expiresLabel,brands,purchaseItems,discoveryItems,vogItems,vogSnapshot}:Props){
+export function OfficineBoutique({sales=false,pharmacy,expiresLabel,brands,purchaseItems,discoveryItems,vogItems,vogSnapshot}:Props){
   const {cart,selectionLimit}=useRestrictedDraft();
   const browseRef=useRef<HTMLDivElement>(null);
   const [query,setQuery]=useState("");
@@ -341,9 +342,10 @@ export function OfficineBoutique({pharmacy,expiresLabel,brands,purchaseItems,dis
   return <main className={styles.main} id="contenu">
     <div className={styles.shell}>
       <header className={styles.masthead}>
-        <div><p className={styles.eyebrow}>Catalogue professionnel</p>
-          <h1>{pharmacy.name}</h1>
-          <p>{pharmacy.city&&pharmacy.city+" · "}Tarifs et conditions de votre officine</p>
+        <div><p className={styles.eyebrow}>{sales?"TR1 PHARMA · Catalogue commercial":"Catalogue professionnel"}</p>
+          <h1>{sales?"Sélection de ":""}{pharmacy.name}</h1>
+          {sales?<p>{countLabel(facets.brands.length,"marque")} · Tarifs HT indicatifs à confirmer par TR1. Préparez une sélection puis copiez-la depuis le panier.</p>:
+            <p>{pharmacy.city&&pharmacy.city+" · "}Tarifs et conditions de votre officine</p>}
         </div>
         <div className={styles.access}><LockKeyhole size={15} aria-hidden="true"/><div><strong>Accès privé</strong><small>Jusqu’au {expiresLabel}</small></div></div>
       </header>
