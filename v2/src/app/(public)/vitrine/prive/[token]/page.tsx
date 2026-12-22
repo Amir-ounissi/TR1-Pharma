@@ -38,8 +38,8 @@ export default async function PrivateCatalogue({params,searchParams}:{params:Pro
    const projection=publicResult.data as {products?:unknown[]}|null;
    const storageKey="tr1-basket-v1:"+createHash("sha256").update("tr1-draft:"+token).digest("hex");
    const requestAction=/^[a-f0-9]{64}$/.test(process.env.TR1_RESTRICTED_REQUEST_KEY??"")?transmitRestrictedRequest.bind(null,token):undefined;
-   return <RestrictedCommercialPresentation data={data} freight={freight} publicProducts={Array.isArray(projection?.products)?projection.products:[]}
-     storageKey={storageKey} requestAction={requestAction}/>;
+   return <><a href={"/vitrine/prive/"+token+"/vog-protect"} className="mx-auto flex min-h-11 max-w-7xl items-center px-5 text-sm font-bold text-[#254237] underline" referrerPolicy="no-referrer">Vog Protect · Produits et barème HT</a><RestrictedCommercialPresentation data={data} freight={freight} publicProducts={Array.isArray(projection?.products)?projection.products:[]}
+     storageKey={storageKey} requestAction={requestAction}/></>;
  }
  const estimateResult=await db.rpc("invitation_supplier_estimates",{p_token:token});
  if(estimateResult.error)throw new Error("Impossible de charger les devis indicatifs.");

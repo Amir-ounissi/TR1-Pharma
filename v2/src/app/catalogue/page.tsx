@@ -15,6 +15,7 @@ export default async function PharmacyHome() {
   const installed=brands.filter(b=>b.status==="implanted");
   const other=brands.filter(b=>b.status!=="implanted");
   return <div className="space-y-7 pb-12">
+    <Link href="/vitrine/vog-protect" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#dce3e8] bg-white px-4 py-2 text-sm font-bold text-[#142941]">Vog Protect · Produits et barème HT <ArrowRight size={15}/></Link>
     <div className="rounded-2xl bg-[#142941] px-6 py-8 text-white sm:px-9">
       <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e8b180]">TR1 PHARMA · ESPACE OFFICINE</p>
       <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">Votre partenaire commercial au quotidien</h1>

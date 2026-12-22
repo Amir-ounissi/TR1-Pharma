@@ -1,3 +1,4 @@
+import "server-only";
 import index from "./catalogue-index.json";
 import one from "./catalogue-1.json";
 import two from "./catalogue-2.json";

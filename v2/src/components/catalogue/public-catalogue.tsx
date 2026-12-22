@@ -234,10 +234,10 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
               </div>
             </article>;
           })}
-          <a href="/vitrine/vog-protect" referrerPolicy="no-referrer" target="_blank" rel="noopener noreferrer" className="flex min-h-24 flex-col justify-center gap-2 rounded-xl border border-[#d4dfd8] bg-[#f5f8f6] p-5 text-[#254237]">
+          <a href={"/vitrine/prive/"+token+"/vog-protect"} referrerPolicy="no-referrer" target="_blank" rel="noopener noreferrer" className="flex min-h-24 flex-col justify-center gap-2 rounded-xl border border-[#d4dfd8] bg-[#f5f8f6] p-5 text-[#254237]">
             <span className="text-xs font-semibold uppercase tracking-wide">Fournitures pour l’officine</span>
             <span className="flex items-center justify-between gap-2 text-xl font-semibold">Vog Protect <ArrowRight size={18}/></span>
-            <span className="text-sm">Matériel · Consommables · Hygiène</span>
+            <span className="text-sm">495 références · Barème HT</span>
           </a>
         </div>
       </section>

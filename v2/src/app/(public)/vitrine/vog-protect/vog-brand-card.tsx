@@ -13,7 +13,7 @@ export function VogBrandCard(){
   <div className={styles.brandCardCopy}>
    <p className={styles.brandTag}>Grossiste · Fournitures</p>
    <h3 className={styles.brandName}>Vog Protect</h3>
-   <p className={styles.brandDescription}>Matériel, consommables et parapharmacie, avec les tarifs d’achat fournisseur HT.</p>
+   <p className={styles.brandDescription}>Matériel, consommables et parapharmacie.</p>
    <div className="mb-2 mt-3 border-t border-[var(--catalogue-line)] pt-2 text-[11px] leading-5 text-[var(--catalogue-muted)]">Sérum physiologique · Piluliers · Hygiène</div>
    <span className={styles.brandMeta}><span>{vogProducts.length} références</span><span className="flex items-center gap-1 text-[10px] sm:text-xs">Voir la gamme <ArrowRight size={13} className="shrink-0" aria-hidden="true"/></span></span>
   </div>

@@ -6,11 +6,11 @@ import {ProductImage} from "../product-image";
 import styles from "../catalogue-design.module.css";
 import type {VogProduct} from "./catalogue-data";
 
-type Item=Pick<VogProduct,"ref"|"name"|"ean"|"family"|"category"|"photo"|"price"|"pcb"|"slug">;
+type Item=Pick<VogProduct,"ref"|"name"|"ean"|"family"|"category"|"photo"|"pcb"|"slug">&{price?:number|null};
 const text=(name:string)=>name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const euros=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
 
-export function VogGrid({products,families}:{products:Item[];families:string[]}){
+export function VogGrid({products,families,base}:{products:Item[];families:string[];base:string}){
  const [query,setQuery]=useState(""), [family,setFamily]=useState(""), [limit,setLimit]=useState(24);
  const indexed=useMemo(()=>products.map(item=>({item,search:text([item.name,item.ean,item.ref,item.category,item.family].join(" "))})),[products]);
  const results=useMemo(()=>{
@@ -33,18 +33,18 @@ export function VogGrid({products,families}:{products:Item[];families:string[]})
     {(query||family)&&<button type="button" className="inline-flex min-h-11 items-center font-bold underline" onClick={reset}>Effacer les filtres</button>}
    </div>
   </div>
-  {results.length===0?<p className="rounded-xl border border-[var(--catalogue-line)] bg-white p-4 text-sm">Aucun produit trouvé. Essayez un autre mot ou changez de rayon.</p>:<div className={styles.shopProductGrid}>
+  {results.length===0?<p className="rounded-xl border border-[var(--catalogue-line)] bg-white p-4 text-sm">Aucun résultat</p>:<div className={styles.shopProductGrid}>
    {results.slice(0,limit).map(item=>{
-    const href="/vitrine/vog-protect/produits/"+encodeURIComponent(item.slug);
+    const href=base+"/produits/"+encodeURIComponent(item.slug);
     return <article className={styles.shopProduct} key={item.ref}>
      <Link href={href} className={styles.shopPhotoLink} aria-label={"Voir "+item.name}><ProductImage src={item.photo} name={item.name} brand="Vog Protect" className={styles.shopPhotoImage}/></Link>
      <div className={styles.shopProductBody}>
       <p className={styles.shopCardEyebrow}>{item.category==="Accueil"?"Fournitures":item.category}</p>
       <h3 className={styles.shopProductName}><Link href={href} title={item.name}>{item.name}</Link></h3>
       <p className={styles.shopProductFormat}>Réf. {item.ref}</p>
-      <div className={styles.shopCardPrice}>
+      {item.price!==undefined&&<div className={styles.shopCardPrice}>
        {item.price!==null?<div className={styles.shopRetail}><strong>{euros.format(item.price/100)} <small>HT</small></strong><span>Tarif catalogue fournisseur</span></div>:<p className="text-xs text-[var(--catalogue-muted)]">Tarif à confirmer</p>}
-      </div>
+      </div>}
       <div className={styles.shopProductAction}><Link href={href} className={styles.shopCardCta}>Voir la fiche <ArrowRight size={14} className="ml-1 shrink-0" aria-hidden="true"/></Link></div>
      </div>
     </article>
