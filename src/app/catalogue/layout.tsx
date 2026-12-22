@@ -1,3 +1,4 @@
+import { PRO_BRANDS } from "@/lib/catalogue-pro";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Link from "next/link";
@@ -23,17 +24,17 @@ export default function PrivateCatalogueLayout({ children }: { children: React.R
     <div className={inter.variable + " tr1-catalogue"}>
       <header className="shop-masthead">
         <div className="shop-width shop-bar">
-          <Link href="/catalogue/decouvrir" className="shop-brand" aria-label="TR1 PHARMA — Accueil catalogue">
+          <a href={PRO_BRANDS} rel="noreferrer" className="shop-brand" aria-label="TR1 PHARMA — Accueil catalogue">
             <Tr1BrandLogo className="h-10 w-[68px] shrink-0" />
-            <span>Catalogue pro</span>
-          </Link>
+            <span>TR1 Pro</span>
+          </a>
           <nav aria-label="Navigation du catalogue">
-            <Link href="/catalogue/decouvrir">Découvrir</Link>
-            <Link href="/catalogue">Mes produits</Link>
+            <a href={PRO_BRANDS} rel="noreferrer">Toutes les marques</a>
+            <Link href="/catalogue">Mes tarifs</Link>
             <Link href="/catalogue/comparer"><span className="hidden lg:inline">Comparer mes achats</span><span className="lg:hidden">Comparer</span></Link>
             <Link href="/catalogue/mes-demandes"><span className="hidden sm:inline">Mes demandes</span><span className="sm:hidden">Demandes</span></Link>
           </nav>
-          <Link className="shop-signin" href="/catalogue/connexion"><LockKeyhole size={15} aria-hidden="true" />Connexion pro</Link>
+          <Link className="shop-signin" href="/catalogue/connexion?compte=historique"><LockKeyhole size={15} aria-hidden="true" />Connexion pro</Link>
         </div>
       </header>
       <main id="contenu" className="shop-width">{children}</main>

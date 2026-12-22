@@ -12,7 +12,7 @@ export default async function PrivateCatalogueHome({
   searchParams,
 }: { searchParams: Promise<{ reprendre?: string }> }) {
   const { reprendre } = await searchParams;
-  const { admin, pharmacy, isLinkAccess, accessLinkHash, draftScope } = await requirePharmacyCatalogue();
+  const { admin, pharmacy, isLinkAccess, accessLinkHash, draftScope } = await requirePharmacyCatalogue("catalogue");
   const commercialConditions = await getCommercialContext(admin, accessLinkHash);
   const workspace = isLinkAccess
     ? { lines: [], recent_requests: [] }
@@ -44,7 +44,7 @@ export default async function PrivateCatalogueHome({
       </div>
 
       <header className="shop-order-heading">
-        <h1>Mon catalogue</h1>
+        <h1>Mes tarifs et commandes</h1>
         <Link href="/catalogue/comparer#scanner-ean">
           <ScanBarcode size={21} aria-hidden="true" /> Réassortir par EAN
         </Link>
