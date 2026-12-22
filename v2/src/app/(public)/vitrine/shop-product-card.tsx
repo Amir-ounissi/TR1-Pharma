@@ -5,7 +5,7 @@ import {Heart} from "lucide-react";
 import {productHref} from "./shop-header";
 import {ProductImage} from "./product-image";
 import {ObservedRetail,RecommendedRetail} from "./observed-retail";
-import {ImplantationLink} from "./implantation-link";
+
 import {storefrontFormat,storefrontName,storefrontNeed} from "./storefront-products";
 import type {CatalogueProduct} from "./brands/[slug]/brand-product-table";
 import styles from "./catalogue-design.module.css";
@@ -26,9 +26,9 @@ export function ShopProductCard({product,slug,brand,eyebrow,showNeed=false,favor
    <p className={styles.shopCardEyebrow}><span>{eyebrow||brand}</span>{need&&<span className={styles.shopNeed}>{need}</span>}</p>
    <h3 className={styles.shopProductName}><Link href={href} title={name}>{name}</Link></h3>
    {format&&<p className={styles.shopProductFormat}>{format}</p>}
-   <div className={styles.shopCardPrice}><RecommendedRetail product={product}/><ObservedRetail product={product}/></div>
+   {(product.recommended_retail_ttc||product.observed_retail)?<div className={styles.shopCardPrice}><RecommendedRetail product={product}/><ObservedRetail product={product}/></div>:null}
    {children}
-   <div className={styles.shopProductAction}><ImplantationLink slug={slug} productId={product.id} className={styles.shopCardCta}/></div>
+   <div className={styles.shopProductAction}><Link href={href} className={styles.shopCardCta} aria-label={"Voir la fiche de "+name}>Voir la fiche</Link></div>
   </div>
  </article>;
 }

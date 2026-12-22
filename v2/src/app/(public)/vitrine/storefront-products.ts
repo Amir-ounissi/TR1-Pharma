@@ -56,3 +56,13 @@ export function storefrontFeatured(products:ShopProduct[]){
  for(const product of rest)add(product);
  return picks;
 }
+
+// A buyer may combine the brand, format and a reference in any order.
+export function searchTerms(value:string){
+ return value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+}
+export function matchesProduct(product:ShopProduct,brand:string,terms:string[]){
+ if(!terms.length)return true;
+ const haystack=searchTerms([brand,product.name,storefrontName(product.name,product.ean,product.format),product.ean,product.sku,product.format,product.category,storefrontNeed(product),product.benefits,product.actives].filter(Boolean).join(" ")).join(" ");
+ return terms.every(t=>haystack.includes(t));
+}

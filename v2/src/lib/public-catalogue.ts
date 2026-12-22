@@ -2,13 +2,14 @@ import mediaByEan from "./brand-product-media.json";
 import observedPrices from "./public-observed-retail.json";
 
 export type ObservedRetailPrice={value:number;observedOn:string;sellers:number};
-type InternetPriceEntry={brand:string;format:string;name?:string;quotes:{cents:number}[]};
+type InternetPriceEntry={brand:string;format:string;name?:string;observed_on?:string;quotes:{cents:number}[]};
 const publicObservations:Record<string,InternetPriceEntry>=observedPrices.products;
 function findObservedPrice(ean:string|null,brand:unknown,format:string|null,id:string,name:string):ObservedRetailPrice|null{
- const entry=publicObservations[ean||id];
- if(!entry||entry.brand!==brand||entry.format!==format||!entry.quotes.length||(!ean&&entry.name!==name))return null;
+ const byEan=ean?publicObservations[ean]:undefined;
+ const entry=byEan??publicObservations[id];
+ if(!entry||entry.brand!==brand||entry.format!==format||!entry.quotes.length||(!byEan&&entry.name!==name))return null;
  const sum=entry.quotes.reduce((total,row)=>total+row.cents,0);
- return {value:Math.round(sum/entry.quotes.length)/100,observedOn:observedPrices.observed_on,sellers:entry.quotes.length};
+ return {value:Math.round(sum/entry.quotes.length)/100,observedOn:entry.observed_on??observedPrices.observed_on,sellers:entry.quotes.length};
 }
 
 type OfficialProductMedia={source:string;photos:string[]};
@@ -65,21 +66,29 @@ export function sanitizePublicText(value:unknown):string|null{
   .trim();
  return cleaned||null;
 }
+// Single sachets and corrected COSRX thumbnails. Never use a multipack for a unit.
+const unitPhotos=new Set(["8809937361718","8809937361725","8809891184583","8809891184569","8809891184606"]);
+const cosrxPhotos=new Set(["8809598450561","8809416470054"]);
 export function sanitizePublicProduct(value:unknown):PublicCatalogueProduct{
  const p=(value&&typeof value==="object"?value:{}) as Record<string,unknown>;
  const text=(key:string)=>sanitizePublicText(p[key]);
  const nullable=(key:string)=>typeof p[key]==="string"?p[key] as string:null;
  const ean=nullable("ean");
  const requestable=p.requestable!==false;
+ const rawFormat=nullable("format");
+ // The 60-pad pot for this EAN is marked 160 g on the pack.
+ const format=ean==="8809891187782"&&rawFormat==="60 pads / 140 g"?"60 pads / 160 g":rawFormat;
+ const photo=ean&&((unitPhotos.has(ean)&&format?.startsWith("1 masque"))||cosrxPhotos.has(ean))
+   ? "/brand-assets/catalogue/"+ean+".webp" : nullable("image_url");
  const rawPrice=p.recommended_retail_ttc??p.retail_ttc??getSupplierRetail(ean,p.brand_slug)??(ean?vkRecommendedRetail[ean]:null);
  const numericPrice=Number(rawPrice);
  const recommendedRetail=requestable&&Number.isFinite(numericPrice)&&numericPrice>0?numericPrice:null;
  return {
   id:String(p.id??""),brand_slug:String(p.brand_slug??""),name:String(p.name??""),
-  sku:nullable("sku"),ean,format:nullable("format"),category:nullable("category"),
-  image_url:nullable("image_url")??getOfficialProductMedia(ean,String(p.id??""))?.photos[0]??null,editorial_source_url:getOfficialProductMedia(ean,String(p.id??""))?.source??null,description:text("description"),benefits:text("benefits"),
+  sku:nullable("sku"),ean,format,category:nullable("category"),
+  image_url:photo??getOfficialProductMedia(ean,String(p.id??""))?.photos[0]??null,editorial_source_url:getOfficialProductMedia(ean,String(p.id??""))?.source??null,description:text("description"),benefits:text("benefits"),
   actives:text("actives"),inci:text("inci"),usage_advice:text("usage_advice"),precautions:text("precautions"),
   requestable,recommended_retail_ttc:recommendedRetail,
-  observed_retail:requestable&&recommendedRetail===null?findObservedPrice(ean,p.brand_slug,nullable("format"),String(p.id??""),String(p.name??"")):null,
+  observed_retail:requestable&&recommendedRetail===null?findObservedPrice(ean,p.brand_slug,format,String(p.id??""),String(p.name??"")):null,
  };
 }

@@ -66,15 +66,17 @@ export const profiles:Record<string,{segment:string;focus:string;letter:string;t
   },
 };
 
-export type CatalogueUniverse="beauty"|"nutrition"|"wellness";
+export type CatalogueUniverse="beauty"|"nutrition"|"wellness"|"supplies";
 export const catalogueUniverses=[
   {value:"beauty",label:"K-beauty",hint:"Soins coréens",kind:"beauty"},
   {value:"nutrition",label:"Micronutrition",hint:"Compléments alimentaires",kind:"nutrition"},
   {value:"wellness",label:"Beauté & bien-être",hint:"Visage et capillaire",kind:"wellness"},
+  {value:"supplies",label:"Fournitures",hint:"Matériel et hygiène",kind:"supplies"},
 ] as const;
 export function isCatalogueUniverse(value:unknown):value is CatalogueUniverse{
   return catalogueUniverses.some(universe=>universe.value===value);
 }
 export function catalogueUniverseFor(slug:string):CatalogueUniverse{
+  if(slug==="vog-protect")return "supplies";
   return profiles[slug]?.kind??"wellness";
 }

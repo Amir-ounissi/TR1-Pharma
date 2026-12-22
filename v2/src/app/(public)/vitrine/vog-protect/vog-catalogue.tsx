@@ -31,7 +31,7 @@ export async function VogCatalogue({token}:{token?:string}){
    <div className={styles.brandMastheadCopy}>
     <p className={styles.brandTag}>Fournitures pour l’officine</p>
     <h1 id="titre-vog" className={styles.brandMastheadTitle}>Vog Protect</h1>
-    <p className="mt-3 max-w-lg text-sm leading-6 text-[var(--catalogue-muted)]">Matériel, consommables, hygiène et parapharmacie.</p>
+    <p className="mt-3 max-w-lg text-sm leading-6 text-[var(--catalogue-muted)]">Pour les achats récurrents de l’officine, comparez les formats de sérum physiologique et les modèles de piluliers. Vérifiez le conditionnement sur chaque fiche avant de choisir vos quantités.</p>
     <div className="mt-4 flex flex-wrap gap-2.5">
      <a className={styles.primary} href="#produits-vog">Voir les produits <ArrowDown size={16} aria-hidden="true"/></a>
      {priced?<a className={styles.category+" "+styles.brandAction} href="#conditions-vog">Conditions commerciales</a>:<Link href="/catalogue/connexion" className={styles.category+" "+styles.brandAction}>Accès professionnel</Link>}

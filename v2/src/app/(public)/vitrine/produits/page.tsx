@@ -1,5 +1,6 @@
 import {createServerSupabase} from "@/lib/supabase/server";
 import Link from "next/link";
+import {includeVog} from "../vog-protect/public-index";
 import styles from "../catalogue-design.module.css";
 import {AllProductsGrid} from "./products-grid";
 import type {ShopBrand,ShopProduct} from "../shop-header";
@@ -58,6 +59,7 @@ export default async function AllProducts({searchParams}:{searchParams:Promise<{
  const universeName=catalogueUniverses.find(item=>item.value===universe)?.label;
  const brands:ShopBrand[]=(c.brands??[]).filter(brand=>!universe||catalogueUniverseFor(brand.slug)===universe).map(b=>({id:b.id,name:b.name,slug:b.slug,description:b.description}));
  const products:ShopProduct[]=(c.products??[]).filter(product=>!universe||catalogueUniverseFor(product.brand_slug)===universe).map(sanitizePublicProduct);
+ if(!universe||universe==="supplies")includeVog(brands,products);
  return <main id="contenu" className={styles.page+" min-h-screen"}>
  <div className={styles.shell}>
    <nav aria-label="Fil d’Ariane" className="mb-3 text-xs font-semibold text-[var(--catalogue-muted)]"><Link href="/vitrine">Catalogue</Link> / {universeName||"Tous les produits"}</nav>

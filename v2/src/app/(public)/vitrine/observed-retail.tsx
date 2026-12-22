@@ -17,7 +17,7 @@ export function ObservedRetail({product,detail=false}:{product:PriceFields;detai
  const date=new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(observedOn));
  return <div className={detail?styles.shopRetailDetail:styles.shopRetail} data-price-kind="observed-retail">
    <strong>{shown} <small>TTC</small></strong>
-   <span>PVC observé sur internet</span>
+   <span>Prix public constaté en ligne</span>
    {detail&&<><time dateTime={observedOn}>{date}</time><p>{sellers===1?"Prix public hors promotion relevé auprès d’une enseigne.":"Moyenne des prix publics hors promotion de "+sellers+" enseignes."} Ce n’est pas un prix conseillé communiqué par la marque.</p></>}
  </div>;
 }

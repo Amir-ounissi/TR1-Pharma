@@ -23,7 +23,7 @@ const heroImages:Record<string,string>={
   mayilor:"/brand-assets/editorial/mayilor-gamme.jpg",
   "beauty-of-joseon":"/brand-assets/editorial/beauty-of-joseon-hero.webp",
   biodance:"https://cdn.shopify.com/s/files/1/0894/2554/3511/files/Biodance_real_deep.png?v=1769774509",
-  "dr-althea":"https://doctoraltheaglobal.com/cdn/shop/files/260227___345___1200_-02_01001f4e-f46e-4aa0-918d-28228f558fdf.jpg?v=1782870711",
+  "dr-althea":"/brand-assets/catalogue/dr-althea.webp",
   medicube:"https://cdn.shopify.com/s/files/1/0156/3905/2336/files/Group_48096714.jpg?v=1742186065",
   cosrx:"https://www.cosrx.com/cdn/shop/files/Snail_96_Promo-Image-1_1024x1024.png?v=1763519441",
   noto:"https://www.notocbd.com/assets/hero-oils-4IsR29eq.webp",
@@ -70,7 +70,7 @@ export function BrandLogo({slug,name,compact=false}:{slug:string;name:string;com
 export function BrandHero({slug,name,priority=false}:{slug:string;name:string;priority?:boolean}){
   const [failed,setFailed]=useState(false);
   const src=heroImages[slug];
-  if(!src||failed)return <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-[#e5ece7] via-[#f3eee7] to-[#e9e1d6]"/>;
+  if(!src||failed)return <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-[#e5ece7] via-[#f3eee7] to-[#e9e1d6]"><BrandLogo slug={slug} name={name} compact/></div>;
   return <img
     src={src}
     alt={`Visuel de la marque ${name}`}
@@ -78,6 +78,6 @@ export function BrandHero({slug,name,priority=false}:{slug:string;name:string;pr
     fetchPriority={priority?"high":"auto"}
     decoding="async"
     onError={()=>setFailed(true)}
-    className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.035]"
+    className={"absolute inset-0 h-full w-full transition duration-500 group-hover:scale-[1.035] "+(slug==="dr-althea"?"bg-white object-contain":"object-cover")}
   />;
 }

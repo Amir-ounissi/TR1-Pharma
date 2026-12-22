@@ -56,7 +56,7 @@ function editorialWeek(date:Date){
   return Math.floor((Date.UTC(number("year"),number("month")-1,number("day"))-Date.UTC(2026,11,7))/604800000);
 }
 
-function BrandIcon({kind}:{kind:"beauty"|"nutrition"|"wellness"}){
+function BrandIcon({kind}:{kind:"beauty"|"nutrition"|"wellness"|"supplies"}){
   if(kind==="beauty")return <Sparkles size={18} strokeWidth={1.8}/>;
   if(kind==="wellness")return <Leaf size={18} strokeWidth={1.8}/>;
   return <PackageCheck size={18} strokeWidth={1.8}/>;
@@ -82,6 +82,8 @@ export default async function Vitrine({
   const rawSlugList=params.marques??params.marque;
   const requestedSlugs=typeof rawSlugList==="string"?rawSlugList.slice(0,2000).split(",").slice(0,20).map(slug=>slug.trim()).filter(Boolean):[];
   const filteredBrands=brands.filter(b=>!params.univers||catalogueUniverseFor(b.slug)===params.univers);
+  const showVog=!params.univers||params.univers==="supplies";
+  const brandCount=filteredBrands.length+Number(showVog);
   const productsByBrand=new Map<string,ShopProduct[]>();
   for(const product of products){
     const range=productsByBrand.get(product.brand_slug);
@@ -193,7 +195,7 @@ export default async function Vitrine({
             <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--catalogue-accent-text)]">Catalogue multimarque</p>
             {params.univers?<h1 id="tr1-marques-title" className={styles.sectionTitle}>{universeLinks.find(u=>u.value===params.univers)?.label??"Les marques"}</h1>:<h2 id="tr1-marques-title" className={styles.sectionTitle}>Les marques</h2>}
           </div>
-          <span className="text-xs font-semibold text-[var(--catalogue-muted)]">{filteredBrands.length} {filteredBrands.length===1?"marque":"marques"}</span>
+          <span className="text-xs font-semibold text-[var(--catalogue-muted)]">{brandCount} {brandCount===1?"marque":"marques"}</span>
         </div>
         <nav className={styles.categories+" mb-5 mt-4"} aria-label="Filtrer les marques">
           {universeLinks.map(({value,label,kind})=><Link key={value} aria-current={(params.univers||"")===value?"true":undefined} href={"/vitrine"+(value?"?univers="+value:"")+"#marques"} className={styles.category}>{kind&&<BrandIcon kind={kind}/>}{label}</Link>)}
@@ -230,9 +232,9 @@ export default async function Vitrine({
               </div>
             </Link>;
           })}
-          {!params.univers&&<VogBrandCard/>}
+          {showVog&&<VogBrandCard/>}
         </div>
-        {!filteredBrands.length&&<p className="rounded-xl border bg-white p-5 text-sm">Aucune marque dans cet univers. Choisissez un autre filtre.</p>}
+        {!brandCount&&<p className="rounded-xl border bg-white p-5 text-sm">Aucune marque dans cet univers. Choisissez un autre filtre.</p>}
       </section>
       <section id="accompagnement" className={styles.sectionAnchor+" mt-10 mb-8 grid items-center gap-4 rounded-2xl border border-[var(--catalogue-line)] bg-[var(--catalogue-surface)] p-5 sm:grid-cols-[1fr_auto] sm:p-8"} aria-labelledby="tr1-service">
         <div>

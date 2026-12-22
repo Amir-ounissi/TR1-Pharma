@@ -1338,6 +1338,180 @@
           "cents": 3890
         }
       ]
+    },
+    "8809891186617": {
+      "brand": "biodance",
+      "format": "50 ml",
+      "name": "Rejuvenating Caviar PDRN Capsule Cream",
+      "observed_on": "2026-12-22",
+      "quotes": [
+        {
+          "seller": "Seven Young",
+          "url": "https://sevenyoung.com/products/rejuvenating-caviar-pdrn-capsule-cream-50ml",
+          "cents": 3495
+        }
+      ]
+    },
+    "8809891186631": {
+      "brand": "biodance",
+      "format": "30 paires",
+      "name": "Caviar PDRN Eye Patches",
+      "observed_on": "2026-12-22",
+      "quotes": [
+        {
+          "seller": "Pharmacie du Stade Vélodrome",
+          "url": "https://pharmacie-stade-velodrome.com/la-boutique/biodance-caviar-pdrn-patchs-yeux-eclat-30-paires/",
+          "cents": 2490
+        }
+      ]
+    },
+    "8809891186655": {
+      "brand": "biodance",
+      "format": "30 paires",
+      "name": "Collagen Peptide Eye Patches",
+      "observed_on": "2026-12-22",
+      "quotes": [
+        {
+          "seller": "Sephora France",
+          "url": "https://www.sephora.fr/p/biodance-collagen-peptide-eye-patches---patchs-yeux-raffermissants-P10064367.html",
+          "cents": 2600
+        }
+      ]
+    },
+    "8809937361015": {
+      "brand": "biodance",
+      "format": "1 g x 30 ea",
+      "name": "Hydro Ceramide Cleansing Powder",
+      "observed_on": "2026-12-22",
+      "quotes": [
+        {
+          "seller": "Skincare Coréenne",
+          "url": "https://skincarecoreenne.com/en/products/biodance-hydro-ceramide-cleansing-powder-30ea",
+          "cents": 4190
+        }
+      ]
+    },
+    "8809891187669": {
+      "brand": "biodance",
+      "format": "95 ml",
+      "name": "Caviar PDRN Liposome Bubble Booster",
+      "observed_on": "2026-12-22",
+      "quotes": [
+        {
+          "seller": "Skincare Coréenne",
+          "url": "https://skincarecoreenne.com/products/biodance-caviar-pdrn-liposome-bubble-booster-mousse-caviar-95ml",
+          "cents": 3890
+        }
+      ]
+    },
+    "8809891187676": {
+      "brand": "biodance",
+      "format": "95 ml",
+      "name": "Collagen Peptide Liposome Bubble Booster",
+      "observed_on": "2026-12-22",
+      "quotes": [
+        {
+          "seller": "Skincare Coréenne",
+          "url": "https://skincarecoreenne.com/products/biodance-collagen-peptide-liposome-bubble-booster-collagene-95ml",
+          "cents": 3790
+        }
+      ]
+    },
+    "8809891185184": {
+      "brand": "biodance",
+      "format": "30 ml",
+      "name": "Hydro Cera-nol Serum",
+      "observed_on": "2026-12-22",
+      "quotes": [
+        {
+          "seller": "Pharmacie Eiffel Commerce",
+          "url": "https://www.pharmacieeiffelcommerce.com/biodance-hydro-cera-nol-serum",
+          "cents": 2299
+        }
+      ]
+    },
+    "8809891184316": {
+      "brand": "biodance",
+      "format": "30 ml",
+      "name": "Pore Perfecting Collagen Peptide Serum",
+      "observed_on": "2026-12-22",
+      "quotes": [
+        {
+          "seller": "Pharmacie du Stade Vélodrome",
+          "url": "https://pharmacie-stade-velodrome.com/la-boutique/biodance-pore-perfecting-collagen-peptide-serum-30ml/",
+          "cents": 2290
+        },
+        {
+          "seller": "Pharmacie Eiffel Commerce",
+          "url": "https://www.pharmacieeiffelcommerce.com/biodance-collagen-pore-perfecting-serum",
+          "cents": 2299
+        }
+      ]
+    },
+    "8809891185009": {
+      "brand": "biodance",
+      "format": "30 ml",
+      "name": "Radiant Vita Niacinamide Serum",
+      "observed_on": "2026-12-22",
+      "quotes": [
+        {
+          "seller": "Korean Cosmetics",
+          "url": "https://koreancosmetics.fr/accueil/4355-radiant-vita-niacinamide-serum-30ml-8809891185009.html",
+          "cents": 2350
+        }
+      ]
+    },
+    "8809891187782": {
+      "brand": "biodance",
+      "format": "60 pads / 160 g",
+      "name": "Caviar PDRN Dual Gel Toner Pads",
+      "observed_on": "2026-12-22",
+      "quotes": [
+        {
+          "seller": "Skincare Coréenne",
+          "url": "https://skincarecoreenne.com/products/biodance-caviar-pdrn-dual-gel-toner-pads-gel-double-face-60-pads",
+          "cents": 4190
+        }
+      ]
+    },
+    "43116907-d39d-4d1f-84f6-be121e07ae59": {
+      "brand": "biodance",
+      "format": "60 pads / 140 g",
+      "name": "Sea Kelp Gel Toner Pads",
+      "observed_on": "2026-12-22",
+      "quotes": [
+        {
+          "seller": "Redcare Pharmacie",
+          "url": "https://www.redcare-pharmacie.fr/beaute/upmKFFMTK/biodance-sea-kelp-gel-toner-pads.htm",
+          "cents": 2149
+        }
+      ]
+    },
+    "59a6e824-5ae3-43c8-87b8-3760eb7efd39": {
+      "brand": "biodance",
+      "format": "60 pads / 140 g",
+      "name": "Vita Niacinamide Gel Toner Pads",
+      "observed_on": "2026-12-22",
+      "quotes": [
+        {
+          "seller": "Sephora France",
+          "url": "https://www.sephora.fr/p/vita-niacinamide-gel-toner-pads---masque-illuminateur-et-unifiant-802189.html",
+          "cents": 2600
+        }
+      ]
+    },
+    "3cc56256-1c97-442d-88bb-e1f1291b6953": {
+      "brand": "biodance",
+      "format": "150 ml",
+      "name": "Skin Refining Mild PHA Toner",
+      "observed_on": "2026-12-22",
+      "quotes": [
+        {
+          "seller": "Skincare Coréenne",
+          "url": "https://skincarecoreenne.com/en/products/biodance-skin-refining-mild-pha-toner-150ml",
+          "cents": 3790
+        }
+      ]
     }
   }
 }
