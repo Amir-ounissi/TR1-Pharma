@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ChartNoAxesCombined } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { PublicProductGrid } from "@/components/catalogue/public-product-grid";
 
 export const metadata: Metadata = {
@@ -17,15 +17,12 @@ export default function PharmacieStorefront() {
           <h1>Les soins coréens en officine</h1>
           <p>Choisissez une marque ou recherchez directement une référence.</p>
         </div>
-        <Link href="/catalogue#implantation" className="shop-simulate">
-          <ChartNoAxesCombined size={19} aria-hidden="true" /> Simuler une implantation
-        </Link>
       </header>
       <PublicProductGrid />
       <section className="shop-access" aria-labelledby="access-heading">
         <div>
           <h2 id="access-heading">Votre espace pharmacie</h2>
-          <p>Consultez vos tarifs, simulez la marge de votre assortiment et préparez un réassort.</p>
+          <p>Consultez vos tarifs et préparez votre réassort.</p>
         </div>
         <div className="flex flex-wrap items-center gap-5">
           <Link href="/catalogue/inscription" className="text-sm underline underline-offset-4">Activer mon invitation</Link>

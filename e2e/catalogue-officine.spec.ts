@@ -10,7 +10,8 @@ test("Catalogue sans tarif public, recherche EAN et fiche accessible du mobile a
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(search).toBeVisible();
-    await expect(page.getByRole("link", { name: "Simuler une implantation" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Simuler une implantation" })).toHaveCount(0);
+    await expect(page.locator('a[href$="#implantation"]')).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Biodance", exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     expect(await page.locator(".shop-tile h4").first().evaluate(h => parseFloat(getComputedStyle(h).fontSize))).toBeGreaterThanOrEqual(15);
