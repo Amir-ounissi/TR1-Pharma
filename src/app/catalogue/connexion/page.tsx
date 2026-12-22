@@ -10,7 +10,7 @@ export default async function CatalogueConnexion({
       <div className="space-y-3">
         <p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#994510]">Espace pharmacie</p>
         <h1 className="text-4xl font-black tracking-tight">Connexion professionnelle</h1>
-        <p className="leading-7 text-[#69717d]">Accédez aux tarifs de votre officine, à vos simulations et à votre panier.</p>
+        <p className="leading-7 text-[#69717d]">Retrouvez vos tarifs et votre panier.</p>
       </div>
       <form action={connectPharmacyCatalogue} className="space-y-5 rounded-xl border border-[#0e1d31]/10 bg-white p-6 shadow-sm">
         <div className="space-y-2">

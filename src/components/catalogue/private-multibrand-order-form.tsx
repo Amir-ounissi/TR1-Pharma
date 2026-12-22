@@ -3,7 +3,6 @@
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { saveTabCart } from "@/lib/catalogue-tab-cart";
 import { useLinkCart } from "./link-cart";
-import { ImplantationPlanner } from "./implantation-planner";
 import { CataloguePackshot } from "@/components/catalogue/catalogue-packshot";
 import { OnlineDemandBadge } from "@/components/catalogue/online-demand-badge";
 import Link from "next/link";
@@ -630,12 +629,6 @@ export function PrivateMultiBrandOrderForm({
   };
 
   return (
-    <>
-    <ImplantationPlanner products={products} groups={volumeGroups} cart={quantities} pending={pending}
-      apply={(next) => {
-        replaceCart(next);
-        requestAnimationFrame(() => document.getElementById("panier")?.scrollIntoView({ block: "start" }));
-      }} />
     <form action={action} className="shop-order space-y-5 pb-28 lg:pb-0"
       onSubmit={() => { if (draftScope) saveTabCart(draftScope, quantities, true); }}>
       <header className="shop-order-head space-y-1 pt-3">
@@ -1108,6 +1101,5 @@ export function PrivateMultiBrandOrderForm({
         </div>
       </div>
     </form>
-    </>
   );
 }
