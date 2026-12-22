@@ -20,7 +20,7 @@ export type BoutiqueItem={
 };
 type Props={
   sales?:boolean;
-  pharmacy:{name:string;city:string|null};expiresLabel:string;brands:PresentationBrand[];
+  pharmacy:{name:string;city:string|null};expiresLabel:string|null;brands:PresentationBrand[];
   purchaseItems:BoutiqueItem[];discoveryItems:BoutiqueItem[];
   vogItems:BoutiqueItem[];vogSnapshot:string;
 };
@@ -347,7 +347,7 @@ export function OfficineBoutique({sales=false,pharmacy,expiresLabel,brands,purch
           {sales?<p>{countLabel(facets.brands.length,"marque")} · Tarifs HT indicatifs à confirmer par TR1. Préparez une sélection puis copiez-la depuis le panier.</p>:
             <p>{pharmacy.city&&pharmacy.city+" · "}Tarifs et conditions de votre officine</p>}
         </div>
-        <div className={styles.access}><LockKeyhole size={15} aria-hidden="true"/><div><strong>Accès privé</strong><small>Jusqu’au {expiresLabel}</small></div></div>
+        <div className={styles.access}><LockKeyhole size={15} aria-hidden="true"/><div><strong>Accès privé</strong><small>{expiresLabel===null?"Sans date d’expiration":"Jusqu’au "+expiresLabel}</small></div></div>
       </header>
       <div className={styles.layout}>
         <aside className={styles.facetRail} aria-label="Filtres du catalogue"><FiltersPanel {...filtersProps}/></aside>

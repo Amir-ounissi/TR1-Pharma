@@ -30,3 +30,14 @@ test("copy and request share the same HT snapshot, free items and unknown charge
   assert.match(restrictedRequestText(s),/Total achats hors port : 45,36/);
   assert.match(restrictedRequestText(s),/port à confirmer/);
 });
+
+test("Permanent links preserve valid drafts and still recheck the catalogue",()=>{
+  const base={version:1,expiresAt,selection:{"vog:ABC1":12,notOffered:4},reorderBrands:[]};
+  const read=(draft,end,time=now)=>readRestrictedDraft(JSON.stringify(draft),[product],brands,end,time);
+  const extended=read(base,"infinity");
+  assert.deepEqual(extended,{...base,expiresAt:"infinity",selection:{"vog:ABC1":12}});
+  assert.deepEqual(read(extended,"infinity",Date.parse("2050-01-01")),extended);
+  assert.equal(read(base,"infinity",Date.parse(expiresAt)),null);
+  assert.equal(read(extended,expiresAt),null);
+  assert.equal(read(base,"invalid"),null);
+});

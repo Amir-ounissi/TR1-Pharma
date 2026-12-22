@@ -3,12 +3,15 @@ export const maxRestrictedReferences=100;
 export type RestrictedDraft={version:1;expiresAt:string;selection:CartQuantities;reorderBrands:string[]};
 
 export function readRestrictedDraft(raw:string|null,products:OfficineProduct[],brands:OfficineBrand[],expiresAt:string,now=Date.now()):RestrictedDraft|null {
-  if(!raw||raw.length>32000||!(Date.parse(expiresAt)>now))return null;
+  const permanent=expiresAt==="infinity";
+  if(!raw||raw.length>32000||(!permanent&&!(Date.parse(expiresAt)>now)))return null;
   let saved:unknown;
   try {saved=JSON.parse(raw);} catch {return null;}
   if(!saved||typeof saved!=="object")return null;
   const draft=saved as Partial<RestrictedDraft>;
-  if(draft.version!==1||draft.expiresAt!==expiresAt||!draft.selection||typeof draft.selection!=="object"||Array.isArray(draft.selection))return null;
+  // A still-valid basket can follow its own link when the time limit is removed.
+  const extended=permanent&&typeof draft.expiresAt==="string"&&Date.parse(draft.expiresAt)>now;
+  if(draft.version!==1||(!extended&&draft.expiresAt!==expiresAt)||!draft.selection||typeof draft.selection!=="object"||Array.isArray(draft.selection))return null;
   const byId=new Map(products.map(p=>[p.id,p]));
   const valid=Object.entries(draft.selection).slice(0,maxRestrictedReferences).filter(([id,n])=>{
     const p=byId.get(id);

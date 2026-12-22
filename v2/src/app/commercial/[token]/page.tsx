@@ -26,7 +26,9 @@ export default async function SalesPage({params}:{params:Promise<{token:string}>
   const access=await db.rpc("sales_catalogue_data",{p_token:token});
   if(access.error)throw new Error("Accès indisponible.");
   const grant=access.data as Grant|null;
-  if(!grant||!(Date.parse(grant.expires_at)>Date.now()))notFound();
+  if(!grant)notFound();
+  const permanent=grant.expires_at==="infinity";
+  if(!permanent&&!(Date.parse(grant.expires_at)>Date.now()))notFound();
   const {data,error}=await db.rpc("public_catalogue_data");
   if(error||!data)throw new Error("Catalogue indisponible.");
 
@@ -49,7 +51,7 @@ export default async function SalesPage({params}:{params:Promise<{token:string}>
   const freight=catalogueFreightGroups().filter(group=>group.brands.every(slug=>allowed.has(slug)));
   const inventory=restrictedCommercialInventory(presentation,freight,publicRows);
   const key="tr1-sales:"+createHash("sha256").update("draft:"+token).digest("hex");
-  const expires=new Intl.DateTimeFormat("fr-FR",{dateStyle:"long",timeZone:"Europe/Paris"}).format(new Date(grant.expires_at));
+  const expires=permanent?null:new Intl.DateTimeFormat("fr-FR",{dateStyle:"long",timeZone:"Europe/Paris"}).format(new Date(grant.expires_at));
   return <RestrictedDraftProvider products={inventory.products} brands={inventory.brands}
     freight={inventory.freight} storageKey={key} expiresAt={grant.expires_at}>
     <OfficineBoutique sales pharmacy={presentation.pharmacy} expiresLabel={expires}
