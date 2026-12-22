@@ -1,22 +1,24 @@
 import Link from "next/link";
 import { requireOwner } from "@/lib/auth";
-import { authorizeBrandAction, setBrandAccessActiveAction } from "../actions";
+import { authorizeBrandAction, setBrandAccessActiveAction, setQuoteDisplayAction } from "../actions";
 import { linkPharmacyAccountAction, disablePharmacyAccountAction, savePharmacyPriceAction, deletePharmacyPriceAction } from "../catalogue-actions";
 
 export default async function AccessPage({searchParams}:{searchParams:Promise<{compte?:string,tarif?:string}>}) {
   const { db } = await requireOwner();
   const qs = await searchParams;
-  const [pharmacies, brands, access, members, products, prices] = await Promise.all([
+  const [pharmacies, brands, access, members, products, prices, quoteAccess] = await Promise.all([
     db.from("pharmacies").select("id,name").order("name"),
     db.from("brands").select("id,name").order("name"),
     db.from("pharmacy_brand_access").select("pharmacy_id,brand_id,active"),
     db.from("pharmacy_memberships").select("pharmacy_id,user_id,active").order("created_at",{ascending:false}),
     db.from("products").select("id,name,brand_id,min_qty,qty_step").order("name").limit(500),
     db.from("price_rules").select("pharmacy_id,product_id,min_qty,price_ht").limit(500),
+    db.rpc("officine_quote_admin"),
   ]);
   if (pharmacies.error || brands.error || access.error || members.error || products.error || prices.error)
     throw new Error("Impossible de charger les autorisations.");
   const phs=pharmacies.data??[], bs=brands.data??[];
+  const indicative=(quoteAccess.data??[]) as {pharmacy_id:string;brand_id:string;enabled:boolean}[];
   return <div className="space-y-7">
     <div><h1 className="text-3xl font-bold">Accès catalogue B2B</h1>
       <p className="mt-2 text-sm text-[#69717d]">Accès accordés manuellement, pharmacie par pharmacie et marque par marque.</p></div>
@@ -46,7 +48,7 @@ export default async function AccessPage({searchParams}:{searchParams:Promise<{c
     </section>
     <section className="rounded-xl border bg-white p-5">
       <h2 className="text-xl font-bold">2. Autoriser les marques</h2>
-      <p className="mt-2 text-sm text-[#69717d]">La marque doit être active et ses produits publiés pour apparaître dans le catalogue pharmacie.</p>
+      <p className="mt-2 text-sm text-[#69717d]">Pour le réassort direct, la marque doit être active et ses produits publiés. Les tarifs indicatifs sur devis se gèrent séparément.</p>
       <form action={authorizeBrandAction} className="mt-4 grid gap-3 md:grid-cols-3">
         <select name="pharmacy_id" required className="rounded-lg border p-3 text-sm">
           <option value="">Pharmacie</option>{phs.map(x=><option value={x.id} key={x.id}>{x.name}</option>)}
@@ -68,6 +70,20 @@ export default async function AccessPage({searchParams}:{searchParams:Promise<{c
           </form>
         </div>):<p className="p-4 text-sm text-[#69717d]">Aucune marque autorisée.</p>}
       </div>
+    </section>
+    <section className="rounded-xl border bg-white p-5">
+      <h2 className="text-xl font-bold">Tarifs indicatifs sur devis</h2>
+      <p className="mt-2 text-sm text-[#546577]">Ces droits permettent de préparer un devis. La publication et la commande restent indépendantes. Une suspension de marque est prioritaire.</p>
+      {quoteAccess.error?<p role="alert">Impossible de charger les accès indicatifs.</p>:null}
+      <div className="mt-4 divide-y">{indicative.map(q=>{
+       const suspended=access.data?.some(a=>a.pharmacy_id===q.pharmacy_id&&a.brand_id===q.brand_id&&!a.active);
+       return <form key={q.pharmacy_id+q.brand_id} action={setQuoteDisplayAction} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+        <input type="hidden" name="pharmacy" value={q.pharmacy_id}/><input type="hidden" name="brand" value={q.brand_id}/>
+        <input type="hidden" name="enabled" value={q.enabled?"off":"on"}/>
+        <span><strong>{phs.find(p=>p.id===q.pharmacy_id)?.name}</strong> · {bs.find(b=>b.id===q.brand_id)?.name} · {suspended?"Marque suspendue":q.enabled?"Tarifs visibles":"Tarifs masqués"}</span>
+        <button disabled={suspended&&!q.enabled} className="rounded-lg border px-3 py-2 font-semibold disabled:opacity-50">{q.enabled?"Masquer les tarifs":"Afficher les tarifs"}</button>
+       </form>;
+      })}</div>
     </section>
     <section className="rounded-xl border bg-white p-5">
       <h2 className="text-xl font-bold">3. Conditions particulières d’une pharmacie</h2>

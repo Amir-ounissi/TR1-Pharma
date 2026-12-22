@@ -22,9 +22,9 @@ export function TierUnitPrices({product,tier}:{product:OfficineProduct;tier:Retu
   </span>;
 }
 
-export function OfficineQuantity({product,currentQty,onCommit,variant="card",onTiers,implantationGift}:{
+export function OfficineQuantity({product,currentQty,onCommit,variant="card",onTiers,implantationGift,showRate}:{
   product:OfficineProduct;currentQty:number;onCommit:(qty:number)=>void;variant?:"card"|"detail"|"cart";onTiers?:()=>void;
-  implantationGift?:{minimum:number;free:number};
+   showRate?:boolean;implantationGift?:{minimum:number;free:number};
 }){
   const [draft,setDraft]=useState<{base:number;value:string}|null>(null);
   const inputId=useId(),hintId=useId(),errorId=useId();
@@ -54,6 +54,7 @@ export function OfficineQuantity({product,currentQty,onCommit,variant="card",onT
   return <form className={styles.quantityPanel+(cartMode?" "+styles.quantityCart:variant==="detail"?" "+styles.quantityDetail:"")}
     onSubmit={e=>{e.preventDefault();if(valid&&qty!==currentQty)onCommit(qty);}}>
     {!cartMode&&summary&&<p className={styles.price} aria-live="polite">{summary} <small>HT / unité{variant==="detail"?" facturée":""}</small></p>}
+    {showRate&&valid&&line.margin!==null&&line.revenue!==null&&line.revenue>0&&<p className={styles.quantityTotal}>Taux de marque indicatif · {percent.format(100*line.margin/line.revenue)} %</p>}
     <div className={styles.quantityMeta}>
       <label htmlFor={inputId}>{pack>1?"Colis":"Quantité"}</label>
       <span id={hintId}>{rule}</span>

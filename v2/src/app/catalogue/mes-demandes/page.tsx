@@ -1,3 +1,4 @@
+import {statusLabel,dateLabel} from "@/lib/support-labels";
 import Link from "next/link";
 import { requirePharmacy } from "@/lib/auth";
 export default async function MyRequests({ searchParams }: { searchParams: Promise<{ envoye?:string }> }) {
@@ -10,6 +11,8 @@ export default async function MyRequests({ searchParams }: { searchParams: Promi
   const { data, error } = ids.length ? await db.from("order_requests")
     .select("id,created_at,total_ht,status,brand_id").in("pharmacy_id",ids)
     .order("created_at",{ascending:false}).limit(50) : {data:[],error:null};
+  const quotes=ids.length?await db.from("pharmacy_support_requests").select("id,subject,brand_label,body,created_at,status").in("pharmacy_id",ids).like("subject","Devis catalogue · %").order("created_at",{ascending:false}).limit(50):{data:[],error:null};
+  if(quotes.error)throw new Error("Impossible de charger les devis.");
   const linked=await db.rpc("pharmacy_link_order_history");
   if(error||linked.error)throw new Error("Impossible de charger les demandes.");
   const all=[...(data??[]).map(x=>({...x,brand_name:null as string|null})),...(linked.data??[]) as {id:string;brand_name:string;created_at:string;total_ht:number;status:string}[]].sort((a,b)=>b.created_at.localeCompare(a.created_at));
@@ -17,6 +20,15 @@ export default async function MyRequests({ searchParams }: { searchParams: Promi
     <Link href="/catalogue" className="text-sm font-semibold underline">← Retour au catalogue</Link>
     <h1 className="text-3xl font-bold">Mes demandes de commande</h1><p className="text-sm text-[#69717d]">TR1 transmet vos demandes aux marques. Pour une question, un litige, une formation ou un rendez-vous, utilisez <Link href="/catalogue/contact" className="font-bold underline">Mon interlocuteur TR1</Link>.</p>
     {envoye==="1"?<p role="status" className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm font-bold text-green-800">Demande enregistrée. Elle doit encore être confirmée.</p>:null}
+    <section className="space-y-3">
+      <h2 className="text-xl font-bold">Mes demandes de devis</h2>
+      {quotes.data?.length?quotes.data.map(q=><details id={q.id} key={q.id} className="rounded-xl border bg-white p-5">
+       <summary className="cursor-pointer font-bold">{q.subject} · {statusLabel(q.status)}<span className="mt-1 block text-xs font-normal">{dateLabel(q.created_at)} · {q.brand_label}</span></summary>
+       <p className="my-4 whitespace-pre-line text-sm leading-6">{q.body}</p>
+       <Link className="text-sm font-bold underline" href={"/catalogue/contact#"+q.id}>Suivre la réponse de TR1</Link>
+      </details>):<p className="text-sm">Aucun devis demandé depuis ce catalogue.</p>}
+    </section>
+    <h2 className="text-xl font-bold">Historique des commandes</h2>
     <section className="rounded-xl border bg-white">
       {all.length ? all.map(x=><div key={x.id} className="flex justify-between gap-3 border-b p-5">
         <div><strong>{x.brand_name?x.brand_name+" · ":""}Demande {x.id.slice(0,8)}</strong><p className="mt-1 text-xs text-[#69717d]">{new Date(x.created_at).toLocaleDateString("fr-FR")}</p></div>

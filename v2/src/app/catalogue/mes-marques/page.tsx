@@ -61,8 +61,8 @@ export default async function InstalledBrandsPage({searchParams}:{searchParams:P
         </div>
         <h2 className="mt-4 text-xl font-bold text-[#142941]">{b.name}</h2>
         <p className="mt-2 min-h-12 text-sm leading-6 text-[#6c7d89]">{b.description||"Marque suivie par TR1 PHARMA."}</p>
-        <p className="mt-3 text-xs font-medium text-[#778791]">{b.reorder_ready?"Réassort disponible sur les références publiées":"Réassort en préparation : catalogue et tarifs en cours de validation"}</p>
-        <Link href={"/catalogue/mes-marques?marque="+b.brand_id}
+        <p className="mt-3 text-xs font-medium text-[#778791]">{b.reorder_ready?"Réassort disponible sur les références publiées":"Demande de devis disponible"}</p>
+        <Link href={"/catalogue?marque="+b.slug}
           className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#1a526f] hover:underline">
           <Package size={15}/> Voir les références <ArrowRight size={14}/>
         </Link>
@@ -101,8 +101,8 @@ export default async function InstalledBrandsPage({searchParams}:{searchParams:P
           </form>:null}
         </article>)}
       </div>:<div className="rounded-xl border border-[#e2e8eb] bg-white p-6">
-        <h3 className="text-base font-bold text-[#142941]">Réassort non encore disponible</h3>
-        <p className="mt-2 text-sm leading-6 text-[#71808c]">Cette marque peut être réellement implantée sans que ses fiches et tarifs soient encore validés dans TR1. Son implantation est conservée ; aucun tarif provisoire ni commande n’est affiché.</p>
+        <h3 className="text-base font-bold text-[#142941]">Demander un devis de réassort</h3>
+        <p className="mt-2 text-sm leading-6 text-[#71808c]"><Link className="underline" href={selected?"/catalogue?marque="+selected.slug:"/catalogue"}>Sélectionnez les produits dans le catalogue et demandez à TR1 de confirmer les tarifs.</Link></p>
       </div>}
       <Link href="/catalogue/mes-demandes" className="inline-block text-sm font-semibold underline">Suivre mes demandes de réassort</Link>
     </section>:null}

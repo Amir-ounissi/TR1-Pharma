@@ -82,3 +82,14 @@ export async function setBrandAccessActiveAction(form: FormData) {
   revalidatePath("/app/acces");
   revalidatePath("/catalogue");
 }
+
+export async function setQuoteDisplayAction(form:FormData){
+ const {db}=await requireOwner();
+ const parsed=z.object({p_pharmacy:z.uuid(),p_brand:z.uuid(),p_enabled:z.enum(["on","off"])}).parse({
+  p_pharmacy:form.get("pharmacy"),p_brand:form.get("brand"),p_enabled:form.get("enabled")
+ });
+ const result=await db.rpc("set_officine_quote_enabled",{...parsed,p_enabled:parsed.p_enabled==="on"});
+ if(result.error||!result.data)throw new Error("Impossible de modifier cet accès indicatif.");
+ revalidatePath("/app/acces");
+ revalidatePath("/catalogue");
+}

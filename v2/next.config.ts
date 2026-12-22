@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   async headers() {
     const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
     return [
+      { source:"/catalogue/:path*", headers: [...noindex,{key:"Cache-Control",value:"private, no-store"},{key:"Referrer-Policy",value:"no-referrer"}] },
       { source:"/vitrine/prive/:path*", headers: [...noindex,{key:"Referrer-Policy",value:"no-referrer"},{key:"Cache-Control",value:"private, no-store"}] },
       { source:"/vitrine/vog-protect/:path*", headers: [...noindex,{key:"Cache-Control",value:"private, no-store"}] },
       { source: "/documents/vog-protect-catalogue-illustre-decembre-2026.pdf", headers: noindex },
