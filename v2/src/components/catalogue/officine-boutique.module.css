@@ -36,10 +36,6 @@
 .groupHeading{margin:0 0 9px;min-height:35px}
 .brandHeading{display:flex;min-width:0;align-items:baseline;gap:5px 12px;flex-wrap:wrap}
 .groupHeading h3{min-width:0;font-size:17px;font-weight:760;line-height:1.25;letter-spacing:-.015em}
-.brandServices{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 5px;color:var(--green);font-size:11px;line-height:1.3}
-.brandServices span{font-weight:700}
-.brandServices small{color:var(--muted);font-size:10px}
-.conditions>.brandServices{margin:-3px 0 10px}
 .brandOffer{margin:0 0 10px;padding-left:9px;border-left:2px solid #aebfb2;color:var(--green);font-size:12px;line-height:1.4}
 .textButton{display:inline-flex;align-items:center;gap:3px;min-height:37px;flex-shrink:0;font-size:11px;font-weight:700;color:var(--ink);cursor:pointer}
 .textButton:hover{text-decoration:underline;text-underline-offset:3px}
@@ -176,7 +172,6 @@
   .price{font-size:15px}
   .cardBottom{padding-top:6px}
   .brandHeading{display:grid;gap:3px}
-  .brandServices{gap:1px 5px}
   .resultsHeader{margin:10px 0}
   .groupHeading{gap:5px}
   .mini{display:none}

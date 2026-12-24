@@ -1,3 +1,4 @@
+import {BrandBadges} from "@/components/catalogue/brand-benefits";
 import type {Metadata} from "next";
 import Link from "next/link";
 import {
@@ -219,6 +220,7 @@ export default async function Vitrine({
                 <p className={styles.brandTag}>{profile.segment.split(" · ")[0]}</p>
                 <h3 className={styles.brandName}>{brand.name}</h3>
                 <p className={styles.brandDescription}>{profile.focus}</p>
+                <BrandBadges slug={brand.slug}/>
                 {preview.length>0&&<div id={"apercu-"+brand.slug} className="mt-3 mb-2 border-t border-[var(--catalogue-line)] pt-2">
                   <p className="mb-1.5 text-[10px] font-semibold text-[var(--catalogue-muted)]">Dans cette gamme</p>
                   <ul className="grid gap-1">

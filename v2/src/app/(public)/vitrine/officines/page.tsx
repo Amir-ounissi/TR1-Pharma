@@ -1,3 +1,4 @@
+import {BrandBadges} from "@/components/catalogue/brand-benefits";
 import Link from "next/link";
 import {ArrowRight,LockKeyhole} from "lucide-react";
 import {createServerSupabase} from "@/lib/supabase/server";
@@ -47,6 +48,7 @@ export default async function Officines({searchParams}:{searchParams:Promise<{un
        <p className={styles.brandTag}>{profile?.segment??"Sélection officinale"}</p>
        <h2 className={styles.brandName}><Link href={"/vitrine/brands/"+b.slug}>{b.name}</Link></h2>
        <p className={styles.brandDescription}>{profile?.focus}</p>
+       <BrandBadges slug={b.slug}/>
        <div className={ui.term}><strong>{label}</strong><p>{details}</p></div>
        <Link className={ui.cta} href={"/vitrine/brands/"+b.slug+(introductionOnly(b.slug)?"":b.slug==="vk-swiss"?"#conditions":"#assortiment")}>
          {introductionOnly(b.slug)?"Découvrir la gamme":"Choisir mes produits"} · {count(b.slug)} réf. <ArrowRight size={16}/>
@@ -59,7 +61,7 @@ export default async function Officines({searchParams}:{searchParams:Promise<{un
   <section className={ui.foot}><div><h2 className={styles.panelTitle+" text-xl"}>Besoin d’aide pour une première implantation ?</h2>
    <p className="mt-2 text-sm">Précisez les marques qui vous intéressent et le nombre de places disponibles en rayon.</p></div>
    <Link className={styles.primary} href="/vitrine#contact">Demander une proposition <ArrowRight size={16}/></Link></section>
-  <p className="text-sm leading-6 text-[var(--catalogue-muted)]">Conditions indicatives, sous réserve de confirmation par la marque. Le franco correspond au seuil de livraison offerte. Les prix de vente TTC affichés en vitrine sont des repères pour le rayon. Les prix d’achat HT sont réservés aux accès professionnels.</p>
+  <p className="text-sm leading-6 text-[var(--catalogue-muted)]">Animation et formation sur demande, selon l’implantation. La remise de fin d’année (RFA) dépend du pack choisi ou du chiffre d’affaires (CA) de l’année précédente. TR1 confirme votre éligibilité avec la marque. Le franco correspond au seuil de livraison offerte. Les prix de vente TTC affichés en vitrine sont des repères pour le rayon. Les prix d’achat HT sont réservés aux accès professionnels.</p>
   <BasketLink floating/>
  </div></main>;
 }

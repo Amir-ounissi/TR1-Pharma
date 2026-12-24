@@ -1,3 +1,4 @@
+import {BrandBadges,BrandBenefitNote} from "@/components/catalogue/brand-benefits";
 import {vkImplantationOffer} from "@/lib/catalogue/restricted-trade-rules";
 import {brandTerms} from "@/lib/catalogue/implantation";
 import {VkPack,BasketLink} from "../../basket-controls";
@@ -53,6 +54,7 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
   <div className={styles.brandMastheadCopy}>
     <p className={styles.brandTag}>{[profile.origin,profile.segment].filter(Boolean).join(" · ")}</p>
     <h1 id="tr1-brand-title" className={styles.brandMastheadTitle}>{brand.name}</h1>
+    <BrandBadges slug={slug}/>
     <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--catalogue-muted)]">{profile.story}</p>
     <div className="mt-4 flex flex-wrap items-center gap-2.5">
       <a href="#assortiment" className={styles.category+" "+styles.brandAction}>Voir les {products.length} références <ArrowRight size={15} aria-hidden="true"/></a>
@@ -64,6 +66,7 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
  </section>
  <section id="conditions" className={ui.conditions+" "+styles.sectionAnchor}>
   <div><h2 className={styles.brandTag}>Conditions d’implantation</h2><strong className="mt-1">{brandTerms(slug)[0]}</strong><p>{brandTerms(slug)[1]}</p>
+   <BrandBenefitNote slug={slug}/>
    <p>{discoveryOnly.has(slug)?"La disponibilité de la gamme est à confirmer.":"Sélectionnez les quantités ci-dessous. TR1 vérifie le tarif et la disponibilité avant votre accord définitif."}</p></div>
   {slug==="vk-swiss"&&<VkPack ids={vkImplantationOffer(products.filter(i=>i.requestable===true)).productIds}/>}
   <Link href="/catalogue/connexion">Consulter mes tarifs HT</Link>

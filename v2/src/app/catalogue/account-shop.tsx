@@ -1,4 +1,5 @@
 "use client";
+import {BrandBadges,BrandBenefitNote} from "@/components/catalogue/brand-benefits";
 import {useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import Link from "next/link";
 import {Heart,Search,ShoppingBag,X,ArrowRight,Truck,ChevronRight} from "lucide-react";
@@ -137,7 +138,9 @@ export function AccountShop({pharmacy,data,initialBrand,initialQuery,storeKey}:{
   </section>}
   {current&&<section className={s.terms} aria-label={"Conditions de "+current.name}>
    <h3>{current.name} · {current.vogFreight?"Conditions de livraison":"Conditions d’implantation"}</h3>
+   <BrandBadges slug={current.slug}/>
    {current.conditions&&<p>{current.conditions}</p>}
+   <BrandBenefitNote slug={current.slug}/>
    {!current.canOrder&&<p>Pour cette marque, demandez un devis à TR1 depuis votre panier.</p>}
   </section>}
   {(brand==="vog-protect"||universe==="supplies")&&<div className={s.info}>Vog Protect · Vérifiez le nombre d’unités par colis. <a target="_blank" rel="noreferrer" href="/vitrine/vog-protect#conditions-vog">Barème et documents</a></div>}

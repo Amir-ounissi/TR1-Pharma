@@ -1,4 +1,5 @@
 "use client";
+import {BrandBadges,BrandBenefitNote} from "@/components/catalogue/brand-benefits";
 
 import {useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {ArrowRight,CalendarDays,ChevronRight,ClipboardList,ExternalLink,LockKeyhole,Plus,Search,ShoppingBag,SlidersHorizontal,TrendingUp,Truck,X} from "lucide-react";
@@ -32,11 +33,6 @@ const countLabel=(n:number,singular:string,plural=singular+"s")=>n+" "+(n===1?si
 const korean=new Set(["beauty-of-joseon","biodance","cosrx","dr-althea","medicube"]);
 const INITIAL=36;
 const BATCH=36;
-
-function BrandServices({slug}:{slug:string}){
-  if(slug==="vog-protect")return null;
-  return <p className={styles.brandServices}><span>Animation et formation possibles</span><small>Selon les conditions d’implantation</small></p>;
-}
 
 function ItemPrice({item}:{item:BoutiqueItem}){
   const {selection}=useRestrictedDraft();
@@ -188,7 +184,7 @@ function BrandTerms({brand}:{brand:PresentationBrand}){
   ].filter((field):field is [string,string]=>field[1]!==null);
   return <div className={styles.conditions}>
     <h2>{brand.name}</h2>
-    <div className={styles.termsServices}><BrandServices slug={brand.slug}/></div>
+    <BrandBadges slug={brand.slug}/><BrandBenefitNote slug={brand.slug}/>
     {brand.implantation&&<section><h3>Implantation VK SWISS</h3><p>24 unités payantes minimum, en panaché. À partir de 12 unités payantes sur chacune des 6 références : 1 offerte par référence, soit 72 payantes + 6 offertes.</p><p>Offre d’implantation uniquement. Pour un réassort, sélectionnez « Réassort » dans le panier.</p></section>}
     {fields.length>0&&<dl className={styles.termsGrid}>{fields.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
     {brand.offers.map(o=>{
@@ -368,7 +364,7 @@ export function OfficineBoutique({sales=false,pharmacy,expiresLabel,brands,purch
               <button type="button" className={styles.textButton} onClick={()=>{setQuery("");resetFilters();}}>Réinitialiser la recherche</button>
             </div>}
             {visibleGroups.map(g=><section className={styles.group} key={g.slug}>
-              <div className={styles.groupHeading}><div className={styles.brandHeading}><h3>{g.label}</h3><BrandServices slug={g.slug}/></div>
+              <div className={styles.groupHeading}><div className={styles.brandHeading}><h3>{g.label}</h3><BrandBadges slug={g.slug} compact/></div>
                 {hasTerms(g.slug)&&<button type="button" className={styles.textButton} onClick={()=>openTerms(g.slug)} aria-label={"Conditions de "+g.label}>Conditions <ChevronRight size={15}/></button>}</div>
               {g.slug==="vk-swiss"&&<p className={styles.brandOffer}><strong>Implantation : 24 unités panachées minimum.</strong> 12 par référence sur les 6, et 6 unités offertes.</p>}
               {g.slug==="bloomster"&&<p className={styles.brandOffer}><strong>6 + 1 ou 12 + 3</strong> par référence au barème confirmé.</p>}
