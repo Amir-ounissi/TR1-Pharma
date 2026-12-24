@@ -247,15 +247,6 @@ export default async function Vitrine({
         <a href="#contact" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--catalogue-ink)]">{implantationLabel} <ArrowRight size={16} aria-hidden="true"/></a>
       </section>
 
-      <section aria-labelledby="partner-vitrine" className="mb-8 grid items-center gap-5 rounded-[26px] bg-[var(--catalogue-ink)] p-6 text-white sm:grid-cols-[1fr_auto] sm:p-9">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--catalogue-on-ink-accent)]">TR1 Partner · Programme pilote</p>
-          <h2 id="partner-vitrine" className={styles.panelTitle+" mt-2 text-3xl"}>L’implantation n’est que le début.</h2>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--catalogue-on-ink)]">Un point sur les premières ventes, une formation chaque trimestre et des avantages réservés aux gammes réellement travaillées, selon le plan convenu.</p>
-        </div>
-        <Link href="/partenaires" className={styles.primary+" min-h-12 justify-self-start"}>Découvrir TR1 Partner <ArrowRight size={17} aria-hidden="true" /></Link>
-      </section>
-
       <section id="contact" aria-labelledby="tr1-implantation" className={styles.sectionAnchor+" overflow-hidden rounded-[24px] border border-[var(--catalogue-line)] bg-white shadow-sm"}>
         {params.envoye==="1"?<>
           <PublicShareSource initialCode={initialShareCode} completed/>

@@ -20,7 +20,6 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             <Link className="py-3 transition hover:text-[var(--tr1-orange)]" href="/#marques">Accompagnement marques</Link>
             <Link className="py-3 transition hover:text-[var(--tr1-orange)]" href="/#terrain">Suivi terrain</Link>
             <Link className="py-3 transition hover:text-[var(--tr1-orange)]" href="/#reseau">Le réseau TR1</Link>
-            <Link className="py-3 transition hover:text-[var(--tr1-orange)]" href="/partenaires">TR1 Partner</Link>
             <Link className="rounded-md border border-[var(--tr1-navy)]/20 px-3 py-2.5 text-[12px] font-bold transition hover:bg-[#f4f6f6]" href="/vitrine">Catalogue officines</Link>
           </nav>
           <MarketingTrackedLink className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-[5px] bg-[var(--tr1-orange)] px-3 text-xs font-bold text-[var(--tr1-navy)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--tr1-orange)] sm:gap-3 sm:px-4 lg:ml-3" event="primary_cta_click" href="/#contact-marque" properties={{ placement: "header" }}>

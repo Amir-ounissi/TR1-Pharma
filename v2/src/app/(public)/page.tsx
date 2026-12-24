@@ -143,22 +143,6 @@ export default function LandingPage() {
             <article><p className={styles.pharmacyStep}>02 · MOBILISER</p><h3>Votre équipe</h3><p>Des formations et animations pour mieux présenter les produits.</p></article>
             <article><p className={styles.pharmacyStep}>03 · DÉVELOPPER</p><h3>Les ventes</h3><p>Un suivi des rotations et des réassorts selon vos besoins.</p></article>
           </div>
-          <aside className={styles.partnerProgram} aria-labelledby="partner-program-title">
-            <div>
-              <p className={styles.eyebrow}>LE PROGRAMME TR1 PARTNER</p>
-              <h3 id="partner-program-title">Plusieurs marques. <span>Plus d’avantages.</span></h3>
-              <p>Un plan défini dès l’implantation et des avantages liés aux marques que votre officine réassortit.</p>
-              <MarketingTrackedLink event="primary_cta_click" href="/partenaires" properties={{ placement: "pharmacy_partner_program" }} className={styles.pharmacyCta}>Découvrir le programme <ArrowUpRight size={18} aria-hidden="true"/></MarketingTrackedLink>
-            </div>
-            <div>
-              <ul className={styles.partnerAdvantages}>
-                <li><strong>Dotations & offres produits</strong><span>Selon les marques participantes.</span></li>
-                <li><strong>Visibilité en officine</strong><span>Supports et opérations commerciales.</span></li>
-                <li><strong>Formations & animations</strong><span>Des actions adaptées à votre équipe.</span></li>
-              </ul>
-              <p className={styles.partnerTerms}>Avantages soumis aux conditions de chaque marque partenaire.</p>
-            </div>
-          </aside>
         </div>
       </section>
 
