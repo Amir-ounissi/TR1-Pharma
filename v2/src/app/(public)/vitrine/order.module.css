@@ -8,7 +8,7 @@
 .access a:hover,.cta:hover,.add:hover,.basket:hover,.float:hover,.submit:hover{background:#294760;color:white}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 20px}
 .filters a[aria-current="true"]{background:var(--tr1-navy);color:#fff}
-.photo{aspect-ratio:2.1;display:block;background:var(--catalogue-media)}
+.ranges .photo{aspect-ratio:2.1;display:block;background:var(--catalogue-media)}
 .term{border-top:1px solid var(--catalogue-line);margin:14px 0 18px;padding-top:13px;font-size:14px;line-height:1.45}
 .term p,.conditions p,.hint,.checkout section>p,.form>p{font-size:13px;line-height:1.55;color:var(--catalogue-muted);margin-top:5px}
 .cta{margin-top:auto;font-size:13px}
@@ -50,6 +50,9 @@
  .stepper button{width:34px}.add{font-size:12px;padding:8px 4px;gap:4px}
 }
 @media(max-width:620px){
- .ranges{grid-template-columns:minmax(0,1fr);gap:16px}.ranges article>div:last-child{padding:15px}
- .photo{aspect-ratio:2.35}.term{margin:10px 0 13px;padding-top:10px}.intro>div:first-child>p:last-child{font-size:14px}
+ .ranges.ranges{grid-template-columns:minmax(0,1fr);gap:16px}.ranges article>div:last-child{padding:15px}
+ .ranges .photo{aspect-ratio:2.35}.term{margin:10px 0 13px;padding-top:10px}.intro>div:first-child>p:last-child{font-size:14px}
 }
+
+@media (max-width:365px){.basket{padding:7px}.basket svg{display:none}.stepper button{width:30px}}
+@media print{.checkout button,.checkout>a,.float{display:none}}

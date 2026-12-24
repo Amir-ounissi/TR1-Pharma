@@ -13,6 +13,7 @@ import ui from "../order.module.css";
 export function Checkout({products}:{products:OrderProduct[]}){
  const {qty,ready}=useBasket();
  const [purpose,choose]=useState("Implantation"),[busy,lock]=useState(false),[error,warn]=useState("");
+ const [invalidFields,track]=useState<Record<string,boolean>>({});
  const [receipt,done]=useState<{reference:string;lines:string[]}|null>(null);
  const attempt=useRef({key:"",nonce:"",pending:false});
  const lines=products.filter(i=>Object.hasOwn(qty,i.id)).map(i=>({...i,qty:qty[i.id]}));
@@ -20,7 +21,7 @@ export function Checkout({products}:{products:OrderProduct[]}){
  const brands=Array.from(new Set(lines.map(i=>i.slug)));
  const hints=basketHints(lines);
  const reorder=purpose==="Réassort";
- const invalid=lines.some(i=>!validPick(i.rule,i.qty));
+ const invalid=lines.some(i=>invalidFields[i.id]||!validPick(i.rule,i.qty));
  const blocked=!!stale.length||invalid||(!reorder&&!!hints.missing)||!lines.length;
  async function send(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
@@ -55,7 +56,7 @@ export function Checkout({products}:{products:OrderProduct[]}){
  </section>;
  return <>
   <h1>Votre demande de commande</h1>
-  <p className="text-sm">{lines.length} référence{lines.length>1?"s":""} · {lines.reduce((n,i)=>n+i.qty,0)} unités · Sans paiement en ligne</p>
+  <p className="text-sm">{lines.length} référence{lines.length>1?"s":""} · {invalid?"Quantités à vérifier":lines.reduce((n,i)=>n+i.qty,0)+" u."} · Sans paiement en ligne</p>
   <form className={ui.columns} onSubmit={send} onChange={()=>warn("")}>
    <fieldset disabled={busy} className="min-w-0">
     {stale.length>0&&<div role="alert" className={ui.error}>{stale.length} référence(s) ne sont plus disponibles. <button className="underline" type="button" onClick={()=>setBasket(Object.fromEntries(stale.map(id=>[id,0])))}>Retirer les références indisponibles</button></div>}
@@ -69,10 +70,10 @@ export function Checkout({products}:{products:OrderProduct[]}){
         <div><Link href={"/vitrine/brands/"+slug+"/produits/"+i.id}><strong>{i.name}</strong></Link>
          <small>{[i.format,i.ean].filter(Boolean).join(" · ")}</small>
          <small>Minimum {i.rule.min} u.{i.rule.step>1?" · par "+i.rule.step:""}</small>
-         <button type="button" aria-label={"Retirer "+i.name} onClick={()=>setBasket({[i.id]:0})}>Retirer</button>
+         <button type="button" aria-label={"Retirer "+i.name} onClick={()=>{track(old=>({...old,[i.id]:false}));setBasket({[i.id]:0})}}>Retirer</button>
         </div>
         <label><small>Quantité</small><input type="number" inputMode="numeric" required aria-label={"Quantité de "+i.name} min={i.rule.min} max={5000} step={i.rule.step} defaultValue={i.qty}
-          onChange={e=>{const n=e.target.valueAsNumber;if(Number.isInteger(n)&&n>=1&&n<=5000)setBasket({[i.id]:n})}}/></label>
+          onChange={e=>{const n=e.target.valueAsNumber;track(old=>({...old,[i.id]:!validPick(i.rule,n)}));if(Number.isInteger(n)&&n>=1&&n<=5000)setBasket({[i.id]:n})}}/></label>
        </div>)}
        <Link className="mt-3 inline-flex min-h-10 items-center text-sm font-bold underline" href={"/vitrine/brands/"+slug+"#assortiment"}>Compléter la gamme</Link>
      </section>

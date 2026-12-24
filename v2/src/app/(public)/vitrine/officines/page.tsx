@@ -48,7 +48,7 @@ export default async function Officines({searchParams}:{searchParams:Promise<{un
        <h2 className={styles.brandName}><Link href={"/vitrine/brands/"+b.slug}>{b.name}</Link></h2>
        <p className={styles.brandDescription}>{profile?.focus}</p>
        <div className={ui.term}><strong>{label}</strong><p>{details}</p></div>
-       <Link className={ui.cta} href={"/vitrine/brands/"+b.slug+(introductionOnly(b.slug)?"":"#assortiment")}>
+       <Link className={ui.cta} href={"/vitrine/brands/"+b.slug+(introductionOnly(b.slug)?"":b.slug==="vk-swiss"?"#conditions":"#assortiment")}>
          {introductionOnly(b.slug)?"Découvrir la gamme":"Choisir mes produits"} · {count(b.slug)} réf. <ArrowRight size={16}/>
        </Link>
      </div>

@@ -1,3 +1,4 @@
+import {vkImplantationOffer} from "@/lib/catalogue/restricted-trade-rules";
 import {brandTerms} from "@/lib/catalogue/implantation";
 import {VkPack,BasketLink} from "../../basket-controls";
 import ui from "../../order.module.css";
@@ -64,7 +65,7 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
  <section id="conditions" className={ui.conditions+" "+styles.sectionAnchor}>
   <div><h2 className={styles.brandTag}>Conditions d’implantation</h2><strong className="mt-1">{brandTerms(slug)[0]}</strong><p>{brandTerms(slug)[1]}</p>
    <p>{discoveryOnly.has(slug)?"La disponibilité de la gamme est à confirmer.":"Sélectionnez les quantités ci-dessous. TR1 vérifie le tarif et la disponibilité avant votre accord définitif."}</p></div>
-  {slug==="vk-swiss"&&<VkPack ids={products.filter(i=>i.requestable===true).map(i=>i.id)}/>}
+  {slug==="vk-swiss"&&<VkPack ids={vkImplantationOffer(products.filter(i=>i.requestable===true)).productIds}/>}
   <Link href="/catalogue/connexion">Consulter mes tarifs HT</Link>
  </section>
  <BasketLink floating/>

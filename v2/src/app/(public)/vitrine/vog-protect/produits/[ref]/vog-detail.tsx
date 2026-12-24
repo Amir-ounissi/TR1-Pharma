@@ -31,6 +31,7 @@ export async function VogDetail({token,reference}:{token?:string;reference:strin
     <Link href={vogHref} className={styles.brandTag}>Vog Protect · {product.category==="Accueil"?"Fournitures":product.category}</Link>
     <h1 className={styles.productTitle}>{product.name}</h1>
     <p className={styles.productSpec}>Réf. fournisseur : {product.ref}</p>
+    {!token&&priced&&<Link className={styles.primary+" my-3"} href={"/catalogue?marque=vog-protect&q="+encodeURIComponent(product.ref)}>Commander cette référence <ArrowRight size={16}/></Link>}
     {priced?<><div className={styles.shopRetailDetail}>
      {product.price===null?<strong>Tarif à confirmer</strong>:<strong>{price(product.price)} <small>HT</small></strong>}
      <span>Tarif catalogue fournisseur · relevé du 7 décembre 2026</span>
@@ -39,7 +40,7 @@ export async function VogDetail({token,reference}:{token?:string;reference:strin
     <div className="mt-4 flex flex-wrap gap-2">
      <a href={pdfPage?vogPdfPage(pdfPage):vogPdf} className={styles.primary}><FileText size={16} aria-hidden="true"/> {pdfPage?"Voir le barème fournisseur":"Voir le catalogue PDF"}</a>
      <Link href={vogHref+"#conditions-vog"} className={styles.category+" "+styles.brandAction}>Conditions commerciales</Link>
-    </div></>:<Link className={styles.primary} href="/catalogue/connexion">Accès professionnel</Link>}
+    </div></>:<div className="mt-4"><p className="mb-3 text-sm">Connectez-vous pour consulter le tarif HT et commander par colis.</p><Link className={styles.primary} href="/catalogue/connexion">Me connecter</Link> <Link className="ml-2 text-sm font-bold underline" href="/catalogue/demander-acces">Demander un accès</Link></div>}
    </div>
   </section>
   <section aria-label="Fiche technique" className={styles.productDetails}>
