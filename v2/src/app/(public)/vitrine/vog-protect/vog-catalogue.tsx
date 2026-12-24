@@ -47,6 +47,11 @@ export async function VogCatalogue({token}:{token?:string}){
    <a href={pdf} className={styles.category}>Catalogue PDF <FileText size={15} aria-hidden="true"/></a>
   </nav>}
 
+  {!token&&<div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--catalogue-line)] bg-white p-5 text-sm">
+   <div><strong>Commander des fournitures</strong><p className="mt-1">Le barème HT, les paliers et la commande par colis sont accessibles dans votre espace officine.</p></div>
+   <Link className={styles.primary} href={priced?"/catalogue?marque=vog-protect":"/catalogue/connexion"}>{priced?"Préparer ma commande":"Me connecter"}</Link>
+   {!priced&&<Link className="underline" href="/catalogue/demander-acces">Demander un accès</Link>}
+  </div>}
   <section id="produits-vog" className={styles.sectionAnchor+" mt-8"} aria-labelledby="titre-produits-vog">
    <p className={styles.brandTag}>Catalogue fournisseur</p>
    <h2 id="titre-produits-vog" className={styles.sectionTitle+" mb-2 mt-1"}>Tous les produits</h2>

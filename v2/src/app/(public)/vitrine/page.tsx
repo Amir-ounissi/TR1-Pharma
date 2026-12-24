@@ -138,8 +138,8 @@ export default async function Vitrine({
             <p className="mt-2 text-xs font-semibold tracking-wide text-[var(--catalogue-on-ink-accent)]">{spotlight.selection}</p>
             <p className={styles.shopHeroDescription}>{spotlight.description}</p>
             <div className={styles.shopHeroActions}>
-              <Link href={spotlightHref} className={styles.primary}>Découvrir la gamme <ArrowRight size={16} aria-hidden="true"/></Link>
-              <Link href="/vitrine/produits" className={styles.secondary}>Voir tous les produits</Link>
+              <Link href="/vitrine/officines" className={styles.primary}>Marques, conditions et commande <ArrowRight size={16} aria-hidden="true"/></Link>
+              <Link href={spotlightHref} className={styles.secondary}>Découvrir la gamme</Link>
             </div>
             {requestOfficineAccess}
             <p className="mt-2 text-xs leading-5 text-[var(--catalogue-on-ink)]">Catalogue consultable sans compte</p>
@@ -159,7 +159,7 @@ export default async function Vitrine({
             <p className={styles.shopHeroDescription}>Repérez les références qui répondent aux besoins de votre clientèle. Une fois la gamme en rayon, on reste à vos côtés pour former votre équipe et suivre les ventes.</p>
             <div className={styles.shopHeroActions}>
               <Link href="/vitrine/produits" className={styles.primary}>Voir tous les produits <ArrowRight size={16} aria-hidden="true"/></Link>
-              <a href="#marques" className={styles.secondary}>Explorer les marques</a>
+              <a href="/vitrine/officines" className={styles.secondary}>Marques et conditions</a>
             </div>
             {requestOfficineAccess}
             <p className="mt-2 text-xs leading-5 text-[var(--catalogue-on-ink)]">Catalogue consultable sans compte</p>

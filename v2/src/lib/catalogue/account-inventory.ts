@@ -5,6 +5,8 @@ import {sanitizePublicProduct} from "@/lib/public-catalogue";
 import {storefrontFeatured,storefrontName,storefrontFormat} from "@/app/(public)/vitrine/storefront-products";
 import {vogProducts,vogTiers} from "@/app/(public)/vitrine/vog-protect/catalogue-data";
 import {catalogueFreightGroups} from "./officine-freight.server";
+import {privateTerms} from "./private-terms.server";
+import {maskCodes,quantityRule} from "./implantation";
 import {bloomsterTiers,vkImplantationOffer,includedInPrivateNoto} from "./restricted-trade-rules";
 import type {Item,Range,Inventory} from "./account-cart";
 import type {OfficineProduct} from "./officine-cart";
@@ -47,10 +49,21 @@ export async function accountInventory(){
    rates.set(p.id,{...p,price_ht:amount(p.min_qty),tiers:levels.map(n=>({min_qty:n,price_ht:amount(n)}))});
   }
  }
+ // The quote RPC already excludes suspended access. Never infer a grant
+ // from public visibility, the presence of a brand or its retail prices.
+ const granted=new Set([...rates.values()].filter(r=>Number(r.price_ht)>0).map(r=>r.brand_id));
+ for(const b of brands){
+  if(!catalogue.brands.some(x=>x.slug===b.slug&&granted.has(x.id)))continue;
+  b.conditions=privateTerms(b.slug);
+  b.canOrder=b.slug!=="mayilor"&&b.slug!=="mel-uniq";
+ }
  const items:Item[]=storefrontFeatured(catalogue.products.map(sanitizePublicProduct)).map(p=>{
   const b=catalogue.brands.find(x=>x.slug===p.brand_slug)!;
   const raw=rates.get(p.id);
   const canQuote=p.requestable!==false&&(p.brand_slug!=="noto"||includedInPrivateNoto(p.ean,true));
+  const rule=quantityRule(b.slug,p.ean);
+  const canOrder=canQuote&&!!rule&&brands.some(x=>x.slug===b.slug&&x.canOrder);
+  const poolMask=canOrder&&b.slug==="biodance"&&!!p.ean&&maskCodes.includes(p.ean);
   const retail=p.recommended_retail_ttc??p.observed_retail?.value;
   const name=storefrontName(p.name,p.ean,p.format);
   const price:OfficineProduct|null=canQuote&&raw&&raw.brand_id===b.id&&Number(raw.price_ht)>0?
@@ -58,14 +71,20 @@ export async function accountInventory(){
   if(price)price.tiers=bloomsterTiers(p.ean,price);
   return {id:p.id,slug:p.brand_slug,brand:b.name,name,sku:p.sku,ean:p.ean,format:storefrontFormat(p.format),
    photo:p.image_url,category:p.category,description:p.description,details:[p.benefits,p.actives,p.usage_advice,p.precautions].filter(Boolean).join("\n"),
-   retail,date:p.observed_retail?.observedOn,price,canQuote,min:price?.min_qty??1,step:price?.qty_step??1};
+   retail,date:p.observed_retail?.observedOn,price,canQuote,canOrder,poolMask,
+   min:price?.min_qty??rule?.min??1,step:price?.qty_step??rule?.step??1};
  });
  const vk=brands.find(b=>b.slug==="vk-swiss");
  if(vk&&!vk.installed){
   const promo=vkImplantationOffer(items.filter(i=>i.slug==="vk-swiss"&&i.price));
   if(promo.productIds.length===6)vk.implantation=promo;
+  else if(vk.canOrder){
+   // A partial VK price list cannot safely evaluate the implantation offer.
+   for(const item of items)if(item.slug==="vk-swiss")item.canOrder=false;
+   vk.canOrder=false;
+  }
  }
- brands.push({slug:"vog-protect",name:"Vog Protect",installed:false,vogFreight:true});
+ brands.push({slug:"vog-protect",name:"Vog Protect",installed:false,vogFreight:true,canOrder:true,conditions:privateTerms("vog-protect")});
  for(const v of vogProducts){
   const id="vog:"+v.ref,grid=vogTiers[v.ref],cents=grid?.values[0][1]??v.price;
   const step=v.pcb&&v.pcb>0?v.pcb:1;
@@ -76,7 +95,7 @@ export async function accountInventory(){
     tiers:grid?.values.map(([n,amount])=>({min_qty:n,price_ht:amount/100,free_qty:grid.bonus&&n===24?2:0}))??[]}:null;
   items.push({id,slug:"vog-protect",brand:"Vog Protect",name:v.name,sku:v.ref,vogSlug:v.slug,ean:v.ean,photo:v.photo,
    format:v.pcb?"Colis de "+v.pcb:"Conditionnement à confirmer",category:v.family,description:v.category==="Accueil"?null:v.category,
-   canQuote:true,price,listHt:cents,min:price?.min_qty??step,step});
+   canQuote:true,canOrder:true,price,listHt:cents,min:price?.min_qty??step,step});
  }
  const data:Inventory={brands,items,freight:catalogueFreightGroups()};
  return {db,user,pharmacyId,pharmacy:ph.data.name as string,data,key:createHash("sha256").update(user.id+":"+pharmacyId).digest("hex")};

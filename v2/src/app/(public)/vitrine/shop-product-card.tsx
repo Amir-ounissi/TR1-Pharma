@@ -2,6 +2,7 @@
 import type {ReactNode} from "react";
 import Link from "next/link";
 import {Heart} from "lucide-react";
+import {AddProduct} from "./basket-controls";
 import {productHref} from "./shop-header";
 import {ProductImage} from "./product-image";
 import {ObservedRetail,RecommendedRetail} from "./observed-retail";
@@ -28,7 +29,7 @@ export function ShopProductCard({product,slug,brand,eyebrow,showNeed=false,favor
    {format&&<p className={styles.shopProductFormat}>{format}</p>}
    {(product.recommended_retail_ttc||product.observed_retail)?<div className={styles.shopCardPrice}><RecommendedRetail product={product}/><ObservedRetail product={product}/></div>:null}
    {children}
-   <div className={styles.shopProductAction}><Link href={href} className={styles.shopCardCta} aria-label={"Voir la fiche de "+name}>Voir la fiche</Link></div>
+   <div className={styles.shopProductAction}><Link href={href} className={styles.shopCardCta} aria-label={"Voir la fiche de "+name}>Voir la fiche</Link><AddProduct id={product.id} name={name} ean={product.ean} requestable={product.requestable} slug={slug}/></div>
   </div>
  </article>;
 }

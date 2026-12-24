@@ -9,7 +9,7 @@ import {catalogueUniverses,catalogueUniverseFor} from "@/app/(public)/vitrine/ca
 import {searchTerms} from "@/app/(public)/vitrine/storefront-products";
 import {guides} from "@/lib/catalogue/buyer-guides";
 import {OfficineQuantity} from "@/components/catalogue/officine-quantity";
-import {summary,validQty,euros,type Item,type Inventory} from "@/lib/catalogue/account-cart";
+import {summary,validQty,euros,type Item,type Inventory,type RequestKind} from "@/lib/catalogue/account-cart";
 import {type CartQuantities} from "@/lib/catalogue/officine-cart";
 import {sendQuote} from "./account-action";
 import s from "./account.module.css";
@@ -34,17 +34,17 @@ function Quantity({item,qty,set,detail=false,more}:{item:Item;qty:number;set:(n:
  if(item.price)return <OfficineQuantity product={item.price} currentQty={qty} onCommit={set}
    variant={detail?"detail":"card"} onTiers={more} showRate/>;
  return <form className={s.quote} onSubmit={e=>{e.preventDefault();set(Number(new FormData(e.currentTarget).get("n")))}}>
-  <p>{item.listHt?euros(item.listHt)+" HT/u · colis à confirmer":"Tarif sur devis"}</p>
+  <p>{item.listHt?euros(item.listHt)+" HT/u · colis à confirmer":item.canOrder?"Tarif à confirmer":"Sur devis uniquement"}</p>
   <div><input key={qty} name="n" type="number" aria-label={"Quantité de "+item.name} defaultValue={qty||item.min} min={item.min} step={item.step} max={5000} required/>
-  <button>{qty?"Modifier":"Ajouter au devis"}</button></div>
+  <button>{qty?"Modifier":item.canOrder?"Ajouter au panier":"Ajouter au devis"}</button></div>
  </form>
 }
 export function AccountShop({pharmacy,data,initialBrand,initialQuery,storeKey}:{pharmacy:string;data:Inventory;initialBrand:string;initialQuery:string;storeKey:string}){
  const [query,search]=useState(initialQuery),[brand,choose]=useState(initialBrand),[universe,select]=useState(""),[family,filter]=useState("");
  const [scope,change]=useState("all"),[limit,show]=useState(24),[modal,open]=useState<Item|"cart"|null>(null);
  const [selection,save]=useState<CartQuantities>({}),[ready,restore]=useState(false),[note,write]=useState("");
- const [message,warn]=useState(""),[sent,done]=useState(""),[busy,lock]=useState(false);
- const {ids,toggle}=useFavorites(),nonce=useRef(""),results=useRef<HTMLDivElement>(null);
+ const [message,warn]=useState(""),[sent,done]=useState<{code:string;kind:RequestKind}|null>(null),[busy,lock]=useState(false);
+ const {ids,toggle}=useFavorites(),nonce=useRef(""),sending=useRef(false),results=useRef<HTMLDivElement>(null);
  const key="tr1-officine-v1-"+storeKey;
  useEffect(()=>{
   let active=true;
@@ -56,6 +56,7 @@ export function AccountShop({pharmacy,data,initialBrand,initialQuery,storeKey}:{
      const rows=data.items.filter(i=>validQty(i,old.qty[i.id])).slice(0,100);
      save(Object.fromEntries(rows.map(i=>[i.id,old.qty[i.id]])));
      if(rows.length!==Object.keys(old.qty).length)warn("Des lignes indisponibles ont été retirées. Vérifiez le panier.");
+     else if(typeof old.nonce==="string"&&/^[a-f0-9-]{36}$/i.test(old.nonce))nonce.current=old.nonce;
     }
    }catch{}
    restore(true);
@@ -64,13 +65,16 @@ export function AccountShop({pharmacy,data,initialBrand,initialQuery,storeKey}:{
  useEffect(()=>{
   if(!ready)return;
   try{
-   if(Object.keys(selection).length)localStorage.setItem(key,JSON.stringify({until:Date.now()+7*86400000,qty:selection}));
+   if(Object.keys(selection).length){
+    nonce.current||=crypto.randomUUID();
+    localStorage.setItem(key,JSON.stringify({until:Date.now()+7*86400000,qty:selection,nonce:nonce.current}));
+   }
    else localStorage.removeItem(key);
   }catch{}
- },[ready,key,selection]);
+ },[ready,key,selection,note]);
  const order=useMemo(()=>summary(data,selection),[data,selection]);
  const {cart,lines,pending}=order;
- const amount=cart.references?euros(cart.amount)+" HT":"Sur devis";
+ const amount=cart.references?euros(cart.amount)+" HT":order.orderAllowed?"À chiffrer":"Sur devis";
  const current=data.brands.find(b=>b.slug===brand);
  const guide=guides[brand];
  const items=useMemo(()=>data.items.map(i=>({i,text:searchTerms([i.name,i.sku,i.ean,i.brand,i.category,i.format].join(" ")).join(" ")})),[data]);
@@ -89,25 +93,26 @@ export function AccountShop({pharmacy,data,initialBrand,initialQuery,storeKey}:{
   if(busy||!ready||n!==0&&!validQty(item,n))return;
   if(n&&!selection[item.id]&&lines.length>=100){warn("Maximum de 100 références par demande.");return}
   const next={...selection};if(n===0)delete next[item.id];else next[item.id]=n;
-  nonce.current="";save(next);warn("");done("");
+  nonce.current="";save(next);warn("");done(null);
  }
- async function transmit(){
-  if(!ready||busy||order.invalid||cart.knownMinimumBlocked||!lines.length)return;
-  warn("");lock(true);
+ async function transmit(kind:RequestKind){
+  if(sending.current||!ready||busy||order.invalid||cart.knownMinimumBlocked||!lines.length||kind==="order"&&!order.orderAllowed)return;
+  sending.current=true;warn("");lock(true);
   try{
    nonce.current||=crypto.randomUUID();
-   const res=await sendQuote({key:storeKey,nonce:nonce.current,note,selection,review:order.review});
+   const res=await sendQuote({kind,key:storeKey,nonce:nonce.current,note,selection,review:order.review});
    if(res.error||!res.code){warn(res.error||"Vérifiez votre historique.");return}
-   save({});write("");done(res.code);nonce.current="";
+   save({});write("");done({code:res.code,kind});nonce.current="";
   }catch{warn("Envoi non confirmé. Consultez Mes demandes avant de réessayer.")}
-  finally{lock(false)}
+  finally{sending.current=false;lock(false)}
  }
  const cartButton=<button className={s.primary} onClick={()=>open("cart")}><ShoppingBag size={17}/> Panier ({lines.length}){lines.length>0&&<strong>{pending&&cart.references?"Dès ":""}{amount}</strong>}</button>;
  const mode=(slug:string)=>slug==="vog-protect"?"Fournitures":data.brands.find(b=>b.slug===slug)?.installed?"Réassort":"Implantation";
  const picture=(i:Item)=><ProductImage compact productId={i.id} src={i.photo} name={i.name} brand={i.brand} className={ui.productImage}/>;
  return <div className={ui.main+" "+s.shop}>
   <header className={s.intro}><div><small>ESPACE OFFICINE · {pharmacy}</small>
-   <h1>Votre catalogue</h1><p>Les prix d’achat HT sont indicatifs. TR1 confirme les tarifs et les disponibilités avant toute commande.</p>
+   <h1>Votre catalogue</h1><p>Choisissez une marque pour consulter ses conditions. Depuis votre panier, demandez un devis ou transmettez une commande à confirmer.</p>
+   <p>Les prix d’achat HT sont indicatifs. TR1 vérifie les tarifs et les disponibilités avec vous avant validation.</p>
    </div><Link href="/catalogue/mes-demandes">Mes demandes <ArrowRight size={16}/></Link>
   </header>
   <div className={s.bar}>
@@ -130,6 +135,11 @@ export function AccountShop({pharmacy,data,initialBrand,initialQuery,storeKey}:{
    <div><b>Par où commencer ?</b>{guide[2].map(ean=>{const i=data.items.find(p=>p.ean===ean&&p.slug===brand);
     return i?<button key={ean} onClick={()=>open(i)}>{i.name} <ChevronRight size={16}/></button>:null})}</div>
   </section>}
+  {current&&<section className={s.terms} aria-label={"Conditions de "+current.name}>
+   <h3>{current.name} · {current.vogFreight?"Conditions de livraison":"Conditions d’implantation"}</h3>
+   {current.conditions&&<p>{current.conditions}</p>}
+   {!current.canOrder&&<p>Pour cette marque, demandez un devis à TR1 depuis votre panier.</p>}
+  </section>}
   {(brand==="vog-protect"||universe==="supplies")&&<div className={s.info}>Vog Protect · Vérifiez le nombre d’unités par colis. <a target="_blank" rel="noreferrer" href="/vitrine/vog-protect#conditions-vog">Barème et documents</a></div>}
   {message&&!modal&&<p className={s.alert} role="alert">{message}</p>}
   <div className={s.count} ref={results}><span aria-live="polite">{matches.length} référence{matches.length===1?"":"s"}</span><button aria-pressed={scope==="fav"} onClick={()=>{change(scope==="fav"?"all":"fav");filter("");show(24)}}><Heart size={16} fill={scope==="fav"?"currentColor":"none"}/> Favoris</button></div>
@@ -146,19 +156,22 @@ export function AccountShop({pharmacy,data,initialBrand,initialQuery,storeKey}:{
   {modal&&modal!=="cart"&&<Sheet title={modal.brand+" · "+mode(modal.slug)} close={()=>open(null)}>
    <div className={s.detail}>{picture(modal)}</div><h2>{modal.name}</h2><p className={s.meta}>{heading(modal)}</p>
    <Retail item={modal}/><Quantity item={modal} qty={selection[modal.id]||0} set={n=>update(modal,n)} detail/>
+   {data.brands.find(b=>b.slug===modal.slug)?.conditions&&<p className={s.info}>{data.brands.find(b=>b.slug===modal.slug)?.conditions}</p>}
    {message&&<p role="alert">{message}</p>}{lines.length>0&&cartButton}
    {modal.price&&<p>Prix d’achat HT indicatif, hors port. {modal.retail?"Le taux de marque utilise le prix public hors TVA et tient compte des unités offertes au palier choisi.":""}</p>}
    <p>{modal.description}</p><p className="whitespace-pre-line">{modal.details}</p>
    <a target="_blank" rel="noreferrer" href={modal.slug==="vog-protect"?"/vitrine/vog-protect/produits/"+encodeURIComponent(modal.vogSlug!):"/vitrine/brands/"+modal.slug+"/produits/"+modal.id}>Fiche complète et composition ↗</a>
   </Sheet>}
   {modal==="cart"&&<Sheet title="Mon panier" close={()=>{if(!busy)open(null)}}>
-   {sent&&<p role="status" className={s.info}>Demande enregistrée. <Link href={"/catalogue/mes-demandes#"+sent}>Suivre le devis</Link></p>}
+   {sent&&<p role="status" className={s.info}>{sent.kind==="order"?"Demande de commande enregistrée. TR1 doit encore la confirmer.":"Demande de devis enregistrée."} <Link href={"/catalogue/mes-demandes#"+sent.code}>Suivre ma demande</Link></p>}
    {!sent&&!lines.length&&<p>Votre panier est vide.</p>}
    <fieldset disabled={busy} className="min-w-0">
    {data.brands.map(b=>{
     const rows=lines.filter(l=>l.item.slug===b.slug);if(!rows.length)return null;
     const g=cart.groups.find(x=>x.brand.slug===b.slug);
     return <section key={b.slug} className={s.group}><h3>{b.name} · {mode(b.slug)}</h3>
+      {b.conditions&&<p className={s.terms}>{b.conditions}</p>}
+      {b.slug==="biodance"&&order.maskMessage&&<p className={s.info}>{order.maskMessage}</p>}
       {rows.map(({item:i,qty,bill})=><div key={i.id} className={s.row}>
        <strong>{i.name}</strong><p className={s.meta}>{i.format} · {qty} unité{qty>1?"s":""}{bill?.free?" + "+bill.free+" offerte(s)":""}</p>
        <div><button aria-label={"Diminuer "+i.name} disabled={qty<=i.min} onClick={()=>update(i,qty-i.step)}>−</button><b>{qty}</b>
@@ -175,10 +188,15 @@ export function AccountShop({pharmacy,data,initialBrand,initialQuery,storeKey}:{
     {cart.shipping.map(f=><p className={s.freight} key={f.name}><Truck size={16}/>{f.name} · {f.left===null?"Port à confirmer":f.left===0?"Franco atteint":euros(f.left)+" HT avant franco"}{f.left!==0&&f.fee!=null?" · port "+euros(f.fee)+" HT":""}</p>)}
     <section className={s.info}>{!!cart.references&&<h3>{pending?"Sous-total chiffré":"Total produits"} · {amount} hors port</h3>}
     {!!pending&&<p>{pending} référence(s) à chiffrer, hors total. Le port reste à confirmer pour ces lignes.</p>}
-    <p>Cette demande de devis ne vaut pas commande.</p></section>
+    <p>{order.orderAllowed?"TR1 vérifie les prix, le port et les disponibilités avec vous. La commande ne sera ferme qu’après votre validation.":
+     "Sur devis uniquement pour cette sélection · "+order.quoteOnly.join(", ")+". Pour demander une commande sur les autres références, retirez les lignes concernées."}</p></section>
     <label className={s.note}>Précisions pour TR1 (facultatif)<textarea rows={2} maxLength={350} value={note} onChange={e=>{write(e.target.value);nonce.current=""}}/></label>
     {message&&<p role="alert" className={s.alert}>{message}</p>}
-    <button className={s.primary} disabled={busy||!ready||cart.knownMinimumBlocked||order.invalid} onClick={transmit}>{busy?"Enregistrement…":"Demander un devis à TR1"}<ArrowRight size={17}/></button>
+    <div className={s.actions}>
+     {order.orderAllowed&&<button className={s.primary} disabled={busy||!ready||cart.knownMinimumBlocked||order.invalid} onClick={()=>transmit("order")}>Envoyer ma demande de commande <ArrowRight size={17}/></button>}
+     <button className={order.orderAllowed?s.secondary:s.primary} disabled={busy||!ready||cart.knownMinimumBlocked||order.invalid} onClick={()=>transmit("quote")}>Demander un devis à TR1</button>
+     {busy&&<p role="status">Enregistrement en cours…</p>}
+    </div>
    </>}</fieldset>
    <button className={s.more} disabled={busy} onClick={()=>open(null)}>Retour au catalogue</button>
   </Sheet>}

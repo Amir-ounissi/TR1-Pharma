@@ -1,3 +1,6 @@
+import {brandTerms} from "@/lib/catalogue/implantation";
+import {VkPack,BasketLink} from "../../basket-controls";
+import ui from "../../order.module.css";
 import {BuyerGuide} from "./buyer-guide";
 import {TikTokVisibility} from "@/components/catalogue/tiktok-visibility";
 import type {Metadata} from "next";
@@ -44,7 +47,7 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
  const families=[...new Set(products.map(p=>p.category).filter((c):c is string=>Boolean(c)))].sort((a,b)=>a.localeCompare(b,"fr"));
  return <main id="contenu" className={styles.page+" min-h-screen"}>
  <div className={styles.shell}>
- <Link href="/vitrine#marques" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--catalogue-muted)]"><ArrowLeft size={16}/> Toutes les marques</Link>
+ <Link href="/vitrine/officines" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--catalogue-muted)]"><ArrowLeft size={16}/> Toutes les marques</Link>
  <section className={styles.brandMasthead+" mt-3"} aria-labelledby="tr1-brand-title">
   <div className={styles.brandMastheadCopy}>
     <p className={styles.brandTag}>{[profile.origin,profile.segment].filter(Boolean).join(" · ")}</p>
@@ -52,19 +55,26 @@ export default async function BrandCataloguePage({params}:{params:Promise<{slug:
     <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--catalogue-muted)]">{profile.story}</p>
     <div className="mt-4 flex flex-wrap items-center gap-2.5">
       <a href="#assortiment" className={styles.category+" "+styles.brandAction}>Voir les {products.length} références <ArrowRight size={15} aria-hidden="true"/></a>
-      <ImplantationLink slug={slug} className={styles.primary}/>
+      {discoveryOnly.has(slug)?<ImplantationLink slug={slug} className={styles.primary}/>:<a href="#conditions" className={styles.primary}>Conditions d’implantation</a>}
     </div>
     {discoveryOnly.has(slug)&&<p className="mt-3 text-xs font-semibold text-[var(--catalogue-muted)]">Présentation de gamme · disponibilité professionnelle sur demande</p>}
   </div>
   <div className={styles.brandMastheadPhoto}><BrandHero slug={brand.slug} name={brand.name} priority/></div>
  </section>
+ <section id="conditions" className={ui.conditions+" "+styles.sectionAnchor}>
+  <div><h2 className={styles.brandTag}>Conditions d’implantation</h2><strong className="mt-1">{brandTerms(slug)[0]}</strong><p>{brandTerms(slug)[1]}</p>
+   <p>{discoveryOnly.has(slug)?"La disponibilité de la gamme est à confirmer.":"Sélectionnez les quantités ci-dessous. TR1 vérifie le tarif et la disponibilité avant votre accord définitif."}</p></div>
+  {slug==="vk-swiss"&&<VkPack ids={products.filter(i=>i.requestable===true).map(i=>i.id)}/>}
+  <Link href="/catalogue/connexion">Consulter mes tarifs HT</Link>
+ </section>
+ <BasketLink floating/>
  <BuyerGuide slug={slug} products={products}/>
  <nav className={styles.brandTabs} aria-label="Sur cette page">
   <a href="#assortiment" className={styles.category}>Les produits</a>
   {editorial&&<a href="#univers-marque" className={styles.category}>L’univers de la marque</a>}
   {profile.site&&<a href={profile.site} target="_blank" rel="noopener noreferrer" className={styles.category}>Site officiel <ArrowUpRight size={14} aria-hidden="true"/></a>}
  </nav>
- <section id="assortiment" className={styles.sectionAnchor+" mt-8"}><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[var(--catalogue-accent-text)]">Votre assortiment</p><h2 className={styles.sectionTitle+" mt-2"}>Découvrir la gamme</h2><p className="mt-2 text-sm text-[var(--catalogue-muted)]">{products.length} références · {discoveryOnly.has(slug)?"Disponibilité professionnelle sur demande.":"Composez votre assortiment librement."}</p></div></div>
+ <section id="assortiment" className={styles.sectionAnchor+" mt-8"}><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-[var(--catalogue-accent-text)]">Votre assortiment</p><h2 className={styles.sectionTitle+" mt-2"}>Découvrir la gamme</h2><p className="mt-2 text-sm text-[var(--catalogue-muted)]">{products.length} références · {discoveryOnly.has(slug)?"Disponibilité professionnelle sur demande.":"Ajoutez les produits au panier pour préparer votre commande."}</p></div></div>
  <BrandProductTable brandName={brand.name} products={products} slug={slug}/></section>
  {editorial&&<section id="univers-marque" aria-labelledby="tr1-editorial-title" className={styles.sectionAnchor+" mt-8 rounded-[26px] border border-[var(--catalogue-line)] bg-white p-5 sm:p-8"}>
   <p className="text-xs font-bold uppercase tracking-widest text-[var(--catalogue-accent-text)]">Comprendre la gamme</p>
