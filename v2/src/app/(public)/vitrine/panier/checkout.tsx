@@ -22,7 +22,7 @@ export function Checkout({products}:{products:OrderProduct[]}){
  const hints=basketHints(lines);
  const reorder=purpose==="Réassort";
  const invalid=lines.some(i=>invalidFields[i.id]||!validPick(i.rule,i.qty));
- const blocked=!!stale.length||invalid||(!reorder&&!!hints.missing)||!lines.length;
+ const blocked=!!stale.length||invalid||!!hints.missingMasks||(!reorder&&!!hints.missing)||!lines.length;
  async function send(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
   if(busy||blocked||attempt.current.pending)return;
@@ -69,12 +69,13 @@ export function Checkout({products}:{products:OrderProduct[]}){
         <div><ProductImage compact productId={i.id} src={i.photo} name={i.name}/></div>
         <div><Link href={"/vitrine/brands/"+slug+"/produits/"+i.id}><strong>{i.name}</strong></Link>
          <small>{[i.format,i.ean].filter(Boolean).join(" · ")}</small>
-         <small>Minimum {i.rule.min} u.{i.rule.step>1?" · par "+i.rule.step:""}</small>
+         <small>{i.slug==="biodance"&&i.rule.min===1?"Par 4 au total":"Minimum "+i.rule.min+" u."}{i.rule.step>1?" · par "+i.rule.step:""}</small>
          <button type="button" aria-label={"Retirer "+i.name} onClick={()=>{track(old=>({...old,[i.id]:false}));setBasket({[i.id]:0})}}>Retirer</button>
         </div>
         <label><small>Quantité</small><input type="number" inputMode="numeric" required aria-label={"Quantité de "+i.name} min={i.rule.min} max={5000} step={i.rule.step} defaultValue={i.qty}
           onChange={e=>{const n=e.target.valueAsNumber;track(old=>({...old,[i.id]:!validPick(i.rule,n)}));if(Number.isInteger(n)&&n>=1&&n<=5000)setBasket({[i.id]:n})}}/></label>
        </div>)}
+       {slug==="biodance"&&!!hints.missingMasks&&<p role="alert" className={ui.error}>Total par multiple de 4. Ajoutez encore {hints.missingMasks} masque{hints.missingMasks>1?"s":""}.</p>}
        <Link className="mt-3 inline-flex min-h-10 items-center text-sm font-bold underline" href={"/vitrine/brands/"+slug+"#assortiment"}>Compléter la gamme</Link>
      </section>
     })}

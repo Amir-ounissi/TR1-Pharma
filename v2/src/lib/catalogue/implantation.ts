@@ -18,14 +18,14 @@ const amalfi="Franco de 250 € HT net en cumulant Beauty of Joseon, Biodance et
 const althesia="Franco Althesia de 200 € HT pour une marque, 300 € pour deux et 400 € pour trois parmi Vitalora, Bloomster et Nōto.";
 const terms:Record<string,[string,string]>={
  "beauty-of-joseon":["Par 6 unités par référence",amalfi],
- "biodance":["Masques à l’unité, autres soins par 6","Les quatre masques éligibles se cumulent aux paliers de 12, 24, 40, 96 et 200 unités. "+amalfi],
+ "biodance":["Masques par 4 au total, autres soins par 6","Panachez les quatre masques éligibles. Les paliers de 12, 24, 40, 96 et 200 s’appliquent au total des masques. "+amalfi],
  "dr-althea":["Par 6 unités par référence",amalfi],
  "vk-swiss":["Dès 24 unités panachées","Par 6 par référence. Pour une implantation complète, commandez 12 unités de chacune des 6 références. Vous recevez 1 unité offerte par référence, soit 72 facturées et 6 offertes."],
  "bloomster":["Dès 3 unités par référence","Pour une même référence, 1 unité offerte pour 6 achetées ou 3 pour 12. "+althesia],
  "vitalora":["Par 3 unités par référence","Paliers par référence à 3, 6, 12, 24, 48 et 72 unités. "+althesia],
  "noto":["Dès 3 unités sur les références éligibles","Seules les références portant le bouton d’ajout sont disponibles sur demande. "+althesia],
- "cosrx":["Sélection à l’unité","Le fournisseur confirme le minimum de commande, les conditionnements et les frais de port selon votre sélection."],
- "medicube":["Sélection par 6 par référence","Le fournisseur confirme le minimum de commande et les frais de port selon votre sélection."],
+ "cosrx":["Sélection à l’unité","Cartons de 120 unités maximum. Le fournisseur confirme le minimum de commande, les conditionnements et les frais de port selon votre sélection."],
+ "medicube":["Par 6 unités par référence","Le fournisseur confirme le minimum global et les frais de port selon votre sélection."],
  "mayilor":["Présentation sur demande","Sélectionnez les soins qui vous intéressent pour recevoir les modalités de première commande et les délais de livraison."],
  "mel-uniq":["Présentation sur demande","Demandez les conditions de première commande, les paliers par référence et les modalités des testeurs."],
  "vog-protect":["Commande depuis l’espace pro","Conditionnements selon les articles. Les tarifs d’achat, les paliers et les conditions de transport sont réservés aux officines connectées."]
@@ -41,6 +41,7 @@ export function eligibility(slug:string,ean:string|null,requestable?:boolean){
 export function validPick(rule:{min:number;step:number}|null,qty:number){
  return !!rule&&Number.isSafeInteger(qty)&&qty>=rule.min&&qty<=5000&&(qty-rule.min)%rule.step===0;
 }
+export function maskRemainder(total:number){return (4-total%4)%4}
 export function basketHints(items:Picked[]){
  const notes:string[]=[];
  const vk=items.filter(i=>i.slug==="vk-swiss");
@@ -53,5 +54,7 @@ export function basketHints(items:Picked[]){
    const next=maskSteps.find(n=>n>masks),level=maskSteps.filter(n=>n<=masks).at(-1);
    notes.push("Biodance · "+masks+" masque"+(masks>1?"s":"")+(level?", palier de "+level+" atteint":"")+(next?". Encore "+(next-masks)+" pour atteindre "+next+".":".")+" Tarif à confirmer.");
  }
- return {notes,missing};
+ const missingMasks=maskRemainder(masks);
+ if(missingMasks)notes.push("Biodance · Ajoutez "+missingMasks+" masque"+(missingMasks>1?"s":"")+" pour obtenir un multiple de 4, toutes variétés confondues.");
+ return {notes,missing,missingMasks};
 }

@@ -5,11 +5,11 @@ import {sanitizePublicProduct} from "@/lib/public-catalogue";
 import {storefrontFeatured,storefrontName,storefrontFormat} from "@/app/(public)/vitrine/storefront-products";
 import {vogProducts,vogTiers} from "@/app/(public)/vitrine/vog-protect/catalogue-data";
 import {catalogueFreightGroups} from "./officine-freight.server";
-import {privateTerms} from "./private-terms.server";
+import {privateTerms,maskSchedule} from "./private-terms.server";
 import {maskCodes,quantityRule} from "./implantation";
 import {bloomsterTiers,vkImplantationOffer,includedInPrivateNoto} from "./restricted-trade-rules";
 import type {Item,Range,Inventory} from "./account-cart";
-import type {OfficineProduct} from "./officine-cart";
+import {cartCents,type OfficineProduct} from "./officine-cart";
 import type {PharmacyBrand} from "@/lib/pharmacy-brands";
 
 type Offer=Pick<OfficineProduct,"id"|"price_ht"|"min_qty"|"qty_step"|"tiers"|"vat_rate">&{brand_id:string};
@@ -69,6 +69,8 @@ export async function accountInventory(){
   const price:OfficineProduct|null=canQuote&&raw&&raw.brand_id===b.id&&Number(raw.price_ht)>0?
     {id:p.id,brand_slug:b.slug,name,ean:p.ean,format:p.format,min_qty:raw.min_qty,qty_step:raw.qty_step,retail_ttc:retail,vat_rate:raw.vat_rate,price_ht:raw.price_ht,tiers:raw.tiers}:null;
   if(price)price.tiers=bloomsterTiers(p.ean,price);
+  if(poolMask&&price&&!price.tiers.length&&price.min_qty===1&&price.qty_step===1)
+   price.tiers=maskSchedule(cartCents(price.price_ht));
   return {id:p.id,slug:p.brand_slug,brand:b.name,name,sku:p.sku,ean:p.ean,format:storefrontFormat(p.format),
    photo:p.image_url,category:p.category,description:p.description,details:[p.benefits,p.actives,p.usage_advice,p.precautions].filter(Boolean).join("\n"),
    retail,date:p.observed_retail?.observedOn,price,canQuote,canOrder,poolMask,

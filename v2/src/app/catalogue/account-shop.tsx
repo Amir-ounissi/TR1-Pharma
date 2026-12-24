@@ -189,7 +189,7 @@ export function AccountShop({pharmacy,data,initialBrand,initialQuery,storeKey}:{
     <section className={s.info}>{!!cart.references&&<h3>{pending?"Sous-total chiffré":"Total produits"} · {amount} hors port</h3>}
     {!!pending&&<p>{pending} référence(s) à chiffrer, hors total. Le port reste à confirmer pour ces lignes.</p>}
     <p>{order.orderAllowed?"TR1 vérifie les prix, le port et les disponibilités avec vous. La commande ne sera ferme qu’après votre validation.":
-     "Sur devis uniquement pour cette sélection · "+order.quoteOnly.join(", ")+". Pour demander une commande sur les autres références, retirez les lignes concernées."}</p></section>
+     order.missingMasks?"Ajustez le nombre de masques Biodance par multiple de 4, ou demandez un devis.":"Sur devis uniquement pour cette sélection · "+order.quoteOnly.join(", ")+". Pour demander une commande sur les autres références, retirez les lignes concernées."}</p></section>
     <label className={s.note}>Précisions pour TR1 (facultatif)<textarea rows={2} maxLength={350} value={note} onChange={e=>{write(e.target.value);nonce.current=""}}/></label>
     {message&&<p role="alert" className={s.alert}>{message}</p>}
     <div className={s.actions}>

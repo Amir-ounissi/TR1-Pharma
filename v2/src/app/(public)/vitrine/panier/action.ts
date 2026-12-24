@@ -23,7 +23,8 @@ export async function submitBasket(input:unknown):Promise<{error:string}|{refere
    return [{...item,qty}];
  });
  if(new Set(selected.map(i=>i.id)).size!==p.lines.length)return {error:"Une référence ou un conditionnement a changé. Actualisez votre panier avant de continuer."};
- const {missing,notes}=basketHints(selected);
+ const {missing,notes,missingMasks}=basketHints(selected);
+ if(missingMasks)return {error:"Pour Biodance, le nombre total de masques doit être un multiple de 4."};
  if(missing&&p.purpose!=="Réassort")return {error:"Le minimum de première commande VK Swiss est de 24 unités panachées."};
  const slugs=Array.from(new Set(selected.map(i=>i.slug)));
  const detail=[ "[TR1 commande "+p.nonce+"]",p.purpose+" · Demande à confirmer avec l’officine",

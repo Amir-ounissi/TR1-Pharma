@@ -38,7 +38,7 @@ export function setBasket(changes:Quantities,clear=false){
 export function BasketLink({floating=false}:{floating?:boolean}){
  const {qty}=useBasket(),count=Object.keys(qty).length;
  if(floating&&!count)return null;
- return <Link href="/vitrine/panier" className={floating?ui.float:ui.basket} aria-label={"Mon panier, "+count+" références"}><ShoppingBag size={17}/><span aria-live="polite">{floating?"Voir le panier":"Panier"}{count?" ("+count+")":""}</span></Link>;
+ return <Link href="/vitrine/panier" className={floating?ui.float:ui.basket} aria-label={"Mon panier, "+count+(count===1?" référence":" références")}><ShoppingBag size={17}/><span aria-live="polite">{floating?"Voir le panier":"Panier"}{count?" ("+count+")":""}</span></Link>;
 }
 export function AddProduct({slug,id,name,ean,requestable}:{slug:string;id:string;name:string;ean:string|null;requestable?:boolean}){
  const {qty,ready}=useBasket(),[full,limit]=useState(false);
@@ -47,12 +47,13 @@ export function AddProduct({slug,id,name,ean,requestable}:{slug:string;id:string
  if(introductionOnly(slug))return <Link href={implantationHref(slug,id)} className={ui.add}>Me renseigner</Link>;
  if(!rule)return <span className={ui.quiet}>{requestable===false?"Consultation uniquement":"Disponibilité à vérifier"}</span>;
  const n=qty[id]??0;
+ const start=slug==="biodance"&&rule.min===1?4:rule.min;
  function set(value:number){limit(!setBasket({[id]:value}))}
  return <>{n?<div className={ui.stepper}>
    <button type="button" onClick={()=>set(n<=rule.min?0:n-rule.step)} aria-label={(n<=rule.min?"Retirer ":"Diminuer ")+name}>{n<=rule.min?<Trash2 size={15}/>:"−"}</button>
-   <Link href="/vitrine/panier" aria-label={n+" unités au panier, voir le panier"}>{n} u.</Link>
+   <Link href="/vitrine/panier" aria-label={n+(n===1?" unité":" unités")+" au panier, voir le panier"}>{n} u.</Link>
    <button type="button" disabled={n+rule.step>5000} onClick={()=>set(n+rule.step)} aria-label={"Augmenter "+name}><Plus size={16}/></button>
-  </div>:<button className={ui.add} type="button" disabled={!ready} onClick={()=>set(rule.min)} aria-label={"Ajouter "+rule.min+" unités de "+name}><Plus size={15}/> Ajouter {rule.min} u.</button>}
+  </div>:<button className={ui.add} type="button" disabled={!ready} onClick={()=>set(start)} aria-label={"Ajouter "+start+(start===1?" unité de ":" unités de ")+name}><Plus size={15}/> Ajouter {start} u.</button>}
   {full&&<p role="alert" className={ui.error}>100 références maximum. <Link href="/vitrine/panier">Voir le panier</Link></p>}
  </>;
 }

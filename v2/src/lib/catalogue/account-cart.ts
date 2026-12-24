@@ -1,4 +1,5 @@
 import {cartCents,cartLine,guidedCart,type CartQuantities,type FreightGroup,type OfficineBrand,type OfficineProduct} from "./officine-cart";
+import {maskRemainder,maskSteps} from "./implantation";
 export type Item={
  id:string;slug:string;brand:string;name:string;format:string;ean:string|null;sku:string|null;vogSlug?:string;
  photo:string|null;category:string|null;description?:string|null;details?:string|null;retail?:number|null;date?:string;
@@ -17,7 +18,7 @@ export function validQty(item:Item,qty:number){
 function maskPricing(entries:Item[],selection:CartQuantities){
  const masks=entries.filter(i=>i.poolMask);
  const units=masks.reduce((sum,i)=>sum+selection[i.id],0);
- const steps=[12,24,40,96,200];
+ const steps=maskSteps;
  const step=steps.findLast(n=>n<=units),next=steps.find(n=>n>units);
  const prices=masks.map(i=>{
   if(!i.price||!step||i.min!==1||i.step!==1)return null;
@@ -27,10 +28,11 @@ function maskPricing(entries:Item[],selection:CartQuantities){
   return cents&&line.unit!==null&&!line.error&&!line.free&&line.unit>=cents?cents:null;
  });
  const cents=prices.length&&prices.every(p=>p===prices[0])?prices[0]:null;
- const message=units?units+" masque"+(units>1?"s":"")+" Biodance au total. "+
+ const missing=maskRemainder(units);
+ const message=missing?"Biodance · Ajoutez "+missing+" masque"+(missing>1?"s":"")+" pour atteindre un multiple de 4.":units?units+" masque"+(units>1?"s":"")+" Biodance au total. "+
    (step?"Palier de "+step+" atteint. "+(cents?"Tarif cumulé appliqué.":"TR1 vérifiera le tarif cumulé. Le montant affiché reste indicatif."):
-    "Encore "+(next!-units)+" pour atteindre le premier palier."):null;
- return {message,pending:!!step&&!cents,cents};
+    "Encore "+(next!-units)+" pour atteindre le premier palier. Prix à confirmer en dessous de 12 masques."):null;
+ return {message,pending:units>0&&(!cents||missing>0),cents,missing};
 }
 export function summary(data:Inventory,selection:CartQuantities){
  const entries=data.items.filter(i=>Object.hasOwn(selection,i.id));
@@ -46,7 +48,7 @@ export function summary(data:Inventory,selection:CartQuantities){
  const pending=entries.length-priced.length;
  const selected=data.brands.filter(b=>entries.some(i=>i.slug===b.slug));
  const quoteOnly=selected.filter(b=>!b.canOrder||entries.some(i=>i.slug===b.slug&&!i.canOrder)).map(b=>b.name);
- const orderAllowed=entries.length>0&&entries.every(i=>i.canOrder&&i.canQuote&&selected.some(b=>b.slug===i.slug&&b.canOrder));
+ const orderAllowed=!mask.missing&&entries.length>0&&entries.every(i=>i.canOrder&&i.canQuote&&selected.some(b=>b.slug===i.slug&&b.canOrder));
  // Shipping on a partial group can be misleading, e.g. two Althesia brands
  // where the second has no tariff yet. Do not promise free shipping.
  const missing=new Set(lines.filter(l=>!l.bill).map(l=>l.item.slug));
@@ -62,7 +64,7 @@ export function summary(data:Inventory,selection:CartQuantities){
   lines:lines.map(({item,qty,bill})=>[item.id,item.name,item.ean,item.sku,qty,bill?.unit,bill?.free,item.listHt]),
   shipping:cart.shipping,mask:mask.message
  });
- return {lines,cart,pending,review,quoteOnly,orderAllowed,maskMessage:mask.message,invalid:invalid||cart.invalid||cart.references!==priced.length};
+ return {lines,cart,pending,review,quoteOnly,orderAllowed,missingMasks:mask.missing,maskMessage:mask.message,invalid:invalid||cart.invalid||cart.references!==priced.length};
 }
 export function requestBody(data:Inventory,order:ReturnType<typeof summary>,note:string,kind:RequestKind="quote"){
  const header=(kind==="order"?"Demande de commande à confirmer · prix et disponibilités à valider avec l’officine":"Demande de devis sans engagement")+" · "+order.lines.length+" référence(s)";
