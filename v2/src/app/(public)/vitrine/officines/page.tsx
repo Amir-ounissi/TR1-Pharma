@@ -1,4 +1,5 @@
 import {BrandBadges} from "@/components/catalogue/brand-benefits";
+import {brandBenefits,rebateDescription} from "@/lib/catalogue/brand-benefits";
 import Link from "next/link";
 import {ArrowRight,LockKeyhole} from "lucide-react";
 import {createServerSupabase} from "@/lib/supabase/server";
@@ -61,7 +62,7 @@ export default async function Officines({searchParams}:{searchParams:Promise<{un
   <section className={ui.foot}><div><h2 className={styles.panelTitle+" text-xl"}>Besoin d’aide pour une première implantation ?</h2>
    <p className="mt-2 text-sm">Précisez les marques qui vous intéressent et le nombre de places disponibles en rayon.</p></div>
    <Link className={styles.primary} href="/vitrine#contact">Demander une proposition <ArrowRight size={16}/></Link></section>
-  <p className="text-sm leading-6 text-[var(--catalogue-muted)]">Animation et formation sur demande, selon l’implantation. La remise de fin d’année (RFA) dépend du pack choisi ou du chiffre d’affaires (CA) de l’année précédente. TR1 confirme votre éligibilité avec la marque. Le franco correspond au seuil de livraison offerte. Les prix de vente TTC affichés en vitrine sont des repères pour le rayon. Les prix d’achat HT sont réservés aux accès professionnels.</p>
+  <p className="text-sm leading-6 text-[var(--catalogue-muted)]">{brands.some(b=>brandBenefits(b.slug)?.animation)&&"Animation et formation sur demande, selon l’implantation. "}{brands.some(b=>brandBenefits(b.slug)?.rfa==="pack")&&<>{rebateDescription("pack")} </>}Le franco correspond au seuil de livraison offerte. Les prix de vente TTC affichés en vitrine sont des repères pour le rayon. Les prix d’achat HT sont réservés aux accès professionnels.</p>
   <BasketLink floating/>
  </div></main>;
 }

@@ -8,17 +8,19 @@ test("Animation et formation sans promesse de RFA",()=>{
  }
  assert.equal(rebateDescription(null),null);
 });
-test("RFA Althesia selon le chiffre d’affaires de l’année précédente",()=>{
+test("Aucune RFA officine pour Bloomster, Vitalora et Nōto",()=>{
  for(const slug of ["bloomster","vitalora","noto"]){
-   assert.deepEqual(brandBenefits(slug),{animation:true,formation:true,rfa:"althesia"});
+   const benefits=brandBenefits(slug);
+   assert.deepEqual(benefits,{animation:true,formation:true,rfa:null});
+   assert.equal(rebateDescription(benefits.rfa),null);
  }
- assert.match(rebateDescription("althesia"),/année précédente/);
+ assert.equal(rebateDescription("althesia"),null);
 });
 test("RFA K-beauty uniquement sur les deux packs concernés",()=>{
  for(const slug of ["beauty-of-joseon","biodance","cosrx","dr-althea","medicube"]){
    assert.deepEqual(brandBenefits(slug),{animation:true,formation:true,rfa:"pack"});
  }
- assert.match(rebateDescription("pack"),/uniquement.*Performance et Ultra Complet/);
+ assert.match(rebateDescription("pack"),/uniquement.*soins coréens Performance et Ultra Complet/);
 });
 test("Pas de badge pour Vog Protect ni pour une marque sans accord",()=>{
  for(const slug of ["vog-protect","other","", "constructor"])assert.equal(brandBenefits(slug),null);

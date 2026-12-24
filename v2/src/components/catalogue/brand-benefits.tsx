@@ -14,8 +14,8 @@ export function BrandBadges({slug,compact=false}:{slug:string;compact?:boolean})
     {formation&&<span className={ui.formation} title="Formation de l’équipe sur demande, selon l’implantation">
       <GraduationCap aria-hidden="true" size={15}/>Formation
     </span>}
-    {rfa&&<span className={ui.rebate} title={rebateDescription(rfa)??undefined}>
-      <BadgePercent aria-hidden="true" size={14}/><span>RFA {rfa==="pack"?"sur packs":"sur CA"}</span>
+    {rfa==="pack"&&<span className={ui.rebate} title={rebateDescription(rfa)??undefined}>
+      <BadgePercent aria-hidden="true" size={14}/><span>RFA sur packs</span>
     </span>}
   </span>;
 }
