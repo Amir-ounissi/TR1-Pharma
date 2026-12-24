@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ProductImage } from "@/app/(public)/vitrine/product-image";
+import { BrandBadges } from "./brand-benefits";
 import { BrandHero } from "@/app/(public)/vitrine/brand-visuals";
 import { submitPublicCatalogueRequestAction } from "@/app/(public)/vitrine/actions";
 import { useFormStatus } from "react-dom";
@@ -33,6 +34,7 @@ type PublicBrand = {
   catalogue_note: string | null; terms: BrandTerms | null; offers: BrandOffer[];
 };
 type PublicProduct = {
+  view_only?: boolean;
   id: string; brand_id: string; brand: string; brand_slug: string; name: string;
   sku: string; ean: string | null; description: string; format: string | null;
   category: string | null; image_url: string | null; price_ht: number | string;
@@ -41,7 +43,7 @@ type PublicProduct = {
   usage_advice: string | null; precautions: string | null;
   retail_ttc: number | string | null; tiers: PriceTier[]; commercial_status: string; commercial_note: string;
 };
-export type PublicCatalogueData = { brands: PublicBrand[]; products: PublicProduct[] };
+export type PublicCatalogueData = { brands: PublicBrand[]; products: PublicProduct[]; price_preview?: PublicProduct[] };
 
 const money = (value: number | string | null | undefined) =>
   value === null || value === undefined ? "—" :
@@ -59,7 +61,11 @@ const clampQuantity = (product: PublicProduct, raw: number) => {
 
 function SendSelection({disabled,activated}:{disabled:boolean;activated:boolean}){const {pending}=useFormStatus();return <button type="submit" disabled={disabled||pending} className="min-h-12 rounded-lg bg-[#142941] px-5 py-3 text-sm font-bold text-white disabled:opacity-50 md:col-span-2">{pending?"Transmission…":activated?"Envoyer ma sélection à TR1":"Activer mon compte et valider ma demande"}</button>;}
 export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail, activated, signedIn, savedSelection=null, selectionUnavailable=false, unavailableSelectionCount=0, freight=[], legacyCartKey }: { data: PublicCatalogueData; error: string; token:string; pharmacy:{name:string;city:string|null};authEmail:string|null;activated:boolean;signedIn:boolean;savedSelection?:SelectionItem[]|null;selectionUnavailable?:boolean;unavailableSelectionCount?:number;freight?:FreightGroup[];legacyCartKey?:string }) {
+  // Cart, saved selections and transmission use only order-eligible products.
   const products = data.products ?? [];
+  const catalogueProducts = useMemo<PublicProduct[]>(() => [
+    ...products, ...(data.price_preview ?? []).map(p=>({...p,view_only:true}))
+  ], [products,data.price_preview]);
   const brands = data.brands ?? [];
   const [query, setQuery] = useState("");
   const [brandFilter, setBrandFilter] = useState("all");
@@ -166,18 +172,18 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
   }, [cartOverride,privateCartKey]);
 
   const categories = useMemo(() =>
-    [...new Set(products.map(p => p.category || "Autres"))].sort((a,b) => a.localeCompare(b,"fr")),
-    [products]
+    [...new Set(catalogueProducts.map(p => p.category || "Autres"))].sort((a,b) => a.localeCompare(b,"fr")),
+    [catalogueProducts]
   );
   const visible = useMemo(() => {
     const q = query.trim().toLocaleLowerCase("fr");
-    return products.filter(p =>
+    return catalogueProducts.filter(p =>
       (brandFilter === "all" || p.brand_id === brandFilter) &&
       (categoryFilter === "all" || (p.category || "Autres") === categoryFilter) &&
       (!q || [p.name,p.brand,p.sku,p.ean,p.format,p.category,p.description,p.actives]
         .filter(Boolean).join(" ").toLocaleLowerCase("fr").includes(q))
     );
-  }, [products, query, brandFilter, categoryFilter]);
+  }, [catalogueProducts, query, brandFilter, categoryFilter]);
 
   const cartLines = useMemo(() => products.filter(p => Number(cart[p.id]) > 0).map(p => {
     const quantity = Number(cart[p.id]), price = unitPrice(p, quantity);
@@ -189,6 +195,7 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
   const itemsJson = JSON.stringify(cartLines.map(x => ({ product_id: x.id, quantity: x.quantity })));
 
   function addToCart(product: PublicProduct) {
+    if (product.view_only) return;
     const qty = clampQuantity(product, draftQty[product.id] ?? product.min_qty);
     setCart(current => ({
       ...current,
@@ -216,11 +223,11 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
       <section ref={brandRef} id="marques" tabIndex={-1} aria-labelledby="marques-title" className="scroll-mt-24 space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div><p className="text-[11px] font-bold uppercase tracking-[.15em] text-[#9b5d2e]">Catalogue professionnel</p><h2 id="marques-title" className="mt-1 text-3xl font-semibold tracking-tight text-[#142941]">Nos marques</h2></div>
-          <button type="button" onClick={()=>browseBrand("all")} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#d4dfd8] bg-white px-4 py-2 text-sm font-bold text-[#254237] hover:bg-[#edf3e9]"><Search size={16}/> Tous les produits</button>
+          <button type="button" onClick={()=>browseBrand("all")} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#d4dfd8] bg-white px-4 py-2 text-sm font-bold text-[#254237] hover:bg-[#edf3e9]"><Search size={16}/> Tous les tarifs HT</button>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {brands.map(brand=>{
-            const brandProducts=products.filter(p=>p.brand_id===brand.id);
+            const brandProducts=catalogueProducts.filter(p=>p.brand_id===brand.id);
             const photos=[...new Map(brandProducts.filter(p=>p.image_url).map(p=>[p.image_url,p])).values()].slice(0,3);
             return <article key={brand.id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#e0e5df] bg-white shadow-sm">
               <div className="relative flex h-44 items-center justify-center gap-2 overflow-hidden bg-[#f5f4ee] px-4 pb-4 pt-12 sm:h-48" aria-label={"Aperçu de la gamme "+brand.name}>
@@ -229,8 +236,9 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
               </div>
               <div className="flex flex-1 flex-col gap-3 p-5">
                 <div className="flex flex-wrap items-start justify-between gap-2"><h3 className="text-xl font-semibold tracking-tight text-[#142941]">{brand.name}</h3><span className="text-xs font-medium text-[#52675a]">{brandProducts.length?brandProducts.length+(brandProducts.length===1?" référence":" références"):"Présentation"}</span></div>
+                <BrandBadges slug={brand.slug} compact/>
                 {brand.short_description&&<p className="text-sm leading-6 text-[#657784]">{brand.short_description}</p>}
-                {brandProducts.length?<button type="button" onClick={()=>browseBrand(brand.id)} aria-label={"Découvrir la gamme "+brand.name} className="mt-auto inline-flex min-h-11 items-center justify-between gap-3 rounded-lg bg-[#254237] px-4 py-3 text-sm font-bold text-white hover:bg-[#365447]">Découvrir la gamme <ArrowRight size={17}/></button>:<a className="mt-auto inline-flex min-h-11 items-center justify-between gap-3 rounded-lg border border-[#d4dfd8] px-4 py-3 text-sm font-bold text-[#254237]" href={"/vitrine/brands/"+encodeURIComponent(brand.slug)} referrerPolicy="no-referrer" target="_blank" rel="noopener noreferrer">Voir la gamme · Sur demande <ArrowRight size={17}/></a>}
+                {brandProducts.length?<button type="button" onClick={()=>browseBrand(brand.id)} aria-label={"Voir les tarifs HT de "+brand.name} className="mt-auto inline-flex min-h-11 items-center justify-between gap-3 rounded-lg bg-[#254237] px-4 py-3 text-sm font-bold text-white hover:bg-[#365447]">Voir les tarifs HT <ArrowRight size={17}/></button>:<a className="mt-auto inline-flex min-h-11 items-center justify-between gap-3 rounded-lg border border-[#d4dfd8] px-4 py-3 text-sm font-bold text-[#254237]" href={"/vitrine/brands/"+encodeURIComponent(brand.slug)} referrerPolicy="no-referrer" target="_blank" rel="noopener noreferrer">Voir la gamme · Sur demande <ArrowRight size={17}/></a>}
               </div>
             </article>;
           })}
@@ -274,12 +282,12 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
         <summary className="cursor-pointer text-sm font-bold text-[#254237]">Conditions commerciales {brandFilter==="all"?"des marques":brands.find(b=>b.id===brandFilter)?.name}</summary>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><p className="text-xs font-bold uppercase tracking-wider text-[#9b5d2e]">Les marques</p><h2 className="mt-1 text-xl font-extrabold text-[#142941]">Un catalogue multimarque</h2></div>
-          <span className="text-xs text-[#6a7b87]">{brands.length} marque(s) · {products.length} référence(s) accessibles sur demande</span>
+          <span className="text-xs text-[#6a7b87]">{brands.length} marque(s) · {catalogueProducts.length} référence(s) avec tarif HT</span>
         </div>
         {brands.length ? <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {brands.filter(brand=>brandFilter==="all"||brand.id===brandFilter).map(brand => <article key={brand.id} className="rounded-xl border border-[#e5e9eb] p-4">
             <div className="flex items-start justify-between gap-3"><h3 className="font-bold text-[#142941]">{brand.name}</h3>{products.some(p=>p.brand_id===brand.id) ? <BadgeCheck size={17} className="shrink-0 text-[#35765e]"/> : <PackageOpen size={17} className="shrink-0 text-[#9a7b56]"/>}</div>
-            <p className={"mt-2 text-[11px] font-semibold " + (products.some(p=>p.brand_id===brand.id) ? "text-[#35765e]" : "text-[#94683e]")}>{products.some(p=>p.brand_id===brand.id) ? "Sélection commerciale disponible" : "Présentation disponible · références en préparation"}</p>
+            <p className={"mt-2 text-[11px] font-semibold " + (products.some(p=>p.brand_id===brand.id) ? "text-[#35765e]" : "text-[#94683e]")}>{products.some(p=>p.brand_id===brand.id) ? "Sélection commerciale disponible" : catalogueProducts.some(p=>p.brand_id===brand.id) ? "Tarifs HT disponibles · sur demande" : "Présentation disponible"}</p>
             {!products.some(p=>p.brand_id===brand.id) ? <p className="mt-2 text-xs leading-5 text-[#6e7d88]">Contactez TR1 pour une proposition de référencement.</p> : null}
             {brand.short_description ? <p className="mt-2 text-sm leading-6 text-[#657784]">{brand.short_description}</p> : null}
             {brand.catalogue_note ? <p className="mt-2 text-xs leading-5 text-[#657784]">{brand.catalogue_note}</p> : null}
@@ -319,7 +327,7 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
 
       {browseProducts&&<section ref={browseRef} id="produits" tabIndex={-1} className="scroll-mt-24 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div><button type="button" onClick={returnToBrands} className="mb-2 text-sm font-semibold text-[#254237] underline underline-offset-4">← Toutes les marques</button><p className="text-xs font-bold uppercase tracking-wider text-[#9b5d2e]">Catalogue produits</p><h2 className="mt-1 text-2xl font-extrabold text-[#142941]">{brandFilter==="all"?"Toutes les références":brands.find(b=>b.id===brandFilter)?.name??"Les références disponibles"}</h2><p className="mt-1 text-sm text-[#6b7a86]">{visible.length} résultat(s) sur {products.length}</p></div>
+          <div><button type="button" onClick={returnToBrands} className="mb-2 text-sm font-semibold text-[#254237] underline underline-offset-4">← Toutes les marques</button><p className="text-xs font-bold uppercase tracking-wider text-[#9b5d2e]">Catalogue produits</p><h2 className="mt-1 text-2xl font-extrabold text-[#142941]">{brandFilter==="all"?"Toutes les références":brands.find(b=>b.id===brandFilter)?.name??"Les références disponibles"}</h2><p className="mt-1 text-sm text-[#6b7a86]">{visible.length} résultat(s) sur {catalogueProducts.length}</p></div>
         </div>
         {freight.map(group=>{
           const eligible=brands.filter(b=>group.brands.includes(b.slug));
@@ -370,14 +378,18 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
                   {product.tiers.length ? <p className="mt-2 text-[11px] text-[#526b7b]">Paliers indicatifs : {product.tiers.map(t=>t.min_qty + " u. · " + money(t.price_ht)).join("  |  ")}</p> : null}
                   <p className="mt-2 text-[11px] text-[#657783]">Minimum : {product.min_qty} unité(s) · Multiple : {product.qty_step}</p>
                 </div>
-                <div className="mt-auto flex flex-wrap items-end gap-2 pt-4">
+                {product.view_only ? <a href={"/vitrine/brands/"+encodeURIComponent(product.brand_slug)+"#conditions"}
+                  referrerPolicy="no-referrer" target="_blank" rel="noopener noreferrer"
+                  className="mt-auto inline-flex min-h-11 items-center gap-2 pt-4 text-sm font-bold text-[#254237] underline underline-offset-4">
+                  Voir les conditions d’implantation <ArrowRight size={15}/>
+                </a> : <div className="mt-auto flex flex-wrap items-end gap-2 pt-4">
                   <label className="grid gap-1 text-[11px] font-semibold text-[#5d7180]">Quantité
                     <input type="number" min={product.min_qty} max="5000" step={product.qty_step} value={qty}
                       onChange={e=>setDraftQty(current=>({...current,[product.id]:clampQuantity(product,Number(e.target.value))}))}
                       className="h-11 w-20 rounded-lg border border-[#d5dfe4] px-2 text-center text-base"/>
                   </label>
                   <button type="button" onClick={()=>addToCart(product)} className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-[#254237] px-3 py-2 text-xs font-bold text-white hover:bg-[#365447]"><ShoppingBag size={15}/>{inCart ? "Ajouter encore · " + inCart + " au panier" : "Ajouter au panier"}</button>
-                </div>
+                </div>}
                 {inCart ? <p className="mt-2 text-[11px] font-semibold text-[#32735a]"><Check size={12} className="mr-1 inline"/> {inCart} unité(s) déjà sélectionnée(s)</p> : null}
                 {(product.description||product.benefits||product.actives||product.usage_advice||product.precautions||product.inci)&&<details className="mt-4 rounded-lg border border-[#e1e6dd] bg-[#fbfaf6] p-3 text-xs text-[#43574f]">
                   <summary className="flex min-h-7 cursor-pointer items-center justify-between gap-2 font-bold">Fiche produit et conseils <ChevronDown size={16} aria-hidden="true"/></summary>
@@ -393,8 +405,8 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
           })}
         </div> : <div className="rounded-xl border border-dashed border-[#cfdadd] bg-white p-8 text-center">
           <PackageOpen size={30} className="mx-auto text-[#82939d}"/>
-          <p className="mt-3 font-bold text-[#142941]">{products.length ? "Aucune référence ne correspond à votre recherche." : "Le catalogue est en cours de préparation."}</p>
-          <p className="mt-2 text-sm leading-6 text-[#687b88]">{products.length ? "Modifiez vos filtres pour élargir la sélection." : "Contactez TR1 pour obtenir une proposition."}</p>
+          <p className="mt-3 font-bold text-[#142941]">{catalogueProducts.length ? "Aucune référence ne correspond à votre recherche." : "Le catalogue est en cours de préparation."}</p>
+          <p className="mt-2 text-sm leading-6 text-[#687b88]">{catalogueProducts.length ? "Modifiez vos filtres pour élargir la sélection." : "Contactez TR1 pour obtenir une proposition."}</p>
         </div>}
       </section>}
 

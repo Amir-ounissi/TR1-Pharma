@@ -32,9 +32,9 @@ export default async function Officines({searchParams}:{searchParams:Promise<{un
   <div className={ui.intro}>
    <div><p className={styles.brandTag}>Catalogue officines · TR1 PHARMA</p>
    <h1>Marques et implantations</h1>
-   <p>Choisissez vos gammes et indiquez les quantités souhaitées. TR1 vous confirme les prix HT, le port et les disponibilités avant votre accord définitif.</p></div>
-   <div className={ui.access}><Link href="/catalogue/connexion"><LockKeyhole size={16}/> Mes tarifs professionnels</Link>
-   <Link href="/catalogue/demander-acces">Demander un accès officine <ArrowRight size={15}/></Link></div>
+   <p>Découvrez les gammes et leurs conditions d’implantation. Pour voir les tarifs d’achat HT, connectez-vous à votre compte pro ou ouvrez le lien privé reçu de TR1.</p></div>
+   <div className={ui.access}><Link href="/catalogue/connexion"><LockKeyhole size={16}/> Accès pro · Voir les tarifs HT</Link>
+   <Link href="/catalogue/demander-acces">Demander un accès pro <ArrowRight size={15}/></Link></div>
   </div>
   <nav className={ui.filters} aria-label="Filtrer les marques">
    {[{value:"",label:"Toutes les marques"},...catalogueUniverses].map(u=><Link className={styles.category} aria-current={filter===u.value?"true":undefined} key={u.value} href={"/vitrine/officines"+(u.value?"?univers="+u.value:"")}>{u.label}{!u.value?" ("+(data.brands!.length+1)+")":""}</Link>)}
@@ -62,7 +62,7 @@ export default async function Officines({searchParams}:{searchParams:Promise<{un
   <section className={ui.foot}><div><h2 className={styles.panelTitle+" text-xl"}>Besoin d’aide pour une première implantation ?</h2>
    <p className="mt-2 text-sm">Précisez les marques qui vous intéressent et le nombre de places disponibles en rayon.</p></div>
    <Link className={styles.primary} href="/vitrine#contact">Demander une proposition <ArrowRight size={16}/></Link></section>
-  <p className="text-sm leading-6 text-[var(--catalogue-muted)]">{brands.some(b=>brandBenefits(b.slug)?.animation)&&"Animation et formation sur demande, selon l’implantation. "}{brands.some(b=>brandBenefits(b.slug)?.rfa==="pack")&&<>{rebateDescription("pack")} </>}Le franco correspond au seuil de livraison offerte. Les prix de vente TTC affichés en vitrine sont des repères pour le rayon. Les prix d’achat HT sont réservés aux accès professionnels.</p>
+  <p className="text-sm leading-6 text-[var(--catalogue-muted)]">{brands.some(b=>brandBenefits(b.slug)?.animation)&&"Animation et formation sur demande, selon l’implantation. "}{brands.some(b=>brandBenefits(b.slug)?.rfa==="pack")&&<>{rebateDescription("pack")} </>}Le franco correspond au seuil de livraison offerte. Les prix de vente TTC affichés en vitrine sont des repères pour le rayon. TR1 vous confirme les tarifs HT, les frais de port et les disponibilités avant votre accord définitif.</p>
   <BasketLink floating/>
  </div></main>;
 }

@@ -21,7 +21,8 @@ export default async function AccessPage({searchParams}:{searchParams:Promise<{c
   const indicative=(quoteAccess.data??[]) as {pharmacy_id:string;brand_id:string;enabled:boolean}[];
   return <div className="space-y-7">
     <div><h1 className="text-3xl font-bold">Accès catalogue B2B</h1>
-      <p className="mt-2 text-sm text-[#69717d]">Accès accordés manuellement, pharmacie par pharmacie et marque par marque.</p></div>
+      <p className="mt-2 text-sm text-[#69717d]">À l’activation du compte pro, l’officine voit les tarifs indicatifs des marques autorisées. Les suspensions et les tarifs masqués restent en vigueur. Le réassort se gère séparément.</p>
+      <Link href="/app/catalogue-public/liens" className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-[#254237] px-4 py-3 text-sm font-bold text-white">Créer un lien privé pour une pharmacie</Link></div>
     {qs.compte==="lie" ? <p role="status" className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm font-bold text-green-800">Compte pharmacie associé et autorisé à se connecter.</p>:null}
     <section className="rounded-xl border bg-white p-5">
       <h2 className="text-xl font-bold">1. Relier un compte à une pharmacie</h2>

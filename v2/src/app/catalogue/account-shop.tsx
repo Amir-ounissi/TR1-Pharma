@@ -121,7 +121,8 @@ export function AccountShop({pharmacy,data,initialBrand,initialQuery,storeKey}:{
    {cartButton}
   </div>
   <nav className={s.tabs} aria-label="Univers">
-    {[{value:"",label:"Tous les produits"},...catalogueUniverses].map(u=><button key={u.value} aria-pressed={universe===u.value&&!brand} onClick={()=>{reset();select(u.value)}}>{u.label}</button>)}
+    <button type="button" aria-pressed={scope==="priced"&&!universe&&!brand&&!family&&!query} onClick={()=>{reset();change("priced")}}>Tous les tarifs HT</button>
+    {[{value:"",label:"Tous les produits"},...catalogueUniverses].map(u=><button key={u.value} aria-pressed={universe===u.value&&!brand&&(!!universe||scope==="all")} onClick={()=>{reset();select(u.value)}}>{u.label}</button>)}
   </nav>
   <div className={s.filters}>
     <label>Marque<select value={brand} onChange={e=>{choose(e.target.value);filter("");show(24)}}><option value="">Toutes les marques</option>{brands.map(b=><option key={b.slug} value={b.slug}>{b.name}</option>)}</select></label>
