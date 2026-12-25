@@ -1,6 +1,7 @@
 import "server-only";
 import {createHash} from "node:crypto";
-import {requirePharmacy} from "@/lib/auth";
+import {requirePharmacy,requireOwner} from "@/lib/auth";
+import {ownerPreviewRate} from "./owner-preview-rates";
 import {sanitizePublicProduct} from "@/lib/public-catalogue";
 import {storefrontFeatured,storefrontName,storefrontFormat} from "@/app/(public)/vitrine/storefront-products";
 import {vogProducts,vogTiers} from "@/app/(public)/vitrine/vog-protect/catalogue-data";
@@ -13,6 +14,7 @@ import {cartCents,type OfficineProduct} from "./officine-cart";
 import type {PharmacyBrand} from "@/lib/pharmacy-brands";
 
 type Offer=Pick<OfficineProduct,"id"|"price_ht"|"min_qty"|"qty_step"|"tiers"|"vat_rate">&{brand_id:string};
+type Directory={brands:{slug:string;name:string;id:string}[];products:unknown[]};
 export async function accountInventory(){
  const {db,user}=await requirePharmacy();
  const memberships=await db.from("pharmacy_memberships").select("pharmacy_id").eq("user_id",user.id).eq("active",true).order("created_at").limit(1);
@@ -24,7 +26,7 @@ export async function accountInventory(){
   db.rpc("pharmacy_brand_directory"),db.rpc("public_catalogue_data"),db.rpc("officine_quote_rates",{p_pharmacy:pharmacyId})]);
  if(quote.error||ph.error||directory.error||publicData.error||!ph.data)throw new Error("Catalogue indisponible.");
  const dir=(directory.data??[]) as PharmacyBrand[];
- const catalogue=publicData.data as {brands:{slug:string;name:string;id:string}[];products:unknown[]};
+ const catalogue=publicData.data as Directory;
  const brands:Range[]=catalogue.brands.map(b=>({slug:b.slug,name:b.name,installed:dir.some(x=>x.brand_id===b.id&&x.status==="implanted")}));
  const authorized=dir.filter(b=>b.real_access&&b.reorder_ready).map(b=>b.brand_id);
  const rates=new Map<string,Offer>();
@@ -49,8 +51,54 @@ export async function accountInventory(){
    rates.set(p.id,{...p,price_ht:amount(p.min_qty),tiers:levels.map(n=>({min_qty:n,price_ht:amount(n)}))});
   }
  }
- // The quote RPC already excludes suspended access. Never infer a grant
- // from public visibility, the presence of a brand or its retail prices.
+ const data=buildInventory(catalogue,brands,rates);
+ return {db,user,pharmacyId,pharmacy:ph.data.name as string,data,key:createHash("sha256").update(user.id+":"+pharmacyId).digest("hex")};
+}
+
+// The only caller of this preview is the authenticated owner. Read standard
+// officine prices, not supplier costs, individual contracts or pharmacy sessions.
+export async function ownerPreviewInventory(){
+ const {db,user}=await requireOwner();
+ const [publicData,discovery,tiers,offers,terms,blocked,stopped]=await Promise.all([
+  db.rpc("public_catalogue_data"),
+  db.from("brand_discovery_directory").select("brand_id").eq("discoverable",true),
+  db.from("product_quantity_tiers").select("product_id,min_qty,price_ht").eq("verified",true),
+  db.from("althesia_trade_offers").select("product_id,paid_quantity,purchase_unit_ht").eq("price_confirmed",true).eq("free_quantity",0),
+  db.from("brand_trade_terms").select("brand_id,minimum_order_units,minimum_order_ht,shipping_fee_ht,free_shipping_from_ht").eq("verified",true),
+  db.from("althesia_product_specs").select("product_id").eq("market_status","food_cbd_blocked"),
+  db.from("product_discontinuations").select("brand_id,ean")]);
+ if([publicData,discovery,tiers,offers,terms,blocked,stopped].some(r=>r.error)||!publicData.data)throw new Error("Aperçu officine indisponible.");
+ const catalogue=publicData.data as Directory;
+ const discoverable=new Set((discovery.data??[]).map(r=>r.brand_id));
+ const blockedIds=new Set((blocked.data??[]).map(r=>r.product_id));
+ const discontinued=new Set((stopped.data??[]).map(r=>r.brand_id+":"+r.ean));
+ const publicProducts=new Set(catalogue.products.map(sanitizePublicProduct).filter(p=>p.requestable).map(p=>p.id));
+ const brands:Range[]=catalogue.brands.map(b=>({slug:b.slug,name:b.name,installed:false}));
+ const rates=new Map<string,Offer>();
+ const batchSize=500;
+ for(let offset=0;;offset+=batchSize){
+  const prod=await db.from("products").select("id,brand_id,ean,price_ht,min_qty,qty_step,vat_rate").eq("public_listing_visible",true).gt("price_ht",0).order("id").range(offset,offset+batchSize-1);
+  if(prod.error)throw new Error("Tarifs officinaux indisponibles.");
+  for(const p of prod.data){
+   if(!publicProducts.has(p.id)||!discoverable.has(p.brand_id)||blockedIds.has(p.id)||discontinued.has(p.brand_id+":"+p.ean))continue;
+   rates.set(p.id,ownerPreviewRate(p,tiers.data??[],offers.data??[]));
+  }
+  if(prod.data.length<batchSize)break;
+ }
+ for(const b of brands){
+  const brandId=catalogue.brands.find(c=>c.slug===b.slug)?.id;
+  const term=(terms.data??[]).find(t=>t.brand_id===brandId);
+  if(term&&[...rates.values()].some(r=>r.brand_id===brandId)){
+   b.terms={minimum_order_units:term.minimum_order_units,minimum_order_ht:term.minimum_order_ht,shipping_fee_ht:term.shipping_fee_ht,free_shipping_from_ht:term.free_shipping_from_ht};
+  }
+ }
+ return {data:buildInventory(catalogue,brands,rates),key:createHash("sha256").update("owner-preview:"+user.id).digest("hex")};
+}
+
+// Shared projection: both the actual pharmacy and owner preview use the same presentation.
+function buildInventory(catalogue:Directory,brands:Range[],rates:Map<string,Offer>):Inventory{
+ // Actual pharmacy rates come from its authorized quote RPC. Preview rates
+ // come from the owner-only standard-price query above.
  const granted=new Set([...rates.values()].filter(r=>Number(r.price_ht)>0).map(r=>r.brand_id));
  for(const b of brands){
   if(!catalogue.brands.some(x=>x.slug===b.slug&&granted.has(x.id)))continue;
@@ -99,6 +147,5 @@ export async function accountInventory(){
    format:v.pcb?"Colis de "+v.pcb:"Conditionnement à confirmer",category:v.family,description:v.category==="Accueil"?null:v.category,
    canQuote:true,canOrder:true,price,listHt:cents,min:price?.min_qty??step,step});
  }
- const data:Inventory={brands,items,freight:catalogueFreightGroups()};
- return {db,user,pharmacyId,pharmacy:ph.data.name as string,data,key:createHash("sha256").update(user.id+":"+pharmacyId).digest("hex")};
+ return {brands,items,freight:catalogueFreightGroups()};
 }

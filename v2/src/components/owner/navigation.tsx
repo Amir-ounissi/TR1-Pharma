@@ -5,6 +5,7 @@ const main=[
  {href:"/app/communication",label:"Communication & contenus"},
  {href:"/app/relation-client",label:"Relation client · demandes"},
  {href:"/app/marques",label:"Gestion des marques"},
+ {href:"/catalogue/apercu-admin",label:"Aperçu pharmacien"},
  {href:"/app/implantations",label:"Pharmacies & implantations"},
  {href:"/app/commandes",label:"Transmission commandes"},
  {href:"/app/catalogue-public",label:"Prospects · demandes"},

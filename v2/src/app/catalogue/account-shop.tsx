@@ -40,13 +40,13 @@ function Quantity({item,qty,set,detail=false,more}:{item:Item;qty:number;set:(n:
   <button>{qty?"Modifier":item.canOrder?"Ajouter au panier":"Ajouter au devis"}</button></div>
  </form>
 }
-export function AccountShop({pharmacy,data,initialBrand,initialQuery,storeKey}:{pharmacy:string;data:Inventory;initialBrand:string;initialQuery:string;storeKey:string}){
+export function AccountShop({pharmacy,data,initialBrand,initialQuery,storeKey,preview=false}:{pharmacy:string;data:Inventory;initialBrand:string;initialQuery:string;storeKey:string;preview?:boolean}){
  const [query,search]=useState(initialQuery),[brand,choose]=useState(initialBrand),[universe,select]=useState(""),[family,filter]=useState("");
  const [scope,change]=useState("all"),[limit,show]=useState(24),[modal,open]=useState<Item|"cart"|null>(null);
  const [selection,save]=useState<CartQuantities>({}),[ready,restore]=useState(false),[note,write]=useState("");
  const [message,warn]=useState(""),[sent,done]=useState<{code:string;kind:RequestKind}|null>(null),[busy,lock]=useState(false);
  const {ids,toggle}=useFavorites(),nonce=useRef(""),sending=useRef(false),results=useRef<HTMLDivElement>(null);
- const key="tr1-officine-v1-"+storeKey;
+ const key=(preview?"tr1-officine-preview-v1-":"tr1-officine-v1-")+storeKey;
  useEffect(()=>{
   let active=true;
   queueMicrotask(()=>{
@@ -97,6 +97,7 @@ export function AccountShop({pharmacy,data,initialBrand,initialQuery,storeKey}:{
   nonce.current="";save(next);warn("");done(null);
  }
  async function transmit(kind:RequestKind){
+  if(preview)return; // A preview never calls the server action.
   if(sending.current||!ready||busy||order.invalid||cart.knownMinimumBlocked||!lines.length||kind==="order"&&!order.orderAllowed)return;
   sending.current=true;warn("");lock(true);
   try{
@@ -112,10 +113,11 @@ export function AccountShop({pharmacy,data,initialBrand,initialQuery,storeKey}:{
  const picture=(i:Item)=><ProductImage compact productId={i.id} src={i.photo} name={i.name} brand={i.brand} className={ui.productImage}/>;
  return <div className={ui.main+" "+s.shop}>
   <header className={s.intro}><div><small>ESPACE OFFICINE · {pharmacy}</small>
-   <h1>Votre catalogue</h1><p>Choisissez une marque pour consulter ses conditions. Depuis votre panier, demandez un devis ou transmettez une commande à confirmer.</p>
+   <h1>Votre catalogue</h1><p>{preview?"Aperçu du catalogue officine avec les tarifs professionnels généraux, sans condition négociée propre à une pharmacie.":"Choisissez une marque pour consulter ses conditions. Depuis votre panier, demandez un devis ou transmettez une commande à confirmer."}</p>
    <p>Les prix d’achat HT sont indicatifs. TR1 vérifie les tarifs et les disponibilités avec vous avant validation.</p>
-   </div><Link href="/catalogue/mes-demandes">Mes demandes <ArrowRight size={16}/></Link>
+   </div>{preview?<Link href="/app">Retour à l’administration <ArrowRight size={16}/></Link>:<Link href="/catalogue/mes-demandes">Mes demandes <ArrowRight size={16}/></Link>}
   </header>
+  {preview&&<p role="status" className={s.info}><strong>MODE APERÇU ADMIN</strong> · Panier de simulation, isolé des pharmacies. Aucun devis ni aucune commande ne peut être transmis.</p>}
   <div className={s.bar}>
    <label><Search size={19}/><input aria-label="Rechercher dans le catalogue" type="search" placeholder="Produit, marque ou EAN" value={query} onChange={e=>{search(e.target.value);filter("");show(24)}}/></label>
    {cartButton}
@@ -166,7 +168,7 @@ export function AccountShop({pharmacy,data,initialBrand,initialQuery,storeKey}:{
    <p>{modal.description}</p><p className="whitespace-pre-line">{modal.details}</p>
    <a target="_blank" rel="noreferrer" href={modal.slug==="vog-protect"?"/vitrine/vog-protect/produits/"+encodeURIComponent(modal.vogSlug!):"/vitrine/brands/"+modal.slug+"/produits/"+modal.id}>Fiche complète et composition ↗</a>
   </Sheet>}
-  {modal==="cart"&&<Sheet title="Mon panier" close={()=>{if(!busy)open(null)}}>
+  {modal==="cart"&&<Sheet title={preview?"Panier de simulation":"Mon panier"} close={()=>{if(!busy)open(null)}}>
    {sent&&<p role="status" className={s.info}>{sent.kind==="order"?"Demande de commande enregistrée. TR1 doit encore la confirmer.":"Demande de devis enregistrée."} <Link href={"/catalogue/mes-demandes#"+sent.code}>Suivre ma demande</Link></p>}
    {!sent&&!lines.length&&<p>Votre panier est vide.</p>}
    <fieldset disabled={busy} className="min-w-0">
@@ -194,13 +196,13 @@ export function AccountShop({pharmacy,data,initialBrand,initialQuery,storeKey}:{
     {!!pending&&<p>{pending} référence(s) à chiffrer, hors total. Le port reste à confirmer pour ces lignes.</p>}
     <p>{order.orderAllowed?"TR1 vérifie les prix, le port et les disponibilités avec vous. La commande ne sera ferme qu’après votre validation.":
      order.missingMasks?"Ajustez le nombre de masques Biodance par multiple de 4, ou demandez un devis.":"Sur devis uniquement pour cette sélection · "+order.quoteOnly.join(", ")+". Pour demander une commande sur les autres références, retirez les lignes concernées."}</p></section>
-    <label className={s.note}>Précisions pour TR1 (facultatif)<textarea rows={2} maxLength={350} value={note} onChange={e=>{write(e.target.value);nonce.current=""}}/></label>
+    {!preview&&<label className={s.note}>Précisions pour TR1 (facultatif)<textarea rows={2} maxLength={350} value={note} onChange={e=>{write(e.target.value);nonce.current=""}}/></label>}
     {message&&<p role="alert" className={s.alert}>{message}</p>}
-    <div className={s.actions}>
+    {preview?<p className={s.info}>Simulation uniquement : aucune transmission possible.</p>:<div className={s.actions}>
      {order.orderAllowed&&<button className={s.primary} disabled={busy||!ready||cart.knownMinimumBlocked||order.invalid} onClick={()=>transmit("order")}>Envoyer ma demande de commande <ArrowRight size={17}/></button>}
      <button className={order.orderAllowed?s.secondary:s.primary} disabled={busy||!ready||cart.knownMinimumBlocked||order.invalid} onClick={()=>transmit("quote")}>Demander un devis à TR1</button>
      {busy&&<p role="status">Enregistrement en cours…</p>}
-    </div>
+    </div>}
    </>}</fieldset>
    <button className={s.more} disabled={busy} onClick={()=>open(null)}>Retour au catalogue</button>
   </Sheet>}
