@@ -6,7 +6,7 @@ export default async function CatalogueQuality({searchParams}:{searchParams:Prom
   const filters = await searchParams;
   const [b,p,stopped,specs,media] = await Promise.all([
     db.from("brands").select("id,name,slug,active").order("name"),
-    db.from("products").select("id,brand_id,name,sku,ean,description,image_url,source_active,source_document,editorial_source_url,price_ht,price_verified,requires_review,published,fr_market_checked,fr_label_checked,fr_market_document").order("name").limit(500),
+    db.from("products").select("id,brand_id,name,sku,ean,description,image_url,source_active,source_document,editorial_source_url,price_ht,price_verified,requires_review,published,fr_market_checked,fr_label_checked,fr_market_document").order("name").limit(1000),
     db.from("product_discontinuations").select("brand_id,ean"),db.from("althesia_product_specs").select("product_id,market_status"),db.from("product_media_audit").select("product_id,image_review_status,applied_to_draft,candidate_image_url"),
   ]);
   if(b.error||p.error||stopped.error||specs.error||media.error)throw new Error("Impossible de charger l'audit catalogue.");

@@ -6,7 +6,7 @@ export default async function ProductsPage({searchParams}:{searchParams:Promise<
   const filters=await searchParams;
   const [b,p,stopped]=await Promise.all([
     db.from("brands").select("id,name,active").order("name"),
-    db.from("products").select("id,name,sku,ean,brand_id,price_ht,published,requires_review,price_verified,image_url,description,source_active,fr_market_checked,fr_label_checked,fr_market_document").order("name").limit(500),
+    db.from("products").select("id,name,sku,ean,brand_id,price_ht,published,requires_review,price_verified,image_url,description,source_active,fr_market_checked,fr_label_checked,fr_market_document").order("name").limit(1000),
     db.from("product_discontinuations").select("brand_id,ean,discontinued_on"),
   ]);
   if(b.error||p.error||stopped.error)throw new Error("Impossible de charger les produits.");

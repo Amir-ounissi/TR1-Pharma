@@ -58,7 +58,7 @@ export type SalesPresentationData=Omit<RestrictedPresentationData,"mode">&{
 };
 
 const productKey=(p:Product)=>p.id??JSON.stringify([p.brand_slug,p.name,p.ean,p.format]);
-const protectedBrands=new Set(["beauty-of-joseon","biodance","cosrx","dr-althea","medicube"]);
+const protectedBrands=new Set(["beauty-of-joseon","biodance","cosrx","dr-althea","medicube","abib","anua","arencia","celimax","round-lab","skin1004","sungboon-editor"]);
 
 
 export function restrictedCommercialInventory(data:RestrictedPresentationData|SalesPresentationData,freight:FreightGroup[]=[],publicProducts:unknown[]=[]){

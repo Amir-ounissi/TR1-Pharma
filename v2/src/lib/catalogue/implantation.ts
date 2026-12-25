@@ -16,7 +16,9 @@ export function quantityRule(slug:string,ean?:string|null):{min:number;step:numb
 }
 const amalfi="Franco de 250 € HT net en cumulant Beauty of Joseon, Biodance et Dr. Althea, ou avec une seule de ces marques.";
 const althesia="Franco Althesia de 200 € HT pour une marque, 300 € pour deux et 400 € pour trois parmi Vitalora, Bloomster et Nōto.";
+const amalfi2027Terms:[string,string]=["Conditions sur demande","Tarifs HT indicatifs hors livraison. Conditionnement, disponibilité, version destinée au marché européen, minimum et livraison à confirmer avant commande."];
 const terms:Record<string,[string,string]>={
+ abib:amalfi2027Terms, anua:amalfi2027Terms, arencia:amalfi2027Terms, celimax:amalfi2027Terms, "round-lab":amalfi2027Terms, skin1004:amalfi2027Terms, "sungboon-editor":amalfi2027Terms,
  "beauty-of-joseon":["Par 6 unités par référence",amalfi],
  "biodance":["Masques par 4 au total, autres soins par 6","Panachez les quatre masques éligibles. Les paliers de 12, 24, 40, 96 et 200 s’appliquent au total des masques. "+amalfi],
  "dr-althea":["Par 6 unités par référence",amalfi],

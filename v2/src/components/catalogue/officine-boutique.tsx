@@ -30,7 +30,7 @@ const date=new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeZone:"Europe/
 const cash=(cents:number)=>euro.format(cents/100);
 const ht=(value:Parameters<typeof cartCents>[0])=>{const amount=cartCents(value);return amount===null?null:cash(amount)+" HT";};
 const countLabel=(n:number,singular:string,plural=singular+"s")=>n+" "+(n===1?singular:plural);
-const korean=new Set(["beauty-of-joseon","biodance","cosrx","dr-althea","medicube"]);
+const korean=new Set(["beauty-of-joseon","biodance","cosrx","dr-althea","medicube","abib","anua","arencia","celimax","round-lab","skin1004","sungboon-editor"]);
 const INITIAL=36;
 const BATCH=36;
 

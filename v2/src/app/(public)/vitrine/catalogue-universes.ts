@@ -36,6 +36,13 @@ export const profiles:Record<string,{segment:string;focus:string;letter:string;t
     tone:"from-[#efe7d6] via-[#f7f2e8] to-[#faf8f3]",
     kind:"beauty",
   },
+  abib:{segment:"K-beauty",focus:"Sélection AMALFI 2027 · soins coréens",letter:"AB",tone:"from-[#e2e8de] via-[#f2f4ee] to-[#f8f6f1]",kind:"beauty"},
+  anua:{segment:"K-beauty",focus:"Sélection AMALFI 2027 · soins coréens",letter:"AN",tone:"from-[#e5e9d8] via-[#f1f3eb] to-[#faf8f3]",kind:"beauty"},
+  arencia:{segment:"K-beauty",focus:"Sélection AMALFI 2027 · soins coréens",letter:"AR",tone:"from-[#e4d8df] via-[#f2e9ed] to-[#faf7f5]",kind:"beauty"},
+  celimax:{segment:"K-beauty",focus:"Sélection AMALFI 2027 · soins coréens",letter:"CE",tone:"from-[#dbe7e5] via-[#eff4f1] to-[#faf8f3]",kind:"beauty"},
+  "round-lab":{segment:"K-beauty",focus:"Sélection AMALFI 2027 · soins coréens",letter:"RL",tone:"from-[#d9e8ef] via-[#ecf3f5] to-[#faf8f3]",kind:"beauty"},
+  skin1004:{segment:"K-beauty",focus:"Sélection AMALFI 2027 · soins coréens",letter:"SK",tone:"from-[#eee0ca] via-[#f5efe4] to-[#faf8f3]",kind:"beauty"},
+  "sungboon-editor":{segment:"K-beauty",focus:"Sélection AMALFI 2027 · soins coréens",letter:"SE",tone:"from-[#e2e7db] via-[#f0f3e8] to-[#faf8f3]",kind:"beauty"},
   bloomster:{
     segment:"Micronutrition · Champignons",
     focus:"Compléments autour des champignons et de la micronutrition",
