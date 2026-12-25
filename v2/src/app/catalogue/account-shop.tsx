@@ -45,7 +45,7 @@ export function AccountShop({pharmacy,data,initialBrand,initialQuery,storeKey,pr
  const [scope,change]=useState("all"),[limit,show]=useState(24),[modal,open]=useState<Item|"cart"|null>(null);
  const [selection,save]=useState<CartQuantities>({}),[ready,restore]=useState(false),[note,write]=useState("");
  const [message,warn]=useState(""),[sent,done]=useState<{code:string;kind:RequestKind}|null>(null),[busy,lock]=useState(false);
- const {ids,toggle}=useFavorites(),nonce=useRef(""),sending=useRef(false),results=useRef<HTMLDivElement>(null);
+ const {ids,toggle}=useFavorites(preview?"tr1-officine-preview-favorites-"+storeKey:undefined),nonce=useRef(""),sending=useRef(false),results=useRef<HTMLDivElement>(null);
  const key=(preview?"tr1-officine-preview-v1-":"tr1-officine-v1-")+storeKey;
  useEffect(()=>{
   let active=true;

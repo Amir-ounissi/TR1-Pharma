@@ -16,6 +16,7 @@ test("Aperçu propriétaire : garde serveur, stockage séparé et aucune transmi
  assert.match(inventory,/ownerPreviewInventory\(\)\{\s*const \{db,user\}=await requireOwner\(\)/);
  assert.match(shop,/if\(preview\)return;[^\n]*\n[^]*?sendQuote\(/);
  assert.match(shop,/tr1-officine-preview-v1-/);
+ assert.match(shop,/tr1-officine-preview-favorites-/);
  assert.match(shop,/preview\?<p className=\{s.info\}>Simulation uniquement/);
  assert.match(route,/<AccountShop preview/);
 });
