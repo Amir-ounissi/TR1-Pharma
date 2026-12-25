@@ -19,6 +19,14 @@ const remoteLogos:Record<string,string>={
 };
 
 const heroImages:Record<string,string>={
+  // Visuels de gamme issus des pages produit officielles des marques (liens CDN).
+  "abib":"https://cdn.shopify.com/s/files/1/0673/4397/4484/files/TrialKit_9dbb9f9f-a5ef-44cf-81a3-d0aff5f488f9.jpg?v=1769701784&width=760",
+  "anua":"https://cdn.shopify.com/s/files/1/0753/1429/9158/files/anua-us-bundle-5-step-korean-skincare-set-1239193752.jpg?v=1779176470&width=760",
+  "arencia":"https://cdn.shopify.com/s/files/1/0592/7400/2585/files/01_Fresh_Green_Rice_Mochi_Cleanser.png?v=1761722323&width=760",
+  "celimax":"https://cdn.shopify.com/s/files/1/1021/2612/5365/files/celimax_set_winter_barrier_routine.jpg?v=1796632499&width=760",
+  "round-lab":"https://cdn.shopify.com/s/files/1/0651/7656/8022/files/dokdo_trio_06152da1-ec55-4665-a97e-e23079121865.png?v=1777394588&width=760",
+  "skin1004":"https://cdn.shopify.com/s/files/1/0590/4538/0253/files/skin1004-others-centella-travel-kit-1219913357.png?v=1770720429&width=760",
+  "sungboon-editor":"https://cdn.shopify.com/s/files/1/0607/9551/9055/files/CollagenRejuvenationSet.jpg?v=1796715369&width=760",
   "mel-uniq":"/brand-assets/editorial/mel-uniq-gamme.jpg",
   mayilor:"/brand-assets/editorial/mayilor-gamme.jpg",
   "beauty-of-joseon":"/brand-assets/editorial/beauty-of-joseon-hero.webp",
@@ -31,6 +39,8 @@ const heroImages:Record<string,string>={
   vitalora:"https://www.vitalora.fr/assets/products-hero-BuNiBZG4.png",
   "vk-swiss":"https://static.wixstatic.com/media/89c805_9ba09e205e5148a0b36ab81c2423ec4c~mv2.jpg/v1/fill/w_980%2Ch_490%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/89c805_9ba09e205e5148a0b36ab81c2423ec4c~mv2.jpg",
 };
+
+const containedHeroImages=new Set(["dr-althea","abib","anua","arencia","celimax","round-lab","skin1004","sungboon-editor"]);
 
 function catalogueHref(slug:string){
   if(slug==="cosrx")return "/vitrine/cosrx";
@@ -78,6 +88,6 @@ export function BrandHero({slug,name,priority=false}:{slug:string;name:string;pr
     fetchPriority={priority?"high":"auto"}
     decoding="async"
     onError={()=>setFailed(true)}
-    className={"absolute inset-0 h-full w-full transition duration-500 group-hover:scale-[1.035] "+(slug==="dr-althea"?"bg-white object-contain":"object-cover")}
+    className={"absolute inset-0 h-full w-full transition duration-500 group-hover:scale-[1.035] "+(containedHeroImages.has(slug)?"bg-white object-contain":"object-cover")}
   />;
 }
