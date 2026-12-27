@@ -3,7 +3,9 @@ import {readProductDuration} from "@/lib/catalogue/product-duration";
 import {vogTechnicalDetails} from "@/lib/catalogue/vog-technical";
 import {lookupProductComposition} from "@/lib/catalogue/product-composition";
 import type {BoutiqueItem} from "@/components/catalogue/officine-boutique";
-import {priceChoices,type FreightGroup,type OfficineProduct,type OfficineBrand} from "@/lib/catalogue/officine-cart";
+import {maskSchedule} from "./private-terms.server";
+import {maskCodes,quantityRule} from "./implantation";
+import {cartCents,priceChoices,type FreightGroup,type OfficineProduct,type OfficineBrand} from "@/lib/catalogue/officine-cart";
 import {recommendedVkRetail,sanitizePublicProduct} from "@/lib/public-catalogue";
 import {storefrontName,storefrontFormat} from "@/app/(public)/vitrine/storefront-products";
 import {vogProducts,vogSnapshot,vogTiers} from "@/app/(public)/vitrine/vog-protect/catalogue-data";
@@ -84,6 +86,17 @@ export function restrictedCommercialInventory(data:RestrictedPresentationData|Sa
     const cartProduct:OfficineProduct={...p,id,image_url:image,
       ...(vk?{min_qty:1,qty_step:1,tiers:[],retail_ttc:p.retail_ttc??recommendedVkRetail(p.ean)}:{})};
     cartProduct.tiers=bloomsterTiers(p.ean,cartProduct);
+    if(data.mode==="sales"){
+      const rule=quantityRule(p.brand_slug,p.ean);
+      if(rule){
+        cartProduct.min_qty=Math.max(cartProduct.min_qty,rule.min);
+        cartProduct.qty_step=Math.max(cartProduct.qty_step,rule.step);
+      }
+      if(p.brand_slug==="biodance"&&maskCodes.includes(p.ean??"")&&cartProduct.min_qty===1&&cartProduct.qty_step===1){
+        cartProduct.salesMask=true;
+        if(!cartProduct.tiers.length)cartProduct.tiers=maskSchedule(cartCents(cartProduct.price_ht));
+      }
+    }
     const selectable=priceChoices(cartProduct).length>0;
     if(selectable)cartProducts.push(cartProduct);
     const display=readProductDuration(p.brand_slug,p.format,p.ean);
@@ -124,7 +137,7 @@ export function restrictedCommercialInventory(data:RestrictedPresentationData|Sa
       q.name===p.name&&q.vogPrice===p.vogPrice&&!!q.cartProduct);
   });
   const merchandisingBrands=brands.map(b=>b.slug==="vk-swiss"?{...b,implantation:vkImplantationOffer(purchaseItems.filter(p=>p.brandSlug==="vk-swiss"&&!!p.cartProduct).map(p=>({id:p.id,ean:p.ean})))}:b);
-  const localFreight=freight.map(g=>g.brands.includes("vitalora")&&g.brands.includes("bloomster")
+  const localFreight=freight.map(g=>data.mode!=="sales"&&g.brands.includes("vitalora")&&g.brands.includes("bloomster")
     ?{...g,brands:[...g.brands.filter(slug=>slug!=="noto"),"noto"],franco:{...g.franco,"3":40000}}:g);
   const cartBrands:OfficineBrand[]=[...merchandisingBrands];
   if(includeVog)cartBrands.push({slug:"vog-protect",name:"Vog Protect",vogFreight:true});

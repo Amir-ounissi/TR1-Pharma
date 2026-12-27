@@ -3,6 +3,8 @@
 import {createContext,useActionState,useContext,useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {ArrowRight,Copy} from "lucide-react";
 import styles from "./officine-boutique.module.css";
+import type {SalesOrderAction,SalesPharmacy} from "@/lib/catalogue/sales-order";
+import {useSalesCheckout,SalesCheckout,SalesReceipt} from "./sales-checkout";
 import {GuidedOfficineCart} from "./guided-officine-cart";
 import {guidedCart,cartLine,type BasketOptions,type CartQuantities,type FreightGroup,type OfficineBrand,type OfficineProduct} from "@/lib/catalogue/officine-cart";
 import {maxRestrictedReferences,readRestrictedDraft,type RestrictedDraft} from "@/lib/catalogue/restricted-draft-storage";
@@ -12,21 +14,26 @@ type DraftState={
   products:OfficineProduct[];brands:OfficineBrand[];freight:FreightGroup[];
   selection:CartQuantities;cart:ReturnType<typeof guidedCart>;set:(id:string,n:number)=>void;
   options:BasketOptions;setOrderMode:(brand:string,reorder:boolean)=>void;setMultiple:(changes:CartQuantities)=>void;
+  salesAction?:SalesOrderAction;salesPharmacies:SalesPharmacy[];checkout:ReturnType<typeof useSalesCheckout>;
   requestAction?:RestrictedRequestAction;savedOnDevice:boolean;selectionLimit:boolean;
 };
 const Context=createContext<DraftState|null>(null);
 const currency=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
 const fallback:RestrictedRequestAction=async()=>({error:"Transmission indisponible. Vous pouvez copier votre sélection."});
 
-export function RestrictedDraftProvider({products,brands,freight=[],initial={},storageKey,expiresAt,requestAction,children}:{
+export function RestrictedDraftProvider({products,brands,freight=[],initial={},storageKey,expiresAt,requestAction,salesAction,salesPharmacies=[],children}:{
   products:OfficineProduct[];brands:OfficineBrand[];freight?:FreightGroup[];initial?:CartQuantities;children:ReactNode;
-  storageKey?:string;expiresAt?:string;requestAction?:RestrictedRequestAction;
+  storageKey?:string;expiresAt?:string;requestAction?:RestrictedRequestAction;salesAction?:SalesOrderAction;salesPharmacies?:SalesPharmacy[];
 }){
   const [selection,setSelection]=useState<CartQuantities>(initial);
   const [reorderBrands,setReorderBrands]=useState<string[]>([]);
   const [storageReady,setStorageReady]=useState(false);
   const [savedOnDevice,setSavedOnDevice]=useState(false);
   const [selectionLimit,setSelectionLimit]=useState(false);
+  const checkout=useSalesCheckout(salesAction,()=>{
+    setSelection({});setReorderBrands([]);setSelectionLimit(false);setSavedOnDevice(false);
+    if(storageKey)try{localStorage.removeItem(storageKey);}catch{/* Browser storage is optional. */}
+  });
   const byId=useMemo(()=>new Map(products.map(p=>[p.id,p])),[products]);
   const options=useMemo(()=>({reorderBrands}),[reorderBrands]);
   const cart=useMemo(()=>guidedCart(products,brands,selection,freight,options),[products,brands,selection,freight,options]);
@@ -59,6 +66,7 @@ export function RestrictedDraftProvider({products,brands,freight=[],initial={},s
     return ()=>{active=false;};
   },[storageReady,storageKey,expiresAt,selection,reorderBrands]);
   function setMultiple(changes:CartQuantities){
+    if(salesAction&&checkout.locked())return;
     const checked=Object.entries(changes).filter(([id,n])=>{
       const product=byId.get(id);
       return !!product&&Number.isSafeInteger(n)&&n>=0&&n<=5000&&(n===0||!cartLine(product,n).error);
@@ -67,13 +75,15 @@ export function RestrictedDraftProvider({products,brands,freight=[],initial={},s
     const next={...selection};
     for(const [id,n] of checked){if(n===0)delete next[id];else next[id]=n;}
     if(Object.keys(next).length>maxRestrictedReferences){setSelectionLimit(true);return;}
+    if(salesAction&&(checkout.receipt||!Object.keys(next).length))checkout.reset();
     setSelectionLimit(false);setSelection(next);
   }
   function setOrderMode(brand:string,reorder:boolean){
+    if(salesAction&&checkout.locked())return;
     if(!brands.some(b=>b.slug===brand&&b.implantation))return;
     setReorderBrands(previous=>reorder?[...new Set([...previous,brand])]:previous.filter(slug=>slug!==brand));
   }
-  return <Context.Provider value={{products,brands,freight,selection,cart,options,setOrderMode,setMultiple,set:(id,n)=>setMultiple({[id]:n}),requestAction,savedOnDevice,selectionLimit}}>{children}</Context.Provider>;
+  return <Context.Provider value={{products,brands,freight,selection,cart,options,setOrderMode,setMultiple,set:(id,n)=>setMultiple({[id]:n}),requestAction,salesAction,salesPharmacies,checkout,savedOnDevice,selectionLimit}}>{children}</Context.Provider>;
 }
 
 export function useRestrictedDraft(){
@@ -83,7 +93,7 @@ export function useRestrictedDraft(){
 }
 
 export function RestrictedDraftSummary({onBrowse}:{onBrowse?:()=>void}={}){
-  const {products,brands,freight,selection,cart,set,options,setMultiple,setOrderMode,requestAction,savedOnDevice,selectionLimit}=useRestrictedDraft();
+  const {products,brands,freight,selection,cart,set,options,setMultiple,setOrderMode,requestAction,salesAction,salesPharmacies,checkout,savedOnDevice,selectionLimit}=useRestrictedDraft();
   const [feedback,setFeedback]=useState<{selection:CartQuantities;options:BasketOptions;status:"ok"|"no";message:string}|null>(null);
   const [expanded,setExpanded]=useState(false);
   const [state,dispatch,pending]=useActionState<RestrictedRequestState,FormData>(requestAction??fallback,{});
@@ -101,10 +111,13 @@ export function RestrictedDraftSummary({onBrowse}:{onBrowse?:()=>void}={}){
     try{await navigator.clipboard.writeText(message);setFeedback({selection,options,status:"ok",message});}
     catch{setFeedback({selection,options,status:"no",message});}
   }
+  if(salesAction&&checkout.receipt)return <SalesReceipt receipt={checkout.receipt} onNew={()=>{checkout.reset();onBrowse?.();}}/>;
   return <>
-    <GuidedOfficineCart products={products} brands={brands} freight={freight} selection={selection} mode="draft" onQuantity={set} basketOptions={options} onOrderMode={setOrderMode} onBatch={setMultiple} onBrowse={onBrowse} requestAvailable={!!requestAction}/>
+    <GuidedOfficineCart products={products} brands={brands} freight={freight} selection={selection} mode="draft" onQuantity={set} basketOptions={options} onOrderMode={setOrderMode} onBatch={setMultiple} onBrowse={onBrowse} sales={!!salesAction} requestAvailable={!!requestAction||!!salesAction}/>
     {savedOnDevice&&<p className="mt-2 text-xs text-[#526474]">Panier conservé dans ce navigateur pour ce lien.</p>}
     {selectionLimit&&<p role="alert" className={styles.orderHint}>Limite de 100 références par demande. Retirez une ligne avant d’en ajouter une autre.</p>}
+    {salesAction?<SalesCheckout checkout={checkout} pharmacies={salesPharmacies} snapshot={snapshot}
+      selection={selection} reorderBrands={options.reorderBrands??[]} blocked={blocked}/>:
     <div className={styles.reviewFooter}>
       {requestAction&&expanded&&!sent&&<form id="restricted-request-form" action={dispatch} className={styles.requestForm}>
         <h3>Transmettre votre demande</h3>
@@ -136,6 +149,6 @@ export function RestrictedDraftSummary({onBrowse}:{onBrowse?:()=>void}={}){
       {currentFeedback?.status==="no"&&<label className="mt-2 block text-sm">Copie automatique indisponible. Sélectionnez le texte et copiez-le.
         <textarea className="mt-2 block w-full rounded-md border p-2" rows={3} readOnly value={currentFeedback.message} onFocus={e=>e.currentTarget.select()}/>
       </label>}
-    </div>
+    </div>}
   </>;
 }

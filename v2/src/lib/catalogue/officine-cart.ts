@@ -3,7 +3,7 @@ export type RateTier = {min_qty: number; price_ht: Amount; free_qty?: number; of
 export type OfficineProduct = {
   id: string; brand_slug: string; name: string; ean?: string|null; format?: string|null; image_url?: string|null;
   price_ht: Amount; retail_ttc?: Amount; vat_rate?: Amount; min_qty: number; qty_step: number;
-  tiers: RateTier[]; exact?: boolean; freightClass?:"vog-serum"|"vog-special";
+  tiers: RateTier[]; salesMask?:boolean; exact?: boolean; freightClass?:"vog-serum"|"vog-special";
 };
 export type TradeTerms = {
   minimum_order_units?: number|null; minimum_order_ht?: Amount;
@@ -163,9 +163,20 @@ function evaluateImplantation(groupProducts:OfficineProduct[], initial:CartLine[
 }
 
 export function guidedCart(products:OfficineProduct[], brands:OfficineBrand[], selection:CartQuantities, freight:FreightGroup[]=[],options:BasketOptions={}) {
+  // Sales orders pool only the four explicitly flagged Biodance masks. All selected
+  // SKUs must have the same valid rate for the combined tier before it is applied.
+  const masks=products.filter(p=>p.salesMask&&p.brand_slug==="biodance"&&Number(selection[p.id])>0);
+  const maskCount=masks.reduce((sum,p)=>sum+Number(selection[p.id]),0);
+  const maskMissing=maskCount%4?4-(maskCount%4):0;
+  const maskRates=masks.map(p=>{
+    const level=priceChoices(p).findLast(t=>t.qty>=12&&t.qty<=maskCount&&!t.free&&!t.offerQuantity);
+    return level&&level.unit<=(cartLine(p,selection[p.id]).unit??0)?level.unit:null;
+  });
+  const pooledPrice=maskRates.length&&maskRates.every(rate=>rate===maskRates[0])?maskRates[0]:null;
   const groups=brands.flatMap(brand=>{
     const brandProducts=products.filter(p=>p.brand_slug===brand.slug);
-    const raw=brandProducts.filter(p=>Number(selection[p.id])>0).map(p=>cartLine(p,Number(selection[p.id])));
+    const raw=brandProducts.filter(p=>Number(selection[p.id])>0).map(p=>cartLine(
+      p.salesMask&&pooledPrice?{...p,price_ht:pooledPrice/100,tiers:[]}:p,Number(selection[p.id])));
     if(!raw.length)return [];
     const mode=brand.implantation?(options.reorderBrands?.includes(brand.slug)?"reassort":"implantation"):null;
     const implantation=mode==="implantation"&&brand.implantation?evaluateImplantation(brandProducts,raw,brand.implantation,selection):null;
@@ -202,8 +213,13 @@ export function guidedCart(products:OfficineProduct[], brands:OfficineBrand[], s
     }
     shipping.push({name:g.brand.name,brandSlugs:[g.brand.slug],labels:[g.brand.name],amount:g.amount,threshold,left:g.invalid||threshold===null?null:Math.max(0,threshold-g.amount),fee:cartCents(g.brand.terms?.shipping_fee_ht),valid:!g.invalid});
   }
-  return {groups,shipping,amount:groups.reduce((sum,g)=>sum+g.amount,0),paid:groups.reduce((sum,g)=>sum+g.paid,0),free:groups.reduce((sum,g)=>sum+g.free,0),
-    invalid:groups.some(g=>g.invalid),knownMinimumBlocked:groups.some(g=>(g.unitsLeft??0)>0||(g.valueLeft??0)>0),
+  if(maskCount&&!pooledPrice){
+    for(const entry of shipping)if(entry.brandSlugs.includes("biodance")){
+      entry.left=null;entry.fee=null;entry.threshold=null;
+    }
+  }
+  return {groups,shipping,maskCount,maskMissing,pooledPrice,amount:groups.reduce((sum,g)=>sum+g.amount,0),paid:groups.reduce((sum,g)=>sum+g.paid,0),free:groups.reduce((sum,g)=>sum+g.free,0),
+    invalid:groups.some(g=>g.invalid),knownMinimumBlocked:maskMissing>0||groups.some(g=>(g.unitsLeft??0)>0||(g.valueLeft??0)>0),
     revenuesComplete:groups.length>0&&groups.every(g=>g.revenue!==null),revenue:groups.reduce((sum,g)=>sum+(g.revenue??0),0),
     references:groups.reduce((sum,g)=>sum+g.lines.length,0)};
 }

@@ -1,0 +1,75 @@
+.wrap {max-width:210mm;margin:auto;color:#142941;font:14px/1.45 Arial,sans-serif}
+.tools,.heading,.total,.total dl div,.freight,.print {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tools {margin:0 0 18px;font-weight:600;flex-wrap:wrap}
+.tools a {text-decoration:underline;text-underline-offset:3px}
+.print {border:0;border-radius:8px;cursor:pointer;background:#142941;color:#fff;padding:12px 16px;font-weight:600;justify-content:center}
+.print:hover {background:#254237}
+.sheet {--line:#d5dfe6;background:#fff;padding:clamp(16px,4vw,48px);border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 20px #14294108;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sheet :is(h1,h2,p,dl,dd) {margin:0}
+.sheet h1 {font-size:2em;line-height:1.15;font-weight:700;letter-spacing:-.04em;margin-bottom:5px}
+.sheet h2 {font-size:1.12em;font-weight:700;margin-bottom:3px}
+.heading {text-align:right;padding-bottom:18px;border-bottom:3px solid #142941}
+.heading b {color:#a04715}
+.logo {width:86px;height:auto;flex-shrink:0}
+.parties {display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}
+.parties>div+div {border-left:1px solid var(--line);padding-left:20px}
+.label {display:block;text-transform:uppercase;letter-spacing:.1em;font-size:.76em;font-weight:700;color:#5a6e7c;margin-bottom:5px}
+.sheet .status {font-size:.92em;color:#975214;font-weight:600;margin-top:5px}
+.status[data-status=approved] {color:#28604c}
+.status[data-status=declined] {color:#973730}
+.lines {width:100%;border-collapse:collapse;font-size:.95em;line-height:1.32;margin-top:18px}
+.lines :is(td,th) {text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.lines :is(td,th):not(:first-child) {white-space:nowrap}
+.lines :is(td,th):first-child {text-align:left;width:100%;padding-left:0}
+.lines :is(td,th):last-child {padding-right:0}
+.lines thead tr+tr {color:#536b7d;font-size:.88em}
+.lines .brand {font-size:1.16em;border-bottom:1.5px solid #142941;font-weight:700}
+.brand span {font-weight:400;font-size:.9em}
+.sheet small {display:block;color:#546679;font-size:.86em;margin-top:2px}
+.subtotal {font-weight:bold;background:#f3f6f7}
+.lines .subtotal td {padding:8px;border:0}
+.sheet .legend {font-size:.79em;color:#546679;margin-top:8px}
+.delivery,.note {margin-top:20px;font-size:.94em}
+.freight {padding:7px 0;border-top:1px solid var(--line)}
+.freight b {text-align:right;flex-shrink:0;max-width:42%}
+.note {border-left:3px solid #e86a25;padding-left:12px}
+.note p {white-space:pre-wrap}
+.total {margin-top:20px;border-top:2px solid #142941;padding:14px 0;align-items:flex-start}
+.total p {font-size:.9em;color:#546679}
+.total dl {width:51%}
+.total dl div {margin-bottom:3px}
+.total dd {white-space:nowrap}
+.total dl div:last-child {font-size:1.24em;font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.sheet .notice {padding-top:10px;border-top:1px solid var(--line);font-size:.83em;color:#435767}
+@media screen and (max-width:680px) {
+  .wrap {font-size:13px}
+  .sheet {padding:14px}
+  .logo {width:56px}
+  .heading h1 {font-size:1.5em}
+  .parties {grid-template-columns:1fr;gap:12px}
+  .parties>div+div {border:none;padding:0}
+  .lines,.lines thead,.lines tbody,.total {display:block;width:100%}
+  .lines thead tr+tr {display:none}
+  .lines thead tr,.lines .brand {display:block}
+  .lines tbody tr {display:grid;grid-template-columns:auto auto 1fr 1fr;gap:5px;border-bottom:1px solid var(--line);padding:8px 0}
+  .lines tbody tr td {border:0;padding:1px;text-align:right}
+  .lines tbody tr td:first-child {grid-column:1/-1;text-align:left}
+  .lines td[data-label]::before {content:attr(data-label);font-size:.86em;color:#536b7d;display:block}
+  .lines tbody tr.subtotal {display:flex;padding:7px}
+  .total dl {width:100%;margin-top:8px}
+  .freight {flex-wrap:wrap;gap:4px}
+  .freight b {max-width:none}
+}
+@media print {
+  .tools {display:none}
+  .wrap {font-size:10pt;line-height:1.3;max-width:none;color:#142941}
+  .sheet {border:none;padding:0;border-radius:0;box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .heading {padding-bottom:10px}
+  .logo {width:76px}
+  .parties {margin:14px 0}
+  .lines,.delivery,.note,.total {margin-top:12px}
+  .lines :is(td,th),.lines .subtotal td,.freight {padding-top:5px;padding-bottom:5px}
+  .lines thead {display:table-header-group}
+  .lines thead,.lines tbody tr:nth-last-child(2),.delivery h2 {break-after:avoid}
+  .lines tr,.heading,.parties,.freight,.end,.note {break-inside:avoid}
+}

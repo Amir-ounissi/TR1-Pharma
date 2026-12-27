@@ -104,9 +104,9 @@ function ImplantationTier({group,onApply}:{group:GroupRow;onApply?:()=>void}){
   </section>;
 }
 
-export function GuidedOfficineCart({products,brands,selection,onQuantity,freight=[],actionLabel,actionHref,onAction,mode="order",basketOptions,onOrderMode,onBatch,onBrowse,requestAvailable=false}:{
+export function GuidedOfficineCart({products,brands,selection,onQuantity,freight=[],actionLabel,actionHref,onAction,mode="order",basketOptions,onOrderMode,onBatch,onBrowse,requestAvailable=false,sales=false}:{
   products:OfficineProduct[];brands:OfficineBrand[];selection:CartQuantities;onQuantity:(id:string,n:number)=>void;
-  freight?:FreightGroup[];actionLabel?:string;actionHref?:string;onAction?:()=>void;mode?:"order"|"draft";basketOptions?:BasketOptions;onOrderMode?:(slug:string,reorder:boolean)=>void;onBatch?:(changes:CartQuantities)=>void;onBrowse?:()=>void;requestAvailable?:boolean;
+  freight?:FreightGroup[];actionLabel?:string;actionHref?:string;onAction?:()=>void;mode?:"order"|"draft";basketOptions?:BasketOptions;onOrderMode?:(slug:string,reorder:boolean)=>void;onBatch?:(changes:CartQuantities)=>void;onBrowse?:()=>void;requestAvailable?:boolean;sales?:boolean;
 }) {
   const cart=guidedCart(products,brands,selection,freight,basketOptions);
   const isDraft=mode==="draft";
@@ -117,6 +117,11 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
         {!isDraft&&<p className="mt-2 max-w-xl text-sm leading-6 text-[#e7edf3]">Vérifiez vos achats, les paliers de prix et la livraison par marque.</p>}</div>
       <div className={isDraft?"shrink-0 text-right":"mt-4 shrink-0 sm:mt-0 sm:text-right"}><p className={isDraft?"text-base font-bold":"text-xl font-bold"}>{money(cart.amount)} HT</p><p className={isDraft?"text-[11px] text-[#515d6b]":"text-xs text-[#e7edf3]"}>{cart.references} réf. · {cart.paid} facturées{cart.free?" · "+cart.free+" offertes":""}</p></div>
     </header>
+    {sales&&cart.maskCount>0&&<p role="status" className="mt-3 rounded-lg bg-[#edf4ee] p-3 text-sm text-[#254237]">
+      {cart.maskCount} masques Biodance cumulés. {cart.maskMissing?"Ajoutez "+cart.maskMissing+" masque(s) pour compléter le lot de 4.":cart.pooledPrice?"Palier cumulé appliqué à "+money(cart.pooledPrice)+" HT par masque.":"Le tarif des masques et le port restent à confirmer par TR1."}
+    </p>}
+    {sales&&cart.groups.some(g=>["abib","anua","arencia","celimax","round-lab","skin1004","sungboon-editor","mel-uniq","mayilor"].includes(g.brand.slug))&&
+      <p className="mt-3 rounded-lg bg-[#faf4eb] p-3 text-sm text-[#6d492e]">Pour les gammes sur demande, TR1 confirme les quantités, le conditionnement et la disponibilité avant de valider le bon.</p>}
     {!cart.references ? <div className={"mt-4 p-6 text-center "+surface}><ShoppingBag size={25} className="mx-auto text-[#8e6e52]" aria-hidden="true"/><p className="mt-2 font-semibold">Votre panier est vide</p><p className="mt-1 text-sm text-[#515d6b]">Ajoutez une référence du catalogue pour voir les conditions qui s’appliquent à votre sélection.</p><a className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold underline" href="#produits" onClick={onBrowse?event=>{event.preventDefault();onBrowse();}:undefined}>Explorer les références <ArrowDown size={16}/></a></div>
     : <div className={"mt-3 grid min-w-0 items-start gap-3 "+(isDraft?"md:grid-cols-[minmax(0,1fr)_minmax(240px,.51fr)]":"xl:grid-cols-[minmax(155px,.75fr)_minmax(0,2.4fr)_minmax(255px,1.15fr)]")}>
       {(!isDraft||cart.groups.length>1)&&<nav aria-label="Marques du panier" className={"flex min-w-0 gap-2 overflow-auto p-2 "+(isDraft?"md:col-span-2 ":"xl:sticky xl:top-24 xl:flex-col ")+surface}>
@@ -195,7 +200,7 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
         
         {actionLabel&&(actionHref&&!cart.invalid&&!cart.knownMinimumBlocked?<a className={"mt-3 w-full "+action} href={actionHref}>{actionLabel}<ArrowRight size={16}/></a>:
           <button type="button" className={"mt-3 w-full "+action} disabled={cart.invalid||cart.knownMinimumBlocked||!onAction} onClick={onAction}>{actionLabel}<ArrowRight size={16}/></button>)}
-        <p className="mt-1 text-[11px] text-[#515d6b]">{isDraft?(requestAvailable?"Demande de devis sans engagement, destinée uniquement à TR1 PHARMA.":"Brouillon uniquement. Aucun envoi à l’officine ou aux marques."):"Aucun paiement. La demande reste à confirmer par TR1 et les marques."}</p>
+        <p className="mt-1 text-[11px] text-[#515d6b]">{sales?"Bon soumis à TR1 pour validation. Prix et disponibilité à confirmer, sans envoi direct aux marques.":isDraft?(requestAvailable?"Demande de devis sans engagement, destinée uniquement à TR1 PHARMA.":"Brouillon uniquement. Aucun envoi à l’officine ou aux marques."):"Aucun paiement. La demande reste à confirmer par TR1 et les marques."}</p>
       </aside>
     </div>}
   </section>;

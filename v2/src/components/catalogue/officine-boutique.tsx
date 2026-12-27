@@ -5,6 +5,7 @@ import {useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {ArrowRight,CalendarDays,ChevronRight,ClipboardList,ExternalLink,LockKeyhole,Plus,Search,ShoppingBag,SlidersHorizontal,TrendingUp,Truck,X} from "lucide-react";
 import {ProductImage} from "@/app/(public)/vitrine/product-image";
 import {cartCents,cartLine,previewImplantationGift,priceChoices,type OfficineProduct} from "@/lib/catalogue/officine-cart";
+import {brandTerms} from "@/lib/catalogue/implantation";
 import {OfficineQuantity} from "./officine-quantity";
 import {RestrictedDraftSummary,useRestrictedDraft} from "./restricted-draft-cart";
 import {prepareCatalogue,refineCatalogue,uniqueCatalogue,type FacetOption} from "@/lib/catalogue/officine-facets";
@@ -35,7 +36,7 @@ const INITIAL=36;
 const BATCH=36;
 
 function ItemPrice({item}:{item:BoutiqueItem}){
-  const {selection}=useRestrictedDraft();
+  const {selection,cart}=useRestrictedDraft();
   const product=item.cartProduct;
   if(!product){
     const vog=ht(item.vogPrice);
@@ -43,14 +44,16 @@ function ItemPrice({item}:{item:BoutiqueItem}){
   }
   const qty=selection[product.id]||0;
   const levels=priceChoices(product);
-  const unit=(qty?cartLine(product,qty).unit:levels[0]?.unit)??null;
+  const unit=(qty&&product.salesMask&&cart.pooledPrice?cart.pooledPrice:qty?cartLine(product,qty).unit:levels[0]?.unit)??null;
   return <p className={styles.price}>{unit===null?"Tarif à confirmer":<>{cash(unit)} <small>HT / unité</small></>}</p>;
 }
 
 function ItemQuantity({product,detail=false,onTiers}:{product:OfficineProduct;detail?:boolean;onTiers?:()=>void}){
-  const {selection,set,brands,options}=useRestrictedDraft();
+  const {selection,set,brands,options,cart,salesAction}=useRestrictedDraft();
+  const quoted=salesAction&&product.brand_slug==="biodance"?
+    cart.groups.find(g=>g.brand.slug===product.brand_slug)?.lines.find(l=>l.product.id===product.id)?.product:undefined;
   const offer=options.reorderBrands?.includes(product.brand_slug)?undefined:brands.find(brand=>brand.slug===product.brand_slug)?.implantation;
-  return <OfficineQuantity product={product} currentQty={selection[product.id]??0} variant={detail?"detail":"card"}
+  return <OfficineQuantity product={quoted??product} currentQty={selection[product.id]??0} variant={detail?"detail":"card"}
     onCommit={qty=>set(product.id,qty)} onTiers={onTiers} implantationGift={previewImplantationGift(offer,selection,product.id)}/>;
 }
 
@@ -174,7 +177,12 @@ function ItemDetails({item}:{item:BoutiqueItem}){
   </div>;
 }
 
-function BrandTerms({brand}:{brand:PresentationBrand}){
+function BrandTerms({brand,sales}:{brand:PresentationBrand;sales:boolean}){
+  const [rule,details]=brandTerms(brand.slug);
+  const scope=useRestrictedDraft().brands;
+  const shared=brand.slug==="biodance"||brand.slug==="beauty-of-joseon"||brand.slug==="dr-althea"
+    ?["biodance","beauty-of-joseon","dr-althea"]:["vitalora","bloomster","noto"].includes(brand.slug)?["vitalora","bloomster","noto"]:[];
+  const restricted=shared.some(slug=>!scope.some(b=>b.slug===slug));
   const t=brand.terms;
   const fields=[
     ["Minimum de commande",ht(t?.minimum_order_ht)],
@@ -185,6 +193,8 @@ function BrandTerms({brand}:{brand:PresentationBrand}){
   return <div className={styles.conditions}>
     <h2>{brand.name}</h2>
     <BrandBadges slug={brand.slug}/><BrandBenefitNote slug={brand.slug}/>
+    {sales&&!brand.implantation&&<section><h3>{rule}</h3>
+      <p>{restricted?"Les conditions de livraison dépendent de la sélection. TR1 confirme le port avant validation.":details}</p></section>}
     {brand.implantation&&<section><h3>Implantation VK SWISS</h3><p>24 unités payantes minimum, en panaché. À partir de 12 unités payantes sur chacune des 6 références : 1 offerte par référence, soit 72 payantes + 6 offertes.</p><p>Offre d’implantation uniquement. Pour un réassort, sélectionnez « Réassort » dans le panier.</p></section>}
     {fields.length>0&&<dl className={styles.termsGrid}>{fields.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
     {brand.offers.map(o=>{
@@ -206,13 +216,18 @@ function BrandTerms({brand}:{brand:PresentationBrand}){
       </section>;
     })}
     {brand.slug==="bloomster"&&<section><h3>Avantages par référence</h3><p>6 achetées + 1 offerte ou 12 achetées + 3 offertes, par référence au barème confirmé.</p></section>}
-    {fields.length===0&&!brand.offers.length&&!brand.implantation&&brand.slug!=="bloomster"&&<p>Informations à confirmer auprès de TR1 PHARMA.</p>}
+    {!sales&&fields.length===0&&!brand.offers.length&&!brand.implantation&&brand.slug!=="bloomster"&&<p>Informations à confirmer auprès de TR1 PHARMA.</p>}
     {brand.offers.length>0&&<p className={styles.orderHint}>Les autres packs d’implantation ne sont pas ajoutés automatiquement au panier.</p>}
   </div>;
 }
 
 function MiniCart({onOpen}:{onOpen:()=>void}){
-  const {cart}=useRestrictedDraft();
+  const {cart,salesAction,checkout}=useRestrictedDraft();
+  if(salesAction&&checkout.receipt)return <aside className={styles.mini} aria-label="Bon de commande">
+    <h2>Bon {checkout.receipt.reference}</h2><p className={styles.cartNote}>Reçu par TR1 · En attente de validation</p>
+    <button className={styles.darkButton} type="button" onClick={onOpen}>Voir le bon <ArrowRight size={16}/></button>
+    <button type="button" className={styles.textButton} onClick={checkout.reset}>Nouvelle commande</button>
+  </aside>;
   const next=cart.groups.find(g=>g.suggestion?.moreMargin);
   return <aside className={styles.mini} aria-label="Panier rapide">
     <div className={styles.miniHeading}><span><ShoppingBag size={21} aria-hidden="true"/></span><h2>Mon panier</h2><b>{cart.references}</b></div>
@@ -226,7 +241,7 @@ function MiniCart({onOpen}:{onOpen:()=>void}){
           {!!next?.suggestion?.moreMargin&&<p><TrendingUp size={15} aria-hidden="true"/><span>{next.brand.name} : <strong>+{cash(next.suggestion.moreMargin)} de marge brute estimée</strong> au prochain palier, si tout est vendu au prix conseillé.</span></p>}
         </div>
       </>}
-    <button type="button" className={styles.darkButton} onClick={onOpen} disabled={!cart.references}>Voir mon panier <ArrowRight size={16} aria-hidden="true"/></button>
+    <button type="button" className={styles.darkButton} onClick={onOpen} disabled={!cart.references}>{salesAction?"Voir la commande":"Voir mon panier"} <ArrowRight size={16} aria-hidden="true"/></button>
     <p className={styles.cartNote}>Pas de paiement ni d’envoi automatique.</p>
   </aside>;
 }
@@ -278,7 +293,8 @@ function VogConditions({snapshot}:{snapshot:string}){
 }
 
 export function OfficineBoutique({sales=false,pharmacy,expiresLabel,brands,purchaseItems,discoveryItems,vogItems,vogSnapshot}:Props){
-  const {cart,selectionLimit}=useRestrictedDraft();
+  const {cart,selectionLimit,checkout,salesAction}=useRestrictedDraft();
+  const receipt=salesAction?checkout.receipt:null;
   const browseRef=useRef<HTMLDivElement>(null);
   const [query,setQuery]=useState("");
   const [active,setActive]=useState<ActiveFacets>({brands:[],categories:[],orderableOnly:false});
@@ -328,7 +344,7 @@ export function OfficineBoutique({sales=false,pharmacy,expiresLabel,brands,purch
   }
   function hasTerms(slug:string){
     const brand=termsBySlug.get(slug);
-    return slug==="vog-protect"||!!(brand&&(brand.terms||brand.offers.length||brand.implantation||slug==="bloomster"));
+    return slug==="vog-protect"||!!(brand&&(sales||brand.terms||brand.offers.length||brand.implantation||slug==="bloomster"));
   }
   const filtersProps={brands:facets.brands,categories:facets.categories,orderableCount:facets.orderableCount,active,activeCount,
     onBrand:(id:string)=>toggle("brands",id),onCategory:(id:string)=>toggle("categories",id),onOrderable:toggleAvailability,onReset:resetFilters};
@@ -340,7 +356,7 @@ export function OfficineBoutique({sales=false,pharmacy,expiresLabel,brands,purch
       <header className={styles.masthead}>
         <div><p className={styles.eyebrow}>{sales?"TR1 PHARMA · Catalogue commercial":"Catalogue professionnel"}</p>
           <h1>{sales?"Sélection de ":""}{pharmacy.name}</h1>
-          {sales?<p>{countLabel(facets.brands.length,"marque")} · Tarifs HT indicatifs à confirmer par TR1. Préparez une sélection puis copiez-la depuis le panier.</p>:
+          {sales?<p>{countLabel(facets.brands.length,"marque")} · Tarifs HT indicatifs à confirmer par TR1. Choisissez les quantités, puis ouvrez le panier pour renseigner l’officine et soumettre le bon à TR1.</p>:
             <p>{pharmacy.city&&pharmacy.city+" · "}Tarifs et conditions de votre officine</p>}
         </div>
         <div className={styles.access}><LockKeyhole size={15} aria-hidden="true"/><div><strong>Accès privé</strong><small>{expiresLabel===null?"Sans date d’expiration":"Jusqu’au "+expiresLabel}</small></div></div>
@@ -366,6 +382,7 @@ export function OfficineBoutique({sales=false,pharmacy,expiresLabel,brands,purch
             {visibleGroups.map(g=><section className={styles.group} key={g.slug}>
               <div className={styles.groupHeading}><div className={styles.brandHeading}><h3>{g.label}</h3><BrandBadges slug={g.slug} compact/></div>
                 {hasTerms(g.slug)&&<button type="button" className={styles.textButton} onClick={()=>openTerms(g.slug)} aria-label={"Conditions de "+g.label}>Conditions <ChevronRight size={15}/></button>}</div>
+              {sales&&["mel-uniq","mayilor","abib","anua","arencia","celimax","round-lab","skin1004","sungboon-editor"].includes(g.slug)&&<p className={styles.brandOffer}>Sur demande · Conditions et disponibilité à confirmer par TR1.</p>}
               {g.slug==="vk-swiss"&&<p className={styles.brandOffer}><strong>Implantation : 24 unités panachées minimum.</strong> 12 par référence sur les 6, et 6 unités offertes.</p>}
               {g.slug==="bloomster"&&<p className={styles.brandOffer}><strong>6 + 1 ou 12 + 3</strong> par référence au barème confirmé.</p>}
               <div className={styles.grid}>{g.items.map(item=><ItemCard key={item.id} item={item} onDetails={composition=>{setStartAtComposition(Boolean(composition));setDialog(item);}}/>)}</div>
@@ -375,13 +392,13 @@ export function OfficineBoutique({sales=false,pharmacy,expiresLabel,brands,purch
         </div>
         <MiniCart onOpen={()=>setDialog("cart")}/>
       </div>
-      <footer className={styles.foot}>Prix et conditions à confirmer auprès de TR1 PHARMA. Votre sélection reste un brouillon.</footer>
+      <footer className={styles.foot}>{sales?"Les commandes sont soumises à TR1 PHARMA pour validation avant transmission aux marques.":"Prix et conditions à confirmer auprès de TR1 PHARMA. Votre sélection reste un brouillon."}</footer>
     </div>
-    <div className={styles.mobileBar}><button type="button" onClick={()=>setDialog("cart")} disabled={!cart.references}><ShoppingBag size={20} aria-hidden="true"/>
-      <span>Mon panier <small>{countLabel(cart.references,"référence")}</small></span><strong>{cash(cart.amount)} HT</strong><ChevronRight size={18} aria-hidden="true"/></button></div>
+    <div className={styles.mobileBar}><button type="button" onClick={()=>setDialog("cart")} disabled={!cart.references&&!receipt}><ShoppingBag size={20} aria-hidden="true"/>
+      {receipt?<><span>Voir le bon</span><strong>{receipt.reference}</strong></>:<><span>Mon panier <small>{countLabel(cart.references,"référence")}</small></span><strong>{cash(cart.amount)} HT</strong></>}<ChevronRight size={18} aria-hidden="true"/></button></div>
     {selectionLimit&&!dialog&&<p role="status" className={styles.limitNotice}>Limite de 100 références atteinte. Retirez une ligne du panier avant un nouvel ajout.</p>}
-    {dialog==="cart"&&<Dialog label="Votre sélection officine" wide onClose={()=>setDialog(null)}><RestrictedDraftSummary onBrowse={browseFromCart}/></Dialog>}
-    {dialog==="terms"&&termsBrand&&<Dialog label="Conditions commerciales" onClose={()=>setDialog(null)}><BrandTerms brand={termsBrand}/></Dialog>}
+    {dialog==="cart"&&<Dialog label={sales?"Bon de commande":"Votre sélection officine"} wide onClose={()=>setDialog(null)}><RestrictedDraftSummary onBrowse={browseFromCart}/></Dialog>}
+    {dialog==="terms"&&termsBrand&&<Dialog label="Conditions commerciales" onClose={()=>setDialog(null)}><BrandTerms brand={termsBrand} sales={sales}/></Dialog>}
     {dialog==="vog-terms"&&<Dialog label="Conditions commerciales" onClose={()=>setDialog(null)}><VogConditions snapshot={vogSnapshot}/></Dialog>}
     {dialog==="filters"&&<Dialog label="Filtres du catalogue" onClose={()=>setDialog(null)}>
       <FiltersPanel {...filtersProps}/>
