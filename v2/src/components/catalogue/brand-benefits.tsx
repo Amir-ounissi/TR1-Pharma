@@ -24,5 +24,5 @@ export function BrandBenefitNote({slug}:Props){
   const benefits=brandBenefits(slug);
   if(!benefits)return null;
   const rebate=rebateDescription(benefits.rfa);
-  return <p className={ui.note}>Animation en officine et formation de l’équipe sur demande, selon les conditions d’implantation.{rebate&&<> {rebate}</>}</p>;
+  return <p className={ui.note}>Animation en officine{benefits.formation?" et formation de l’équipe":""} sur demande, selon les conditions d’implantation.{rebate&&<> {rebate}</>}</p>;
 }

@@ -1,6 +1,7 @@
-// Service availability is opt-in. A new brand must not inherit a rebate.
+// Animation is available throughout the catalogue except at Vog Protect. Training and RFA remain opt-in.
 type Benefit = {animation:boolean;formation:boolean;rfa:"pack"|null};
-const assisted = {animation:true,formation:true,rfa:null} as const;
+const animationOnly = {animation:true,formation:false,rfa:null} as const;
+const assisted = {...animationOnly,formation:true} as const;
 const pack = {...assisted,rfa:"pack"} as const;
 const byBrand:Readonly<Record<string,Benefit>>={
   "vk-swiss":assisted, "mel-uniq":assisted, mayilor:assisted,
@@ -9,7 +10,8 @@ const byBrand:Readonly<Record<string,Benefit>>={
 };
 
 export function brandBenefits(slug:string):Benefit|null{
-  return Object.hasOwn(byBrand,slug)?byBrand[slug]:null;
+  if(!slug||slug==="vog-protect"||slug==="vog")return null;
+  return Object.hasOwn(byBrand,slug)?byBrand[slug]:animationOnly;
 }
 
 export function rebateDescription(rfa:Benefit["rfa"]){
