@@ -1,4 +1,6 @@
 "use client";
+import type {SalesBrand} from "@/lib/catalogue/sales-brand-book.server";
+import {SalesDirectory,SalesNav,SalesSheet,SalesTerms,type SalesView} from "./sales-brand-book";
 import {BrandBadges,BrandBenefitNote} from "@/components/catalogue/brand-benefits";
 
 import {useEffect,useMemo,useRef,useState,type ReactNode} from "react";
@@ -21,7 +23,7 @@ export type BoutiqueItem={
   technical?:ReturnType<typeof vogTechnicalDetails>;
 };
 type Props={
-  sales?:boolean;
+  sales?:boolean; sheets?:SalesBrand[];
   pharmacy:{name:string;city:string|null};expiresLabel:string|null;brands:PresentationBrand[];
   purchaseItems:BoutiqueItem[];discoveryItems:BoutiqueItem[];
   vogItems:BoutiqueItem[];vogSnapshot:string;
@@ -292,9 +294,14 @@ function VogConditions({snapshot}:{snapshot:string}){
   </div>;
 }
 
-export function OfficineBoutique({sales=false,pharmacy,expiresLabel,brands,purchaseItems,discoveryItems,vogItems,vogSnapshot}:Props){
-  const {cart,selectionLimit,checkout,salesAction}=useRestrictedDraft();
+export function OfficineBoutique({sales=false,sheets,pharmacy,expiresLabel,brands,purchaseItems,discoveryItems,vogItems,vogSnapshot}:Props){
+  const {cart,selectionLimit,checkout,salesAction,options}=useRestrictedDraft();
   const receipt=salesAction?checkout.receipt:null;
+  const [view,setView]=useState<SalesView>(sales&&sheets?.length?"directory":"products");
+  const [fromProducts,setFromProducts]=useState(false);
+  const [salesTerms,setSalesTerms]=useState<SalesBrand|null>(null);
+  const book=useMemo(()=>new Map(sheets?.map(s=>[s.slug,s])),[sheets]);
+  const top=useRef<HTMLDivElement>(null);
   const browseRef=useRef<HTMLDivElement>(null);
   const [query,setQuery]=useState("");
   const [active,setActive]=useState<ActiveFacets>({brands:[],categories:[],orderableOnly:false});
@@ -303,6 +310,20 @@ export function OfficineBoutique({sales=false,pharmacy,expiresLabel,brands,purch
   const [startAtComposition,setStartAtComposition]=useState(false);
   const [termsBrand,setTermsBrand]=useState<PresentationBrand|null>(null);
   const source=useMemo(()=>prepareCatalogue(uniqueCatalogue(purchaseItems,vogItems,discoveryItems)),[purchaseItems,vogItems,discoveryItems]);
+  const lookup=useMemo(()=>new Map(source.map(entry=>[entry.item.id,entry.item])),[source]);
+  function changeView(next:SalesView,fromList=false){
+    setFromProducts(fromList);
+    setView(next);
+    requestAnimationFrame(()=>{
+      const section=top.current??browseRef.current;
+      section?.focus({preventScroll:true});
+      section?.scrollIntoView({block:"start"});
+    });
+  }
+  function showProducts(brand?:string){
+    setActive({brands:brand?[brand]:[],categories:[],orderableOnly:false});
+    setQuery("");setLimit(INITIAL);changeView("products");
+  }
   const facets=useMemo(()=>refineCatalogue(source,{query,...active}),[query,active,source]);
   const {items:cards}=facets;
   const activeCount=active.brands.length+active.categories.length+Number(active.orderableOnly);
@@ -332,12 +353,16 @@ export function OfficineBoutique({sales=false,pharmacy,expiresLabel,brands,purch
   }
   function browseFromCart(){
     setDialog(null);
+    if(view!=="products")return;
     requestAnimationFrame(()=>{
       browseRef.current?.focus({preventScroll:true});
       browseRef.current?.scrollIntoView({block:"start"});
     });
   }
   function openTerms(slug:string){
+    const sheet=book.get(slug);
+    if(sheet){setSalesTerms(sheet);setDialog("terms");return;}
+    setSalesTerms(null);
     if(slug==="vog-protect"){setDialog("vog-terms");return;}
     const match=termsBySlug.get(slug);
     if(match){setTermsBrand(match);setDialog("terms");}
@@ -356,12 +381,21 @@ export function OfficineBoutique({sales=false,pharmacy,expiresLabel,brands,purch
       <header className={styles.masthead}>
         <div><p className={styles.eyebrow}>{sales?"TR1 PHARMA · Catalogue commercial":"Catalogue professionnel"}</p>
           <h1>{sales?"Sélection de ":""}{pharmacy.name}</h1>
-          {sales?<p>{countLabel(facets.brands.length,"marque")} · Tarifs HT indicatifs à confirmer par TR1. Choisissez les quantités, puis ouvrez le panier pour renseigner l’officine et soumettre le bon à TR1.</p>:
+          {sales?<p>{countLabel(facets.brands.length,"marque")} · Tarifs HT indicatifs à confirmer par TR1. Ouvrez une fiche marque pour présenter la gamme et ses conditions d’implantation.</p>:
             <p>{pharmacy.city&&pharmacy.city+" · "}Tarifs et conditions de votre officine</p>}
         </div>
         <div className={styles.access}><LockKeyhole size={15} aria-hidden="true"/><div><strong>Accès privé</strong><small>{expiresLabel===null?"Sans date d’expiration":"Jusqu’au "+expiresLabel}</small></div></div>
       </header>
-      <div className={styles.layout}>
+      {sales&&sheets&&<div ref={top} tabIndex={-1} style={{scrollMarginTop:72}}>
+        <SalesNav view={view} directory={()=>changeView("directory")} allProducts={()=>showProducts()} onCart={()=>setDialog("cart")}/>
+        <div hidden={view!=="directory"}>
+          <SalesDirectory sheets={sheets} items={lookup} onOpen={sheet=>changeView(sheet)}/>
+        </div>
+        {typeof view==="object"&&<SalesSheet sheet={view} items={lookup} directory={()=>changeView("directory")}
+          backToProducts={fromProducts?()=>changeView("products"):undefined}
+          openItem={item=>{setStartAtComposition(false);setDialog(item);}} openProducts={()=>showProducts(view.slug)}/>}
+      </div>}
+      {view==="products"&&<div className={styles.layout}>
         <aside className={styles.facetRail} aria-label="Filtres du catalogue"><FiltersPanel {...filtersProps}/></aside>
         <div ref={browseRef} id="grille-officine" className={styles.browse} tabIndex={-1} aria-label="Recherche et références du catalogue">
           <div className={styles.controls}>
@@ -380,25 +414,28 @@ export function OfficineBoutique({sales=false,pharmacy,expiresLabel,brands,purch
               <button type="button" className={styles.textButton} onClick={()=>{setQuery("");resetFilters();}}>Réinitialiser la recherche</button>
             </div>}
             {visibleGroups.map(g=><section className={styles.group} key={g.slug}>
-              <div className={styles.groupHeading}><div className={styles.brandHeading}><h3>{g.label}</h3><BrandBadges slug={g.slug} compact/></div>
+              <div className={styles.groupHeading+(sales?" "+styles.salesGroup:"")}><div className={styles.brandHeading}><h3>{g.label}</h3><BrandBadges slug={g.slug} compact/></div>
+                {book.has(g.slug)&&<button type="button" className={styles.textButton} onClick={()=>changeView(book.get(g.slug)!,true)} aria-label={"Fiche marque · "+g.label}>Fiche marque <ChevronRight size={15}/></button>}
                 {hasTerms(g.slug)&&<button type="button" className={styles.textButton} onClick={()=>openTerms(g.slug)} aria-label={"Conditions de "+g.label}>Conditions <ChevronRight size={15}/></button>}</div>
-              {sales&&["mel-uniq","mayilor","abib","anua","arencia","celimax","round-lab","skin1004","sungboon-editor"].includes(g.slug)&&<p className={styles.brandOffer}>Sur demande · Conditions et disponibilité à confirmer par TR1.</p>}
-              {g.slug==="vk-swiss"&&<p className={styles.brandOffer}><strong>Implantation : 24 unités panachées minimum.</strong> 12 par référence sur les 6, et 6 unités offertes.</p>}
-              {g.slug==="bloomster"&&<p className={styles.brandOffer}><strong>6 + 1 ou 12 + 3</strong> par référence au barème confirmé.</p>}
+              {sales&&book.has(g.slug)&&<p className={styles.brandOffer}>{g.slug==="vk-swiss"&&options.reorderBrands?.includes(g.slug)?"Réassort · Par 6 unités par référence, sans offre d’implantation.":book.get(g.slug)?.opening}</p>}
+              {sales&&!book.has(g.slug)&&["mel-uniq","mayilor","abib","anua","arencia","celimax","round-lab","skin1004","sungboon-editor"].includes(g.slug)&&<p className={styles.brandOffer}>Sur demande · Conditions et disponibilité à confirmer par TR1.</p>}
+              {!book.has(g.slug)&&g.slug==="vk-swiss"&&<p className={styles.brandOffer}><strong>Implantation : 24 unités panachées minimum.</strong> 12 par référence sur les 6, et 6 unités offertes.</p>}
+              {!book.has(g.slug)&&g.slug==="bloomster"&&<p className={styles.brandOffer}><strong>6 + 1 ou 12 + 3</strong> par référence au barème confirmé.</p>}
               <div className={styles.grid}>{g.items.map(item=><ItemCard key={item.id} item={item} onDetails={composition=>{setStartAtComposition(Boolean(composition));setDialog(item);}}/>)}</div>
             </section>)}
             {cards.length>limit&&<button type="button" className={styles.more} onClick={()=>setLimit(n=>n+BATCH)}>Afficher plus de références <Plus size={16} aria-hidden="true"/></button>}
           </div>
         </div>
         <MiniCart onOpen={()=>setDialog("cart")}/>
-      </div>
+      </div>}
       <footer className={styles.foot}>{sales?"Les commandes sont soumises à TR1 PHARMA pour validation avant transmission aux marques.":"Prix et conditions à confirmer auprès de TR1 PHARMA. Votre sélection reste un brouillon."}</footer>
     </div>
     <div className={styles.mobileBar}><button type="button" onClick={()=>setDialog("cart")} disabled={!cart.references&&!receipt}><ShoppingBag size={20} aria-hidden="true"/>
       {receipt?<><span>Voir le bon</span><strong>{receipt.reference}</strong></>:<><span>Mon panier <small>{countLabel(cart.references,"référence")}</small></span><strong>{cash(cart.amount)} HT</strong></>}<ChevronRight size={18} aria-hidden="true"/></button></div>
     {selectionLimit&&!dialog&&<p role="status" className={styles.limitNotice}>Limite de 100 références atteinte. Retirez une ligne du panier avant un nouvel ajout.</p>}
     {dialog==="cart"&&<Dialog label={sales?"Bon de commande":"Votre sélection officine"} wide onClose={()=>setDialog(null)}><RestrictedDraftSummary onBrowse={browseFromCart}/></Dialog>}
-    {dialog==="terms"&&termsBrand&&<Dialog label="Conditions commerciales" onClose={()=>setDialog(null)}><BrandTerms brand={termsBrand} sales={sales}/></Dialog>}
+    {dialog==="terms"&&salesTerms&&<Dialog label={salesTerms.name} onClose={()=>setDialog(null)}><SalesTerms sheet={salesTerms}/></Dialog>}
+    {dialog==="terms"&&!salesTerms&&termsBrand&&<Dialog label="Conditions commerciales" onClose={()=>setDialog(null)}><BrandTerms brand={termsBrand} sales={sales}/></Dialog>}
     {dialog==="vog-terms"&&<Dialog label="Conditions commerciales" onClose={()=>setDialog(null)}><VogConditions snapshot={vogSnapshot}/></Dialog>}
     {dialog==="filters"&&<Dialog label="Filtres du catalogue" onClose={()=>setDialog(null)}>
       <FiltersPanel {...filtersProps}/>

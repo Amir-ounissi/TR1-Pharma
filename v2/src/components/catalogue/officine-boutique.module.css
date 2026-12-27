@@ -316,3 +316,8 @@
 .detailFacts>div{display:grid;grid-template-columns:minmax(74px,.8fr) minmax(0,2fr);gap:10px;padding-block:4px;border-bottom:1px solid var(--line)}
 .detailFacts dt{font-weight:730}.detailFacts dd{margin:0;overflow-wrap:anywhere}
 .compositionPanel .evidenceNote{padding:7px 8px;background:#fff8ee;border-left:3px solid #bb8b55;margin:5px 0;font-size:11px}
+
+.salesGroup{flex-wrap:wrap;gap:4px 14px}
+.salesGroup .brandHeading{flex:1 1 200px}
+.salesGroup .textButton{font-size:13px;min-height:42px}
+@media(max-width:640px){.salesGroup .brandHeading{flex-basis:100%}.salesGroup{justify-content:flex-start}}
