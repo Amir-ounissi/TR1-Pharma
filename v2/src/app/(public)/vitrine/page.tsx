@@ -225,7 +225,7 @@ export default async function Vitrine({
                   <p className="mb-1.5 text-[10px] font-semibold text-[var(--catalogue-muted)]">Dans cette gamme</p>
                   <ul className="grid gap-1">
                     {preview.map(product=><li key={product.id} className="flex min-w-0 items-center gap-1.5">
-                      <span aria-hidden="true" className="block h-8 w-8 shrink-0 overflow-hidden rounded-md bg-[var(--catalogue-media)]"><ProductImage src={product.image_url} name={product.name} compact className="h-full w-full object-contain p-0.5"/></span>
+                      <span aria-hidden="true" className="block h-8 w-8 shrink-0 overflow-hidden rounded-md bg-[var(--catalogue-media)]"><ProductImage productId={product.id} src={product.image_url} name={product.name} compact className="h-full w-full object-contain p-0.5"/></span>
                       <span className="line-clamp-2 min-w-0 break-words text-[11px] leading-tight text-[var(--catalogue-muted)]">{storefrontName(product.name,product.ean,product.format)}</span>
                     </li>)}
                   </ul>

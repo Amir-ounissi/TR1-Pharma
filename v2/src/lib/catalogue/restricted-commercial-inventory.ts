@@ -81,7 +81,7 @@ export function restrictedCommercialInventory(data:RestrictedPresentationData|Sa
     const publicMatch=byId.get(id);
     const info=publicMatch?.brand_slug===p.brand_slug?publicMatch:undefined;
     if(p.brand_slug==="noto"&&!includedInPrivateNoto(p.ean,info?.requestable))continue;
-    const image=p.image_url||info?.image_url||null;
+    const image=info?.image_url||p.image_url||null;
     const vk=p.brand_slug==="vk-swiss"&&vkEligibleEan(p.ean);
     const cartProduct:OfficineProduct={...p,id,image_url:image,
       ...(vk?{min_qty:1,qty_step:1,tiers:[],retail_ttc:p.retail_ttc??recommendedVkRetail(p.ean)}:{})};

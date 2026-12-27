@@ -1,3 +1,5 @@
+import galleries from "./catalogue/legacy-product-images.json";
+import packshots from "./catalogue/product-packshots.json";
 import mediaByEan from "./brand-product-media.json";
 import observedPrices from "./public-observed-retail.json";
 
@@ -66,6 +68,17 @@ export function sanitizePublicText(value:unknown):string|null{
   .trim();
  return cleaned||null;
 }
+// Only use a local photo for the approved product, brand, EAN and presentation.
+// A null EAN is never a lookup key. The UUID and format distinguish the mask boxes.
+type Packshot={brand:string;ean:string|null;format:string|null;file:string};
+const legacyPhotos:Record<string,string[]>=galleries;
+const verifiedPhotos:Record<string,Packshot>=packshots;
+function verifiedPhoto(id:string,brand:unknown,ean:string|null,format:string|null){
+ const match=verifiedPhotos[id];
+ return match && match.brand===brand && match.ean===ean && match.format===format
+   ? "/images/catalogue/2026-12/"+match.file : null;
+}
+
 // Single sachets and corrected COSRX thumbnails. Never use a multipack for a unit.
 const unitPhotos=new Set(["8809937361718","8809937361725","8809891184583","8809891184569","8809891184606"]);
 const cosrxPhotos=new Set(["8809598450561","8809416470054"]);
@@ -79,14 +92,16 @@ export function sanitizePublicProduct(value:unknown):PublicCatalogueProduct{
  // The 60-pad pot for this EAN is marked 160 g on the pack.
  const format=ean==="8809891187782"&&rawFormat==="60 pads / 140 g"?"60 pads / 160 g":rawFormat;
  const photo=ean&&((unitPhotos.has(ean)&&format?.startsWith("1 masque"))||cosrxPhotos.has(ean))
-   ? "/brand-assets/catalogue/"+ean+".webp" : nullable("image_url");
+   ? "/brand-assets/catalogue/"+ean+".webp"
+   : verifiedPhoto(String(p.id??""),p.brand_slug,ean,format)??nullable("image_url");
  const rawPrice=p.recommended_retail_ttc??p.retail_ttc??getSupplierRetail(ean,p.brand_slug)??(ean?vkRecommendedRetail[ean]:null);
  const numericPrice=Number(rawPrice);
  const recommendedRetail=requestable&&Number.isFinite(numericPrice)&&numericPrice>0?numericPrice:null;
  return {
   id:String(p.id??""),brand_slug:String(p.brand_slug??""),name:String(p.name??""),
   sku:nullable("sku"),ean,format,category:nullable("category"),
-  image_url:photo??getOfficialProductMedia(ean,String(p.id??""))?.photos[0]??null,editorial_source_url:getOfficialProductMedia(ean,String(p.id??""))?.source??null,description:text("description"),benefits:text("benefits"),
+  image_url:photo??getOfficialProductMedia(ean,String(p.id??""))?.photos[0]??legacyPhotos[String(p.id??"")]?.[0]??null,
+  editorial_source_url:getOfficialProductMedia(ean,String(p.id??""))?.source??null,description:text("description"),benefits:text("benefits"),
   actives:text("actives"),inci:text("inci"),usage_advice:text("usage_advice"),precautions:text("precautions"),
   requestable,recommended_retail_ttc:recommendedRetail,
   observed_retail:requestable&&recommendedRetail===null?findObservedPrice(ean,p.brand_slug,format,String(p.id??""),String(p.name??"")):null,

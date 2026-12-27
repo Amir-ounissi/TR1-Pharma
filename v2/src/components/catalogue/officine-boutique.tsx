@@ -77,7 +77,7 @@ function ItemCard({item,onDetails}:{item:BoutiqueItem;onDetails:(composition?:bo
   const product=item.cartProduct;
   return <article className={styles.card}>
     <button type="button" className={styles.media} onClick={()=>onDetails()} aria-label={"Voir la fiche de "+item.name}>
-      <ProductImage src={item.image} name={item.name} brand={item.brand} compact className={styles.productImage}/>
+      <ProductImage productId={item.id} src={item.image} name={item.name} brand={item.brand} compact className={styles.productImage}/>
     </button>
     <div className={styles.cardBody}>
       <span className={styles.cardBrand}>{item.brand}</span>
@@ -161,7 +161,7 @@ function CompositionPanel({item}:{item:BoutiqueItem}){
 function ItemDetails({item}:{item:BoutiqueItem}){
   const p=item.cartProduct;
   return <div className={styles.detail}>
-    <div className={styles.detailImage}><ProductImage src={item.image} name={item.name} brand={item.brand} compact className={styles.productImage}/></div>
+    <div className={styles.detailImage}><ProductImage productId={item.id} src={item.image} name={item.name} brand={item.brand} compact className={styles.productImage}/></div>
     <div>
       <p className={styles.cardBrand}>{item.brand}</p><h2>{item.name}</h2>
       <p className={styles.format}>{[item.format,item.category,item.ean?"EAN "+item.ean:null].filter(Boolean).join(" · ")}</p>

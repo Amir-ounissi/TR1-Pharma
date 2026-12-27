@@ -31,7 +31,7 @@ function BeautyIntro({products,brands}:{products:ShopProduct[];brands:ShopBrand[
          const brand=names.get(product.brand_slug);
          return <li key={product.id} className="min-w-0">
            <Link href={"/vitrine/brands/"+product.brand_slug+"/produits/"+encodeURIComponent(product.id)} className="block h-full overflow-hidden rounded-xl border border-[var(--catalogue-line)] bg-white hover:border-[var(--catalogue-focus)]">
-             <div className="aspect-square bg-[var(--catalogue-media)] p-2 sm:p-3"><ProductImage src={product.image_url} name={name} brand={brand} className="h-full w-full object-contain"/></div>
+             <div className="aspect-square bg-[var(--catalogue-media)] p-2 sm:p-3"><ProductImage productId={product.id} src={product.image_url} name={name} brand={brand} className="h-full w-full object-contain"/></div>
              <div className="px-2 py-2 sm:px-3"><p className="text-[11px] text-[var(--catalogue-muted)]">{brand}</p><p className="line-clamp-2 text-xs font-semibold leading-4 text-[var(--catalogue-ink)] sm:text-sm">{name}</p></div>
            </Link>
          </li>;

@@ -34,13 +34,31 @@ const heroImages:Record<string,string>={
   "dr-althea":"/brand-assets/catalogue/dr-althea.webp",
   medicube:"https://cdn.shopify.com/s/files/1/0156/3905/2336/files/Group_48096714.jpg?v=1742186065",
   cosrx:"https://www.cosrx.com/cdn/shop/files/Snail_96_Promo-Image-1_1024x1024.png?v=1763519441",
-  noto:"https://www.notocbd.com/assets/hero-oils-4IsR29eq.webp",
+  noto:"https://notocbd.com/assets/hero-oils-4IsR29eq.webp",
   bloomster:"https://www.bloomster.fr/wp-content/uploads/2024/05/Untitled-design-2.png",
   vitalora:"https://www.vitalora.fr/assets/products-hero-BuNiBZG4.png",
   "vk-swiss":"https://static.wixstatic.com/media/89c805_9ba09e205e5148a0b36ab81c2423ec4c~mv2.jpg/v1/fill/w_980%2Ch_490%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/89c805_9ba09e205e5148a0b36ab81c2423ec4c~mv2.jpg",
 };
 
-const containedHeroImages=new Set(["dr-althea","abib","anua","arencia","celimax","round-lab","skin1004","sungboon-editor"]);
+// Serve verified originals locally. Keep the brand URLs as a fallback if a file cannot load.
+const localHeroes:Record<string,string>={
+  "vk-swiss":"/brand-assets/catalogue/tr1-vk-swiss.jpg",
+  "biodance":"/brand-assets/catalogue/tr1-biodance.jpg",
+  "vitalora":"/brand-assets/catalogue/tr1-vitalora.png",
+  "bloomster":"/brand-assets/catalogue/tr1-bloomster.png",
+  "medicube":"/brand-assets/catalogue/tr1-medicube.jpg",
+  "cosrx":"/brand-assets/catalogue/tr1-cosrx.png",
+  "noto":"/brand-assets/catalogue/tr1-noto.webp",
+  "abib":"/brand-assets/catalogue/tr1-abib.jpg",
+  "anua":"/brand-assets/catalogue/tr1-anua.jpg",
+  "arencia":"/brand-assets/catalogue/tr1-arencia.png",
+  "celimax":"/brand-assets/catalogue/tr1-celimax.jpg",
+  "round-lab":"/brand-assets/catalogue/tr1-round-lab.jpg",
+  "skin1004":"/brand-assets/catalogue/tr1-skin1004.png",
+  "sungboon-editor":"/brand-assets/catalogue/tr1-sungboon-editor.jpg",
+};
+
+const containedHeroImages=new Set(["mel-uniq","bloomster","biodance","vk-swiss","vitalora","dr-althea","abib","anua","arencia","celimax","round-lab","skin1004","sungboon-editor"]);
 
 function catalogueHref(slug:string){
   if(slug==="cosrx")return "/vitrine/cosrx";
@@ -78,16 +96,18 @@ export function BrandLogo({slug,name,compact=false}:{slug:string;name:string;com
 }
 
 export function BrandHero({slug,name,priority=false}:{slug:string;name:string;priority?:boolean}){
-  const [failed,setFailed]=useState(false);
-  const src=heroImages[slug];
-  if(!src||failed)return <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-[#e5ece7] via-[#f3eee7] to-[#e9e1d6]"><BrandLogo slug={slug} name={name} compact/></div>;
+  const [failed,setFailed]=useState<string[]>([]);
+  const src=[localHeroes[slug],heroImages[slug]].find(url=>url&&!failed.includes(url));
+  if(!src)return <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-[#e5ece7] via-[#f3eee7] to-[#e9e1d6]"><BrandLogo slug={slug} name={name} compact/></div>;
   return <img
+    key={src}
     src={src}
+    referrerPolicy="no-referrer"
     alt={`Visuel de la marque ${name}`}
     loading={priority?"eager":"lazy"}
     fetchPriority={priority?"high":"auto"}
     decoding="async"
-    onError={()=>setFailed(true)}
+    onError={()=>setFailed(previous=>previous.includes(src)?previous:[...previous,src])}
     className={"absolute inset-0 h-full w-full transition duration-500 group-hover:scale-[1.035] "+(containedHeroImages.has(slug)?"bg-white object-contain":"object-cover")}
   />;
 }

@@ -21,7 +21,9 @@ const productSlug=(ref:string)=>ref.toLowerCase().replace(/[^a-z0-9._-]/g,"-");
 const supplierImage=(id:string)=>"https://www.vogprotect.fr/img/p/"+[...id].join("/")+"/"+id+"-large_default.jpg";
 type SourceRow=[string,string,string,number,number,number|null,string[],number|null];
 export const vogProducts:VogProduct[]=(([...one,...two,...three,...four,...five]) as SourceRow[]).map(([ref,name,ean,category,family,price,photos,pcb])=>{
- const gallery=photos.map(supplierImage);
+ // Le fournisseur a réattribué ces références à de nouveaux EAN et retiré les anciens visuels.
+ const archived=(ref==="AUTOTEST3EN1"&&ean==="6939663978514")||(ref==="BELDISQUESCOTON"&&ean==="4046871000059");
+ const gallery=archived?[vogImages+"/"+ean+".jpg"]:photos.map(supplierImage);
  const cover=knownPacks.has(ean)?vogImages+"/"+ean+".webp":gallery[0]??null;
  return {ref,name,ean,category:index.categories[category],family:vogFamilies[family],price,photo:cover,gallery,pcb,slug:productSlug(ref)};
 }).sort((a,b)=>(rank.get(a.ref)??Infinity)-(rank.get(b.ref)??Infinity)||a.name.localeCompare(b.name,"fr"));
