@@ -3,7 +3,7 @@
 import {useState} from "react";
 import {ArrowDown, ArrowRight, BadgePercent, Check, ChevronDown, Minus, Plus, ShoppingBag, Target, Trash2, TrendingUp, Truck} from "lucide-react";
 import {OfficineQuantity,TierUnitPrices} from "./officine-quantity";
-import {guidedCart, neighbourQuantity, previewImplantationGift, type BasketOptions, type CartQuantities, type FreightGroup, type OfficineBrand, type OfficineProduct} from "@/lib/catalogue/officine-cart";
+import {guidedCart, giftPriceComparison, neighbourQuantity, previewImplantationGift, type BasketOptions, type CartQuantities, type FreightGroup, type OfficineBrand, type OfficineProduct} from "@/lib/catalogue/officine-cart";
 
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
 const num=new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2});
@@ -153,6 +153,7 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
           <div className="mt-3 divide-y divide-[#ebe4da]">
             {g.lines.map(l=>{
               const max=l.levels.at(-1), min=l.levels[0];
+              const paalmGift=l.product.brand_slug==='paalm'?giftPriceComparison(l):null;
               const change=(side:-1|1)=>onQuantity(l.product.id,neighbourQuantity(l.product,l.qty,side));
               return <div className="py-3" key={l.product.id}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -168,6 +169,11 @@ export function GuidedOfficineCart({products,brands,selection,onQuantity,freight
                     <button type="button" aria-label={"Retirer "+l.product.name} className={icon} onClick={()=>onQuantity(l.product.id,0)}><Trash2 size={14}/></button>
                   </div>
                 </div>
+                {paalmGift&&<div role="status" className="mt-2 rounded-lg bg-[#edf4ee] p-3 text-xs leading-5 text-[#254237]">
+                  <p className="font-bold">{l.qty} payées + {l.free} UG offertes = {paalmGift.delivered} reçues (indicatif)</p>
+                  <p>Prix de revient : <strong>{money(paalmGift.effective)} HT / unité reçue</strong> · Prix facturé : {money(l.unit!)} HT/u.</p>
+                  <p>Total facturé : {money(l.cost)} HT · UG à confirmer avant commande.</p>
+                </div>}
                 {l.error&&<p className="mt-1 text-xs font-bold text-[#9b4325]">Quantité non prévue au barème{min?" · minimum "+min.qty+" u.":""}.</p>}
                 {max&&l.levels.length>1&&<details className="mt-2">
                   <summary className="flex min-h-8 cursor-pointer list-none flex-wrap items-center gap-1.5 text-xs font-bold text-[#254a72]"><ChevronDown size={14}/>Voir tous les paliers {(max.free>0||max.discount>0)&&<span className="inline-flex items-center gap-1 rounded-full bg-[#f2ede4] px-2 py-1 font-semibold text-[#414f5d]"><BadgePercent size={12} aria-hidden="true"/>Max {max.free?max.qty+" + "+max.free+" offerte(s)":"−"+num.format(max.discount/100)+" % à "+max.qty+" unités"}</span>}</summary>
