@@ -41,7 +41,7 @@ type PublicProduct = {
   vat_rate: number | string; min_qty: number; qty_step: number;
   benefits: string | null; actives: string | null; inci: string | null;
   usage_advice: string | null; precautions: string | null;
-  retail_ttc: number | string | null; tiers: PriceTier[]; commercial_status: string; commercial_note: string;
+  retail_ttc: number | string | null; observed_retail?: {value:number;observedOn:string;sellers:number}|null; tiers: PriceTier[]; commercial_status: string; commercial_note: string;
 };
 export type PublicCatalogueData = { brands: PublicBrand[]; products: PublicProduct[]; price_preview?: PublicProduct[] };
 
@@ -397,7 +397,12 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
             const gifts = validQty ? paalmGift(product,qty) : null;
             const hasPaalmOffers = product.brand_slug==="paalm"&&product.tiers.some(t=>t.offerQuantity&&t.free_qty);
             const effectivePrice = gifts ? gifts.effective/100 : price;
-            const coefficient = product.retail_ttc && effectivePrice > 0 ? Number(product.retail_ttc)/effectivePrice : null;
+            const pvc=Number(product.retail_ttc);
+            const officialPvc=Number.isFinite(pvc)&&pvc>0?pvc:null;
+            const vat=Number(product.vat_rate);
+            const coefficient = officialPvc && effectivePrice > 0 ? officialPvc/effectivePrice : null;
+            const margin=officialPvc&&effectivePrice>0&&Number.isFinite(vat)&&vat>=0&&vat<=100?100*(1-effectivePrice*(1+vat/100)/officialPvc):null;
+            const observed=product.observed_retail;
             const inCart = cart[product.id] ?? 0;
             const presets = quickQuantities(product);
             const canAdd = validQty && quickQuantityValid(product,inCart + typedQty);
@@ -412,8 +417,11 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
                 <div className="mt-4 border-t pt-4">
                   <div className="flex items-end justify-between gap-3">
                     <div><p className="text-[11px] text-[#72818b]">{gifts?"Prix de revient indicatif HT / unité reçue":"Prix d’achat indicatif HT"}</p><p className={"mt-1 text-xl font-extrabold "+(gifts?"text-[#245b41]":"text-[#142941]")}>{money(effectivePrice)}</p>{gifts&&<p className="text-[11px] text-[#657783]">Prix facturé : {money(price)} HT / unité payée</p>}</div>
-                    <div className="text-right text-[11px] text-[#72818b]"><p>TVA : {Number(product.vat_rate)} %</p>{coefficient ? <p>Coeff. PVC TTC / PA HT : × {coefficient.toFixed(2).replace(".",",")}</p> : null}</div>
+                    <div className="text-right text-[11px] text-[#72818b]">
+                      {officialPvc!==null?<><p>PVC conseillé TTC{product.brand_slug==="paalm"?" · grille 2026":""}</p><p className="mt-1 text-xl font-extrabold text-[#142941]">{money(officialPvc)}</p></>:observed?<><p>Prix moyen observé TTC</p><p className="mt-1 text-lg font-bold text-[#425b67]">{money(observed.value)}</p><p>Relevé {new Date(observed.observedOn+"T12:00:00").toLocaleDateString("fr-FR")} · {observed.sellers} vendeur(s)</p><p>PVC non communiqué</p></>:<><p>PVC conseillé TTC</p><p className="mt-1 text-sm font-bold text-[#526b7b]">À confirmer</p></>}
+                    </div>
                   </div>
+                  <p className="mt-2 text-[11px] leading-5 text-[#526b7b]">TVA : {vat} % {coefficient?<>· Coeff. {gifts?"sur revient":"PVC TTC / PA HT"} : <strong>× {coefficient.toFixed(2).replace(".",",")}</strong></>:null}{margin!==null?<> · Marge brute estimée : <strong>{margin.toLocaleString("fr-FR",{maximumFractionDigits:1})} %</strong></>:null}</p>
                   {gifts&&<div role="status" className="mt-3 rounded-lg border border-[#d1e4d4] bg-[#edf4ee] p-3 text-xs leading-5 text-[#254237]">
                     <p className="font-bold">{qty} payées + {gifts.delivered-qty} UG offertes = {gifts.delivered} reçues</p>
                     <p>Total facturé : <strong>{money(qty*price)} HT</strong> · −{((gifts.delivered-qty)*100/gifts.delivered).toLocaleString("fr-FR",{maximumFractionDigits:1})} % de revient</p>
