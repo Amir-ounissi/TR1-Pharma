@@ -16,6 +16,8 @@ const expectedSupabaseProjectRef =
   process.env.STAGING_SUPABASE_PROJECT_REF?.trim();
 const expectedReleaseSha = process.env.EXPECTED_RELEASE_SHA?.trim();
 
+const ephemeral = process.env.ALLOW_LOCAL_SMOKE === "true" && expectedAppEnv === "test"
+  && baseUrl.origin === "http://127.0.0.1:3002" && !expectedSupabaseProjectRef;
 const trustedOidcToken = process.env.VERCEL_TRUSTED_OIDC_TOKEN?.trim();
 const protectionHeaders = trustedOidcToken
   ? {
@@ -65,6 +67,7 @@ if (health?.ok !== true || health?.service !== "tr1-pharma") {
 if (expectedAppEnv && health?.appEnv !== expectedAppEnv) {
   throw new Error(`/api/release-health appEnv=${JSON.stringify(health?.appEnv)}, attendu ${expectedAppEnv}.`);
 }
+if (ephemeral && health.supabaseProjectRef !== null) throw new Error("Un projet hébergé est interdit pour le test local.");
 if (expectedSupabaseProjectRef && health?.supabaseProjectRef !== expectedSupabaseProjectRef) {
   throw new Error(
     `/api/release-health supabaseProjectRef=${JSON.stringify(health?.supabaseProjectRef)}, attendu ${expectedSupabaseProjectRef}.`,
@@ -98,9 +101,9 @@ if (![302, 303, 307, 308].includes(oauthResponse.status)) {
 const oauthLocation = oauthResponse.headers.get("location") ?? "";
 const expectedOauthPrefix = expectedSupabaseProjectRef
   ? `https://${expectedSupabaseProjectRef}.supabase.co/auth/v1/authorize`
-  : ".supabase.co/auth/v1/authorize";
+  : ephemeral ? "http://127.0.0.1:54321/auth/v1/authorize?" : ".supabase.co/auth/v1/authorize";
 if (
-  expectedSupabaseProjectRef
+  expectedSupabaseProjectRef || ephemeral
     ? !oauthLocation.startsWith(expectedOauthPrefix)
     : !oauthLocation.includes(expectedOauthPrefix)
 ) {
@@ -117,5 +120,14 @@ if (![302, 303, 307, 308].includes(agentResponse.status)) {
   throw new Error(`/dashboard/agent répond ${agentResponse.status}, attendu une redirection anonyme. Réponse: ${body.slice(0, 300)}`);
 }
 console.log(`/dashboard/agent : ${agentResponse.status}`);
+
+for (const path of ["/dashboard/pharmacies", "/dashboard/pharmacies/new"]) {
+  const response = await fetch(new URL(path, baseUrl), { headers: protectionHeaders, redirect: "manual" });
+  const location = new URL(response.headers.get("location") || "/", baseUrl);
+  if (![302,303,307,308].includes(response.status) || location.pathname !== "/login" || location.origin !== baseUrl.origin) {
+    throw new Error("Accès anonyme inattendu sur " + path);
+  }
+  console.log(path + " protégé");
+}
 
 console.log(`Smoke public réussi sur ${baseUrl.origin}`);
