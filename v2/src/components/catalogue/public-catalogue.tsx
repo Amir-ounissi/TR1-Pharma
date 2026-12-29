@@ -7,13 +7,13 @@ import { BrandHero } from "@/app/(public)/vitrine/brand-visuals";
 import { submitPublicCatalogueRequestAction } from "@/app/(public)/vitrine/actions";
 import { useFormStatus } from "react-dom";
 import { GuidedOfficineCart } from "./guided-officine-cart";
-import { guidedCart, type FreightGroup } from "@/lib/catalogue/officine-cart";
+import { cartLine, giftPriceComparison, guidedCart, type FreightGroup } from "@/lib/catalogue/officine-cart";
 import { InvitationLogin } from "@/components/auth/invitation-login";
 import { getQuantities, read, subscribe, type Quantities } from "@/app/(public)/vitrine/shop-storage";
 type SelectionItem={product_id:string;quantity:number|null};
 import { ArrowRight, BadgeCheck, Check, ChevronDown, PackageOpen, Search, ShoppingBag, ShieldCheck } from "lucide-react";
 
-type PriceTier = { min_qty: number; price_ht: number | string };
+type PriceTier = { min_qty: number; price_ht: number | string; free_qty?: number; offerQuantity?: boolean };
 type OfferLine = { product_id: string; product_name: string; paid_units: number; free_units: number; line_note: string | null };
 type BrandOffer = {
   id: string; title: string; offer_kind: string; summary: string | null;
@@ -59,6 +59,25 @@ const clampQuantity = (product: PublicProduct, raw: number) => {
   return min + Math.floor((value-min)/step)*step;
 };
 
+// PAALM 2026 supplier PDF (pp. 3–4, 8–12, 15–17). Exact paid quantities only:
+ // no stacking, no simulated gift for an unlisted pack, and never a lower invoice price.
+const paalmEligibleSkus = new Set(["PAALM-REF-BANDEAU-DOS","PAALM-EAN-3770032468259","PAALM-EAN-3770032468280","PAALM-EAN-3770032468273","PAALM-EAN-3770032468266","PAALM-EAN-3770032468402","PAALM-EAN-3770032468471","PAALM-EAN-3770032468297","PAALM-EAN-3770032468303","PAALM-EAN-3770032468310","PAALM-EAN-3770032468181","PAALM-EAN-3770032468167","PAALM-EAN-3770032468457","PAALM-EAN-3770032468464","PAALM-EAN-3770032468327","PAALM-EAN-3770032468334","PAALM-EAN-3770032468341","PAALM-EAN-3770032468358","PAALM-EAN-3770032468365","PAALM-EAN-3770032468440","PAALM-EAN-3770032468433","PAALM-EAN-3770032468426","PAALM-EAN-3770032468198","PAALM-EAN-3770032468211","PAALM-EAN-3770032468204","PAALM-EAN-3770032468228","PAALM-EAN-3770032468501","PAALM-EAN-3770032468518","PAALM-EAN-3770032468525","PAALM-EAN-3770032468488","PAALM-EAN-3770032468495","PAALM-EAN-3770032468020","PAALM-EAN-3770032468099","PAALM-EAN-3770032468082","PAALM-EAN-3770032468013","PAALM-EAN-3770032468006","PAALM-EAN-3770032468037","PAALM-EAN-3770032468051","PAALM-EAN-3770032468044","PAALM-EAN-3770032468068","PAALM-EAN-3770032468372","PAALM-EAN-3770032468396","PAALM-EAN-3770032468389","PAALM-REF-TROUSSE"]);
+const paalmLipSkus = new Set(["PAALM-EAN-3770032468501","PAALM-EAN-3770032468518","PAALM-EAN-3770032468525","PAALM-EAN-3770032468488","PAALM-EAN-3770032468495"]);
+const paalmSchedules = (p:PublicProduct, brands:PublicBrand[]):PublicProduct => {
+  if(p.brand_slug !== "paalm" || !paalmEligibleSkus.has(p.sku) || Number(p.price_ht)<=0) return p;
+  const lip=paalmLipSkus.has(p.sku);
+  const offerId=lip?"2afd484e-746a-4b16-9773-aa0a860c3a5b":"741dccf9-6737-4947-9e72-e7c44f510342";
+  const activeOffer=brands.find(b=>b.id===p.brand_id&&b.slug==="paalm")?.offers?.find(o=>o.id===offerId);
+  if(!activeOffer) return p;
+  const day=new Date().toISOString().slice(0,10);
+  if((activeOffer.valid_from&&day<activeOffer.valid_from)||(activeOffer.valid_until&&day>activeOffer.valid_until)) return p;
+  const gifts=[[12,1],[24,3],[48,7],...(lip?[]:[[72,12]]),[96,17]];
+  // Take the live billed rate; preserve distinct verified price tiers.
+  const tiers=[...p.tiers.filter(t=>!gifts.some(([n])=>n===Number(t.min_qty))),
+    ...gifts.map(([n,free])=>({min_qty:n,price_ht:unitPrice(p,n),free_qty:free,offerQuantity:true}))].sort((a,b)=>a.min_qty-b.min_qty);
+  return {...p,tiers};
+};
+const paalmGift = (product:PublicProduct, qty:number) => product.brand_slug==="paalm" && product.tiers.some(t=>t.offerQuantity&&t.free_qty) ? giftPriceComparison(cartLine(product,qty)) : null;
 const quickMaskCodes = new Set(["8809937361718","8809937361725","8809891184583","8809891184569"]);
 const quickQuantityValid = (product: PublicProduct, quantity: number) =>
   Number.isSafeInteger(quantity) && quantity >= Number(product.min_qty) && quantity <= 5000 &&
@@ -67,13 +86,14 @@ const quickQuantities = (product: PublicProduct) => {
   // Presets are conveniences, not new order rules. Keep the four eligible masks
   // divisible by four as well as six, and preserve each supplier's actual packs.
   const mask = product.brand_slug === "biodance" && quickMaskCodes.has(product.ean ?? "");
-  return [6,12,18,24,36,48,60,72,96].filter(n => (!mask || n % 4 === 0) && quickQuantityValid(product,n)).slice(0,6);
+  const paalmPacks=product.brand_slug==="paalm"?product.tiers.filter(t=>t.offerQuantity&&t.free_qty).map(t=>t.min_qty):[];
+  return (paalmPacks.length?[6,...paalmPacks]:[6,12,18,24,36,48,60,72,96]).filter(n => (!mask || n % 4 === 0) && quickQuantityValid(product,n)).slice(0,6);
 };
 
 function SendSelection({disabled,activated}:{disabled:boolean;activated:boolean}){const {pending}=useFormStatus();return <button type="submit" disabled={disabled||pending} className="min-h-12 rounded-lg bg-[#142941] px-5 py-3 text-sm font-bold text-white disabled:opacity-50 md:col-span-2">{pending?"Transmission…":activated?"Envoyer ma sélection à TR1":"Activer mon compte et valider ma demande"}</button>;}
 export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail, activated, signedIn, savedSelection=null, selectionUnavailable=false, unavailableSelectionCount=0, freight=[], legacyCartKey }: { data: PublicCatalogueData; error: string; token:string; pharmacy:{name:string;city:string|null};authEmail:string|null;activated:boolean;signedIn:boolean;savedSelection?:SelectionItem[]|null;selectionUnavailable?:boolean;unavailableSelectionCount?:number;freight?:FreightGroup[];legacyCartKey?:string }) {
   // Cart, saved selections and transmission use only order-eligible products.
-  const products = data.products ?? [];
+  const products = useMemo(()=>(data.products??[]).map(p=>paalmSchedules(p,data.brands??[])),[data.products,data.brands]);
   const catalogueProducts = useMemo<PublicProduct[]>(() => [
     ...products, ...(data.price_preview ?? []).map(p=>({...p,view_only:true}))
   ], [products,data.price_preview]);
@@ -374,7 +394,10 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
             const validQty = quickQuantityValid(product,typedQty);
             const qty = validQty ? typedQty : Number(product.min_qty);
             const price = unitPrice(product, qty);
-            const coefficient = product.retail_ttc && price > 0 ? Number(product.retail_ttc)/price : null;
+            const gifts = validQty ? paalmGift(product,qty) : null;
+            const hasPaalmOffers = product.brand_slug==="paalm"&&product.tiers.some(t=>t.offerQuantity&&t.free_qty);
+            const effectivePrice = gifts ? gifts.effective/100 : price;
+            const coefficient = product.retail_ttc && effectivePrice > 0 ? Number(product.retail_ttc)/effectivePrice : null;
             const inCart = cart[product.id] ?? 0;
             const presets = quickQuantities(product);
             const canAdd = validQty && quickQuantityValid(product,inCart + typedQty);
@@ -388,10 +411,15 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
                 <p className="mt-1 text-[11px] leading-5 text-[#7a6c54]">{product.commercial_note}</p>
                 <div className="mt-4 border-t pt-4">
                   <div className="flex items-end justify-between gap-3">
-                    <div><p className="text-[11px] text-[#72818b]">Prix d’achat indicatif HT</p><p className="mt-1 text-xl font-extrabold text-[#142941]">{money(price)}</p></div>
+                    <div><p className="text-[11px] text-[#72818b]">{gifts?"Prix de revient indicatif HT / unité reçue":"Prix d’achat indicatif HT"}</p><p className={"mt-1 text-xl font-extrabold "+(gifts?"text-[#245b41]":"text-[#142941]")}>{money(effectivePrice)}</p>{gifts&&<p className="text-[11px] text-[#657783]">Prix facturé : {money(price)} HT / unité payée</p>}</div>
                     <div className="text-right text-[11px] text-[#72818b]"><p>TVA : {Number(product.vat_rate)} %</p>{coefficient ? <p>Coeff. PVC TTC / PA HT : × {coefficient.toFixed(2).replace(".",",")}</p> : null}</div>
                   </div>
-                  {product.tiers.length ? <p className="mt-2 text-[11px] text-[#526b7b]">Paliers indicatifs : {product.tiers.map(t=>t.min_qty + " u. · " + money(t.price_ht)).join("  |  ")}</p> : null}
+                  {gifts&&<div role="status" className="mt-3 rounded-lg border border-[#d1e4d4] bg-[#edf4ee] p-3 text-xs leading-5 text-[#254237]">
+                    <p className="font-bold">{qty} payées + {gifts.delivered-qty} UG offertes = {gifts.delivered} reçues</p>
+                    <p>Total facturé : <strong>{money(qty*price)} HT</strong> · −{((gifts.delivered-qty)*100/gifts.delivered).toLocaleString("fr-FR",{maximumFractionDigits:1})} % de revient</p>
+                    <p>UG indicatives selon la grille 2026, à confirmer avant commande.</p>
+                  </div>}
+                  {hasPaalmOffers?<p className="mt-2 text-[11px] text-[#526b7b]">Paliers UG : {product.tiers.filter(t=>t.free_qty).map(t=>t.min_qty+"+"+t.free_qty).join(" · ")}. Hors paliers exacts, UG à confirmer.</p>:product.tiers.length ? <p className="mt-2 text-[11px] text-[#526b7b]">Paliers indicatifs : {product.tiers.map(t=>t.min_qty + " u. · " + money(t.price_ht)).join("  |  ")}</p> : null}
                   <p className="mt-2 text-[11px] text-[#657783]">Minimum : {product.min_qty} unité(s) · Multiple : {product.qty_step}</p>
                 </div>
                 {product.view_only ? <a href={"/vitrine/brands/"+encodeURIComponent(product.brand_slug)+"#conditions"}
@@ -404,7 +432,7 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
                     <div className="flex flex-wrap gap-1.5">
                       {presets.map(n=><button type="button" key={n} aria-label={n+" unités de "+product.name}
                         aria-pressed={validQty&&typedQty===n} onClick={()=>setDraftQty(current=>({...current,[product.id]:String(n)}))}
-                        className="min-h-11 min-w-11 rounded-lg border border-[#d5dfe4] bg-white px-2 text-sm font-bold text-[#254237] hover:bg-[#edf3e9] aria-pressed:border-[#254237] aria-pressed:bg-[#254237] aria-pressed:text-white">{n}</button>)}
+                        className="min-h-11 min-w-11 rounded-lg border border-[#d5dfe4] bg-white px-2 text-sm font-bold text-[#254237] hover:bg-[#edf3e9] aria-pressed:border-[#254237] aria-pressed:bg-[#254237] aria-pressed:text-white">{n}{hasPaalmOffers&&!!paalmGift(product,n)&&<span className="ml-1 text-[10px]">+{paalmGift(product,n)!.delivered-n} UG</span>}</button>)}
                     </div>
                   </div>}
                   <div className="flex flex-wrap items-end gap-2">
