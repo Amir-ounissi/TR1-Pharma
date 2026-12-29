@@ -1,3 +1,4 @@
+import { Annuaire } from "@/components/reference/annuaire";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
@@ -1269,6 +1270,7 @@ export default async function PharmacyDetailPage({
             <p>
               <strong>SIRET :</strong> {pharmacy.siret || "—"}
             </p>
+            <Annuaire key={pharmacy.id} siret={pharmacy.siret} name={pharmacy.legal_name} city={pharmacy.city} />
             <p>
               <strong>CIP :</strong> {pharmacy.cip_code || "—"}
             </p>

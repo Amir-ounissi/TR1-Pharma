@@ -1,5 +1,6 @@
 "use client";
 
+import { Annuaire } from "./annuaire";
 import { useActionState } from "react";
 import { createPharmacyAction } from "@/app/(protected)/dashboard/reference/actions";
 import { ActionFeedback } from "@/components/reference/action-feedback";
@@ -15,6 +16,7 @@ type Option = { id: string; name: string };
 export function PharmacyCreateForm({ groups, territories, agents, existingPharmacies }: { groups: Option[]; territories: Option[]; agents: Option[]; existingPharmacies: Option[] }) {
   const [state, action, pending] = useActionState(createPharmacyAction, {});
   return <form action={action} className="space-y-6">
+    <Annuaire create />
     <ActionFeedback error={state.error} success={state.success} />
     <section className="grid gap-4 sm:grid-cols-2">
       <div className="space-y-2 sm:col-span-2"><Label htmlFor="existingPharmacyId">Rattacher une pharmacie physique existante</Label><Select name="existingPharmacyId"><SelectTrigger id="existingPharmacyId" className="w-full"><SelectValue placeholder="Créer une nouvelle pharmacie" /></SelectTrigger><SelectContent>{existingPharmacies.map((pharmacy) => <SelectItem key={pharmacy.id} value={pharmacy.id}>{pharmacy.name}</SelectItem>)}</SelectContent></Select></div>
