@@ -1,6 +1,14 @@
 name: Release staging
 
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/release-staging.yml"
+      - ".github/workflows/release-production.yml"
+      - "scripts/ephemeral-staging*.mjs"
+      - "scripts/staging-local.sh"
+      - "scripts/smoke-staging.mjs"
+      - "scripts/check-migration-drift.mjs"
   workflow_dispatch:
     inputs:
       release_sha:
@@ -19,7 +27,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: tr1-staging-release
+  group: tr1-staging-release${{ github.event_name == 'pull_request' && format('-pr-{0}', github.event.number) || '' }}
   cancel-in-progress: false
 
 env:
@@ -33,6 +41,9 @@ env:
 
 jobs:
   gate:
+    if: github.event_name != 'pull_request'
+    outputs:
+      temporary: ${{ steps.mode.outputs.temporary }}
     name: Gate du SHA
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -92,8 +103,40 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run release:check:local
+      - name: Sélectionner la préproduction demandée pour ce commit
+        id: mode
+        run: node scripts/ephemeral-staging.mjs select
+
+  ephemeral:
+    name: Staging temporaire
+    needs: gate
+    if: >-
+      !cancelled() && (github.event_name == 'pull_request' ||
+      (needs.gate.result == 'success' && needs.gate.outputs.temporary == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: node --test scripts/ephemeral-staging.test.mjs
+      - run: npm ci
+      - run: npm run db:start
+      - run: npm run db:reset
+      - run: bash scripts/staging-local.sh
+      - name: Détruire la pile locale et ses volumes
+        if: always()
+        run: sh scripts/supabase-local.sh stop --no-backup
 
   staging:
+    if: needs.gate.outputs.temporary == 'false'
     name: Staging uniquement — migrations, déploiement et smoke
     needs: gate
     runs-on: ubuntu-latest

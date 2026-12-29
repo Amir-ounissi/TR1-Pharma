@@ -3,9 +3,9 @@ import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 
 const requestedMode = process.argv[2] ?? "strict";
-const allowedModes = new Set(["staging", "preflight", "strict"]);
+const allowedModes = new Set(["staging", "preflight", "strict", "production-readonly"]);
 if (!allowedModes.has(requestedMode)) {
-  throw new Error(`Mode inconnu: ${requestedMode}. Utilisez staging, preflight ou strict.`);
+  throw new Error(`Mode inconnu: ${requestedMode}. Utilisez staging, preflight, strict ou production-readonly.`);
 }
 const mode = requestedMode;
 
@@ -116,6 +116,13 @@ function assertPrefix(label, remoteVersions) {
       );
     }
   }
+}
+
+// La préproduction éphémère a déjà comparé ce même Git à sa base isolée.
+if (mode === "production-readonly") {
+  assertExact("production", migrationList(process.env.PRODUCTION_DATABASE_URL, "production"));
+  console.log("Git et production concordent sur " + localVersions.length + " migrations.");
+  process.exit(0);
 }
 
 const stagingVersions = migrationList(process.env.STAGING_DATABASE_URL, "staging");
