@@ -22,6 +22,51 @@ export function getOfficialProductMedia(ean:string|null|undefined,id?:string) {
 // Supplier's recommended consumer prices, intentionally separate from B2B data.
 // Mel’Uniq: 2026 grid and pharmacy deck. Mayilôr: September–December 2026 B2B grid, PVC column only.
 const supplierRetail: Record<string, {brand:string;value:number;through?:string}> = {
+ // PAALM 2026 grid: PVC TTC column; accessories without GTIN matched by their catalogue SKU.
+ "PAALM-REF-BANDEAU-DOS":{brand:"paalm",value:16.90},
+ "3770032468259":{brand:"paalm",value:16.90},
+ "3770032468280":{brand:"paalm",value:16.90},
+ "3770032468273":{brand:"paalm",value:16.90},
+ "3770032468266":{brand:"paalm",value:16.90},
+ "3770032468402":{brand:"paalm",value:16.90},
+ "3770032468471":{brand:"paalm",value:16.90},
+ "3770032468297":{brand:"paalm",value:16.90},
+ "3770032468303":{brand:"paalm",value:24.90},
+ "3770032468310":{brand:"paalm",value:24.90},
+ "3770032468181":{brand:"paalm",value:24.90},
+ "3770032468167":{brand:"paalm",value:24.90},
+ "3770032468457":{brand:"paalm",value:24.90},
+ "3770032468464":{brand:"paalm",value:24.90},
+ "3770032468327":{brand:"paalm",value:24.90},
+ "3770032468334":{brand:"paalm",value:19.90},
+ "3770032468341":{brand:"paalm",value:19.90},
+ "3770032468358":{brand:"paalm",value:34.90},
+ "3770032468365":{brand:"paalm",value:34.90},
+ "3770032468440":{brand:"paalm",value:49.90},
+ "3770032468433":{brand:"paalm",value:49.90},
+ "3770032468426":{brand:"paalm",value:49.90},
+ "3770032468198":{brand:"paalm",value:29.90},
+ "3770032468211":{brand:"paalm",value:29.90},
+ "3770032468204":{brand:"paalm",value:29.90},
+ "3770032468228":{brand:"paalm",value:29.90},
+ "3770032468501":{brand:"paalm",value:16.90},
+ "3770032468518":{brand:"paalm",value:16.90},
+ "3770032468525":{brand:"paalm",value:19.90},
+ "3770032468488":{brand:"paalm",value:16.90},
+ "3770032468495":{brand:"paalm",value:16.90},
+ "3770032468020":{brand:"paalm",value:29.90},
+ "3770032468099":{brand:"paalm",value:32.90},
+ "3770032468082":{brand:"paalm",value:32.90},
+ "3770032468013":{brand:"paalm",value:32.90},
+ "3770032468006":{brand:"paalm",value:32.90},
+ "3770032468037":{brand:"paalm",value:12.90},
+ "3770032468051":{brand:"paalm",value:12.90},
+ "3770032468044":{brand:"paalm",value:19.90},
+ "3770032468068":{brand:"paalm",value:29.90},
+ "3770032468372":{brand:"paalm",value:32.90},
+ "3770032468396":{brand:"paalm",value:32.90},
+ "3770032468389":{brand:"paalm",value:32.90},
+ "PAALM-REF-TROUSSE":{brand:"paalm",value:19.90},
  "3770038951304":{brand:"mel-uniq",value:24},
  "3770038951410":{brand:"mel-uniq",value:39.90},
  "3770038951441":{brand:"mel-uniq",value:36},
@@ -31,8 +76,8 @@ const supplierRetail: Record<string, {brand:string;value:number;through?:string}
  "3770038810021":{brand:"mayilor",value:24.80,through:"2026-12-31"},
  "3770038810069":{brand:"mayilor",value:64.90,through:"2026-12-31"},
 };
-function getSupplierRetail(ean:string|null,brand:unknown) {
- const entry = ean ? supplierRetail[ean] : undefined;
+function getSupplierRetail(ean:string|null,brand:unknown,sku:string|null) {
+ const entry = ean ? supplierRetail[ean] : brand==="paalm"&&sku ? supplierRetail[sku] : undefined;
  if(!entry||entry.brand!==brand||entry.through&&new Date().toISOString().slice(0,10)>entry.through) return null;
  return entry.value;
 }
@@ -94,7 +139,7 @@ export function sanitizePublicProduct(value:unknown):PublicCatalogueProduct{
  const photo=ean&&((unitPhotos.has(ean)&&format?.startsWith("1 masque"))||cosrxPhotos.has(ean))
    ? "/brand-assets/catalogue/"+ean+".webp"
    : verifiedPhoto(String(p.id??""),p.brand_slug,ean,format)??nullable("image_url");
- const rawPrice=p.recommended_retail_ttc??p.retail_ttc??getSupplierRetail(ean,p.brand_slug)??(ean?vkRecommendedRetail[ean]:null);
+ const rawPrice=p.recommended_retail_ttc??p.retail_ttc??getSupplierRetail(ean,p.brand_slug,nullable("sku"))??(ean?vkRecommendedRetail[ean]:null);
  const numericPrice=Number(rawPrice);
  const recommendedRetail=requestable&&Number.isFinite(numericPrice)&&numericPrice>0?numericPrice:null;
  return {
