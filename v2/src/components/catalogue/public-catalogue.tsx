@@ -59,6 +59,17 @@ const clampQuantity = (product: PublicProduct, raw: number) => {
   return min + Math.floor((value-min)/step)*step;
 };
 
+const quickMaskCodes = new Set(["8809937361718","8809937361725","8809891184583","8809891184569"]);
+const quickQuantityValid = (product: PublicProduct, quantity: number) =>
+  Number.isSafeInteger(quantity) && quantity >= Number(product.min_qty) && quantity <= 5000 &&
+  clampQuantity(product, quantity) === quantity;
+const quickQuantities = (product: PublicProduct) => {
+  // Presets are conveniences, not new order rules. Keep the four eligible masks
+  // divisible by four as well as six, and preserve each supplier's actual packs.
+  const mask = product.brand_slug === "biodance" && quickMaskCodes.has(product.ean ?? "");
+  return [6,12,18,24,36,48,60,72,96].filter(n => (!mask || n % 4 === 0) && quickQuantityValid(product,n)).slice(0,6);
+};
+
 function SendSelection({disabled,activated}:{disabled:boolean;activated:boolean}){const {pending}=useFormStatus();return <button type="submit" disabled={disabled||pending} className="min-h-12 rounded-lg bg-[#142941] px-5 py-3 text-sm font-bold text-white disabled:opacity-50 md:col-span-2">{pending?"Transmission…":activated?"Envoyer ma sélection à TR1":"Activer mon compte et valider ma demande"}</button>;}
 export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail, activated, signedIn, savedSelection=null, selectionUnavailable=false, unavailableSelectionCount=0, freight=[], legacyCartKey }: { data: PublicCatalogueData; error: string; token:string; pharmacy:{name:string;city:string|null};authEmail:string|null;activated:boolean;signedIn:boolean;savedSelection?:SelectionItem[]|null;selectionUnavailable?:boolean;unavailableSelectionCount?:number;freight?:FreightGroup[];legacyCartKey?:string }) {
   // Cart, saved selections and transmission use only order-eligible products.
@@ -88,7 +99,7 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
   function returnToBrands() { scrollTarget.current = "brands"; setBrowseProducts(false); }
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [cartOverride, setCartOverride] = useState<Quantities | null>(null);
-  const [draftQty, setDraftQty] = useState<Quantities>({});
+  const [draftQty, setDraftQty] = useState<Record<string,string>>({});
   const [importedCount, setImportedCount] = useState(0);
   const privateCartKey = "tr1-private-cart-"+token;
   const storedCart = useSyncExternalStore<string | null>(subscribe, () => read(privateCartKey) ?? "", () => null);
@@ -194,13 +205,13 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
   const guardedCart = guidedCart(products, brands, cart, freight);
   const itemsJson = JSON.stringify(cartLines.map(x => ({ product_id: x.id, quantity: x.quantity })));
 
-  function addToCart(product: PublicProduct) {
-    if (product.view_only) return;
-    const qty = clampQuantity(product, draftQty[product.id] ?? product.min_qty);
-    setCart(current => ({
-      ...current,
-      [product.id]: current[product.id] ? clampQuantity(product, current[product.id] + product.qty_step) : qty,
-    }));
+  function addToCart(product: PublicProduct, qty: number) {
+    if (product.view_only || !quickQuantityValid(product,qty)) return;
+    setCart(current => {
+      const total = (current[product.id] ?? 0) + qty;
+      if (!quickQuantityValid(product,total)) return current;
+      return {...current,[product.id]:total};
+    });
   }
   function changeCartQuantity(product: PublicProduct, raw: number) {
     setCart(current => ({ ...current, [product.id]: clampQuantity(product, raw) }));
@@ -358,10 +369,15 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
         </div>
         {visible.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map(product => {
-            const qty = clampQuantity(product, draftQty[product.id] ?? product.min_qty);
+            const rawQty = draftQty[product.id] ?? String(product.min_qty);
+            const typedQty = /^\d{1,4}$/.test(rawQty) ? Number(rawQty) : 0;
+            const validQty = quickQuantityValid(product,typedQty);
+            const qty = validQty ? typedQty : Number(product.min_qty);
             const price = unitPrice(product, qty);
             const coefficient = product.retail_ttc && price > 0 ? Number(product.retail_ttc)/price : null;
             const inCart = cart[product.id] ?? 0;
+            const presets = quickQuantities(product);
+            const canAdd = validQty && quickQuantityValid(product,inCart + typedQty);
             return <article key={product.id} className="flex flex-col overflow-hidden rounded-xl border border-[#e0e7e9] bg-white shadow-[0_2px_12px_rgb(14_29_49/0.035)]">
               <div className="flex h-40 items-center justify-center border-b bg-[#f4f0e7] p-4 sm:h-48 sm:p-5"><ProductImage productId={product.id} src={product.image_url} name={product.name} brand={product.brand} className="h-full max-w-full object-contain"/></div>
               <div className="flex flex-1 flex-col p-4 sm:p-5">
@@ -382,13 +398,24 @@ export function PublicCatalogueClient({ data, error, token, pharmacy, authEmail,
                   referrerPolicy="no-referrer" target="_blank" rel="noopener noreferrer"
                   className="mt-auto inline-flex min-h-11 items-center gap-2 pt-4 text-sm font-bold text-[#254237] underline underline-offset-4">
                   Voir les conditions d’implantation <ArrowRight size={15}/>
-                </a> : <div className="mt-auto flex flex-wrap items-end gap-2 pt-4">
-                  <label className="grid gap-1 text-[11px] font-semibold text-[#5d7180]">Quantité
-                    <input type="number" min={product.min_qty} max="5000" step={product.qty_step} value={qty}
-                      onChange={e=>setDraftQty(current=>({...current,[product.id]:clampQuantity(product,Number(e.target.value))}))}
-                      className="h-11 w-20 rounded-lg border border-[#d5dfe4] px-2 text-center text-base"/>
-                  </label>
-                  <button type="button" onClick={()=>addToCart(product)} className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-[#254237] px-3 py-2 text-xs font-bold text-white hover:bg-[#365447]"><ShoppingBag size={15}/>{inCart ? "Ajouter encore · " + inCart + " au panier" : "Ajouter au panier"}</button>
+                </a> : <div className="mt-auto space-y-2 pt-4">
+                  {presets.length>0&&<div role="group" aria-label={"Quantités rapides pour "+product.name}>
+                    <p className="mb-1.5 text-[11px] font-semibold text-[#5d7180]">Quantités rapides</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {presets.map(n=><button type="button" key={n} aria-label={n+" unités de "+product.name}
+                        aria-pressed={validQty&&typedQty===n} onClick={()=>setDraftQty(current=>({...current,[product.id]:String(n)}))}
+                        className="min-h-11 min-w-11 rounded-lg border border-[#d5dfe4] bg-white px-2 text-sm font-bold text-[#254237] hover:bg-[#edf3e9] aria-pressed:border-[#254237] aria-pressed:bg-[#254237] aria-pressed:text-white">{n}</button>)}
+                    </div>
+                  </div>}
+                  <div className="flex flex-wrap items-end gap-2">
+                    <label className="grid gap-1 text-[11px] font-semibold text-[#5d7180]">Quantité
+                      <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={4} value={rawQty}
+                        aria-invalid={!validQty||undefined} onChange={e=>{const value=e.currentTarget.value;if(/^\d{0,4}$/.test(value))setDraftQty(current=>({...current,[product.id]:value}));}}
+                        className="h-11 w-20 rounded-lg border border-[#d5dfe4] px-2 text-center text-base"/>
+                    </label>
+                    <button type="button" disabled={!canAdd} onClick={()=>addToCart(product,typedQty)} className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-[#254237] px-3 py-2 text-xs font-bold text-white hover:bg-[#365447] disabled:opacity-40"><ShoppingBag size={15}/>{validQty?"Ajouter "+typedQty+" u.":"Ajouter au panier"}</button>
+                  </div>
+                  {!canAdd&&<p role="status" className="text-xs font-semibold text-[#9b4325]">Vérifiez la quantité et le conditionnement autorisé (maximum 5 000 unités au panier).</p>}
                 </div>}
                 {inCart ? <p className="mt-2 text-[11px] font-semibold text-[#32735a]"><Check size={12} className="mr-1 inline"/> {inCart} unité(s) déjà sélectionnée(s)</p> : null}
                 {(product.description||product.benefits||product.actives||product.usage_advice||product.precautions||product.inci)&&<details className="mt-4 rounded-lg border border-[#e1e6dd] bg-[#fbfaf6] p-3 text-xs text-[#43574f]">
